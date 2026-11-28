@@ -193,10 +193,6 @@ public class AutocompletionCollector implements IResourceChangeListener, IResour
                     
                     scanLine();
                 }
-
-                // TODO remove
-                Activator.getConsole().println("File %s, labels %d, macros %d, constants %d"
-                        .formatted(file.getFullPath().toOSString(), labels.size(), macros.size(), constig.size()));
                 
                 Collections.sort(labels);
                 Collections.sort(macros);

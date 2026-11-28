@@ -115,7 +115,7 @@ public class WizardNewProject extends Wizard implements INewWizard {
 			
 			ScopedPreferenceStore store = ProjectPrefenceHelper.getStore(project);
 			store.setValue(Constants.PROJECT_PREFS_BUILD_DIRECTORY_KEY, Constants.DEFAULT_BUILD_DIRECTORY);
-			store.setValue(Constants.PROJECT_PREFS_SRC_DIRECTORY_KEY, Constants.DEFAULT_SRC_DIRECTORY);
+			store.setValue(Constants.PROJECT_PREFS_CWD_KEY, Constants.DEFAULT_SRC_DIRECTORY);
 			try {
 				store.save();
 			} catch (IOException e) {

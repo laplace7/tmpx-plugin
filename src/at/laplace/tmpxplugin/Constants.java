@@ -151,11 +151,6 @@ public class Constants {
 	 */
 	public static final String PARTITION_COMMENT_SINGLE = "partion.single";
 
-	/**
-	 * Name for the multi line comment partition.
-	 */
-	// TODO remove public static final String PARTITION_COMMENT_MULTI = "partion.multi";
-
 	// PropertyChangeEvent names.
 
 	/**
@@ -280,11 +275,6 @@ public class Constants {
     public static final String PROJECT_PREFS_OUTPUT_KEY = "at.laplace.tmpxplugin.project.output";
     public static final String PROJECT_PREFS_LIST_FILE_KEY = "at.laplace.tmpxplugin.project.list.file";
     public static final String PROJECT_PREFS_OPTIONS_KEY = "at.laplace.tmpxplugin.project.options";
-
-    // TODO remove
-	public static final String PROJECT_PREFS_SRC_DIRECTORY_KEY = "at.laplace.tmpxplugin.project.srcdir";
-	public static final String PROJECT_PREFS_LIBDIR_DIRECTORY_KEY = "at.laplace.tmpxplugin.project.libdir";
-    public static final String PROJECT_PREFS_LOCAL_CONF_KEY = "at.laplace.tmpxplugin.project.localconf";
 
 	public static final QualifiedName LABELS_SESSION_KEY = new QualifiedName(PLUGIN_ID, "LABELS");
 	public static final QualifiedName MACROS_SESSION_KEY = new QualifiedName(PLUGIN_ID, "MACROS");

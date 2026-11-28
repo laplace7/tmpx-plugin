@@ -24,8 +24,6 @@ public class ProjectPrefenceHelper {
         store.setDefault(Constants.PROJECT_PREFS_OUTPUT_KEY, "program.prg");
         store.setDefault(Constants.PROJECT_PREFS_LIST_FILE_KEY, "program.lst");
         store.setDefault(Constants.PROJECT_PREFS_OPTIONS_KEY, "");
-		store.setDefault(Constants.PROJECT_PREFS_SRC_DIRECTORY_KEY, "src");
-		store.setDefault(Constants.PROJECT_PREFS_LIBDIR_DIRECTORY_KEY, "");
 		return store;
 	}
 	

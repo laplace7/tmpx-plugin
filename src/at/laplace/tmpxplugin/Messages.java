@@ -104,16 +104,7 @@ public class Messages extends NLS {
     public static String COMPILER_LIST_FILE;
     public static String COMPILER_LIST_FILE_DESCRIPTION;
     public static String COMPILER_OPTIONS;
-    
-	
-    // TODO remove
-	public static String COMPILER_SYMBOLS;
-	public static String COMPILER_VICESYMBOLS;	
-	public static String COMPILER_AFO;	
-    public static String COMPILER_LOCAL_CFG;
-	public static String COMPILER_LIBDIRS;
-	public static String COMPILER_LIBDIRS_CHOOSETEXT;
-	
+    	
 	public static String LAUNCH_CONFIG_ERROR;
 
 	/**

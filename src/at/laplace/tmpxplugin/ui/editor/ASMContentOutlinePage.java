@@ -474,7 +474,7 @@ public class ASMContentOutlinePage extends ContentOutlinePage {
 		
 		private void parseBlock(Set<String> names, String previousLine, String stringLineLower, int prevLineOffset) {
             if (previousLine != null && stringLineLower.contains(".block")) {
-                var matcher = Patterns.FUNCTION_PATTERN.matcher(previousLine);
+                var matcher = Patterns.BLOCK_PATTERN.matcher(previousLine);
 
                 if (matcher.find()) {
                     var name = matcher.group(1);
@@ -547,7 +547,7 @@ public class ASMContentOutlinePage extends ContentOutlinePage {
                         parseDefine(names, stringLineLower, stringLine, lineOffset);
 						parseBlock(names, previousLine, stringLineLower, prevLineOffset);
 						parseMacro(names, stringLine, lineOffset);
-						parseLabel(names, previousLine, prevLineOffset);						
+						parseLabel(names, previousLine, prevLineOffset);
 					}
 					catch (BadLocationException e) {
 						Activator.getDefault().getLog().log(
@@ -555,7 +555,7 @@ public class ASMContentOutlinePage extends ContentOutlinePage {
 										Messages.BADLOCATION_ERROR, e));
 					} finally {
                         previousLine = stringLine;
-                        prevLineOffset = lineOffset;					    
+                        prevLineOffset = lineOffset;
 					}
 				}
 				parseLabel(names, previousLine, prevLineOffset);
