@@ -144,6 +144,7 @@ public class AsciiDialog extends Dialog {
     String charmap = Activator.getFilePathFromPlugin("char850.gif");
     Image img = new Image(Display.getCurrent(), charmap);
     ImageData id = img.getImageData();
+    img.dispose();
     int c;
 
     for (int i = 0; i < MAX_CHARS; i++) {
