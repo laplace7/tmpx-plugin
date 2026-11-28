@@ -22,7 +22,7 @@ public class ReuseTokenFactory implements ITokenFactory<Token> {
     
     @Override
     public Token eol() {
-        return set(TokenType.UNDEFINED);
+        return set(TokenType.EOL);
     }
 
     @Override
@@ -59,6 +59,11 @@ public class ReuseTokenFactory implements ITokenFactory<Token> {
     public Token macroCall() {
         return set(TokenType.MACRO_CALL);
     }
+    
+    @Override
+    public Token macroParameter() {
+        return set(TokenType.MACRO_PARAMETER);
+    }
 
     @Override
     public Token directive(String kind) {
@@ -73,6 +78,21 @@ public class ReuseTokenFactory implements ITokenFactory<Token> {
     @Override
     public Token label() {
         return set(TokenType.OTHER);
+    }
+    
+    @Override
+    public Token lineNumber() {
+        return set(TokenType.LINE_NUMBER);
+    }
+    
+    @Override
+    public Token address() {
+        return set(TokenType.ADDRESS);
+    }
+    
+    @Override
+    public Token value() {
+        return set(TokenType.VALUE);
     }
     
 }

@@ -21,15 +21,10 @@
 */ 
 package at.laplace.tmpxplugin.ui.preferences;
 
-import org.eclipse.jface.preference.BooleanFieldEditor;
+import org.eclipse.core.runtime.Platform;
 import org.eclipse.jface.preference.FieldEditorPreferencePage;
 import org.eclipse.jface.preference.FileFieldEditor;
-import org.eclipse.jface.preference.PathEditor;
-import org.eclipse.jface.preference.StringFieldEditor;
-import org.eclipse.swt.SWT;
-import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.widgets.Composite;
-import org.eclipse.swt.widgets.Label;
 import org.eclipse.ui.IWorkbench;
 import org.eclipse.ui.IWorkbenchPreferencePage;
 
@@ -46,6 +41,9 @@ import at.laplace.tmpxplugin.Messages;
  */
 public class PreferencesCompiler extends FieldEditorPreferencePage implements IWorkbenchPreferencePage {
 
+    private static final String COMPILER_EXTENSIONS[] = Platform.OS.isWindows()
+            ? new String[] {"*.exe", "*.bat", "*.cmd", "*.ps1"} : new String[]{"*", "*.sh"};
+    
   /**
    * The constructor.
    */
@@ -67,40 +65,9 @@ public class PreferencesCompiler extends FieldEditorPreferencePage implements IW
     FileFieldEditor compiler = new FileFieldEditor(Constants.PREFERENCES_COMPILER_NAME, Messages.COMPILER_NAME,
                                                    true, parent);
     compiler.setEmptyStringAllowed(false);
-    compiler.setFileExtensions(new String[]{"", "*.exe"});
+    compiler.setFileExtensions(COMPILER_EXTENSIONS);
     
     addField(compiler);
-
-    BooleanFieldEditor symbols = new BooleanFieldEditor(Constants.PREFERENCES_COMPILER_SYMBOLS, Messages.COMPILER_SYMBOLS, parent);
-    addField(symbols);
-    
-    BooleanFieldEditor vicesymbols = new BooleanFieldEditor(Constants.PREFERENCES_COMPILER_VICESYMBOLS, Messages.COMPILER_VICESYMBOLS, parent);
-    addField(vicesymbols);
-    
-    BooleanFieldEditor afo = new BooleanFieldEditor(Constants.PREFERENCES_COMPILER_AFO, Messages.COMPILER_AFO, parent);
-    addField(afo);
- 
-    StringFieldEditor kickasscfg = new StringFieldEditor(Constants.PREFERENCES_LOCAL_CONFIG, Messages.COMPILER_LOCAL_CFG, parent);
-    kickasscfg.setEmptyStringAllowed(true);
-    addField(kickasscfg);
- 
-    PathEditor pathEditor = new PathEditor(Constants.PREFERENCES_COMPILER_LIBDIRS, Messages.COMPILER_LIBDIRS,Messages.COMPILER_LIBDIRS_CHOOSETEXT, parent);
-    addField(pathEditor);
-    
-    GridData gd = new GridData(GridData.FILL_HORIZONTAL);
-    gd.horizontalSpan = 3;
-
-    Label label = new Label(parent, SWT.LEFT);
-    label.setText(Messages.PARAMS_TEMPLATE_COMPILER);
-    label.setLayoutData(gd);
-
-    // Field for parameters to use Compiler-Executable
-    MultiLineStringFieldEditor params = new MultiLineStringFieldEditor(Constants.PREFERENCES_COMPILER_PARAMS,
-                                                                       Messages.PARAMS_NAME, parent);
-    params.setErrorMessage("Invalid parameter. Must be in 'key=value' format.");
-    
-    addField(params);
-
   }
 
   /**

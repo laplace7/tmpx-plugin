@@ -9,7 +9,12 @@ public enum TokenType {
     CONSTANT,
     OPERATOR,
     MACRO_CALL,
+    MACRO_PARAMETER,
     DIRECTIVE,
     INSTRUCTION,
-    OTHER
+    OTHER,
+    // tmpx symbol file
+    LINE_NUMBER,
+    ADDRESS,
+    VALUE
 }

@@ -39,6 +39,7 @@ public class Constants {
 	 */
 	public static final String PLUGIN_ID = "at.laplace.tmpxplugin"; //$NON-NLS-1$
 
+	public static final String PERSPECTIVE_ID = "at.laplace.tmpxplugin.perspectives.Tmp";
 	/**
 	 * The Editor ID.
 	 */
@@ -64,6 +65,9 @@ public class Constants {
 	 */
 	public static final String LAUNCH_CONFIGURATION_TYPE_ID = "at.laplace.tmpxplugin.launch"; //$NON-NLS-1$
 
+	public static final String WIZARD_NEW_PROJECT_ID = "at.laplace.tmpxplugin.new.project";
+	public static final String WIZARD_NEW_FILE_ID = "at.laplace.tmpxplugin.new.file";
+	
 	// Names of properties in the PreferenceStore.
 
 	/**
@@ -84,6 +88,7 @@ public class Constants {
 	public static final String PREFERENCES_TEXTCOLOR_CONSTANT = "preferences.textcolor.constant";
 	public static final String PREFERENCES_TEXTCOLOR_STRING = "preferences.textcolor.string"; //$NON-NLS-1$
     public static final String PREFERENCES_TEXTCOLOR_MACRO_CALL = "preferences.textcolor.macro.call"; //$NON-NLS-1$
+    public static final String PREFERENCES_TEXTCOLOR_MACRO_PARAMETER = "preferences.textcolor.macro.parameter"; //$NON-NLS-1$
 	public static final String PREFERENCES_TEXTCOLOR_OPERATOR = "preferences.textcolor.operator"; //$NON-NLS-1$
     public static final String PREFERENCES_TEXTCOLOR_COMMENT = "preferences.textcolor.comment"; //$NON-NLS-1$
 

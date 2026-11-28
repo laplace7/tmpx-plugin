@@ -291,4 +291,13 @@
             value="true">
       </persistent>
    </extension>
+   <extension
+         point="org.eclipse.ui.perspectives">
+      <perspective
+            class="at.laplace.tmpxplugin.ui.perspectives.TmpPerspective"
+            icon="icons/16/asm.gif"
+            id="at.laplace.tmpxplugin.perspectives.Tmp"
+            name="TMP">
+      </perspective>
+   </extension>
 </plugin>

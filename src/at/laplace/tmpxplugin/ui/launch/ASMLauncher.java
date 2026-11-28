@@ -18,32 +18,46 @@
  You should have received a copy of the GNU General Public License
  along with this program; if not, write to the Free Software
  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
- */ 
+ */
 package at.laplace.tmpxplugin.ui.launch;
 
+import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
+import org.eclipse.core.resources.IFile;
+import org.eclipse.core.resources.ResourcesPlugin;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.core.runtime.IStatus;
+import org.eclipse.core.runtime.OperationCanceledException;
 import org.eclipse.core.runtime.Status;
 import org.eclipse.debug.core.DebugPlugin;
 import org.eclipse.debug.core.ILaunch;
 import org.eclipse.debug.core.ILaunchConfiguration;
+import org.eclipse.debug.core.ILaunchManager;
 import org.eclipse.debug.core.model.IProcess;
 import org.eclipse.debug.core.model.LaunchConfigurationDelegate;
 import org.eclipse.jface.preference.IPreferenceStore;
 
 import at.laplace.tmpxplugin.Activator;
 import at.laplace.tmpxplugin.Constants;
-
+import at.laplace.tmpxplugin.scanner.ITokenFactory;
+import at.laplace.tmpxplugin.scanner.ReuseTokenFactory;
+import at.laplace.tmpxplugin.scanner.StringScanner;
+import at.laplace.tmpxplugin.scanner.TmpScanner;
+import at.laplace.tmpxplugin.scanner.Token;
+import at.laplace.tmpxplugin.scanner.TokenType;
+import at.laplace.tmpxplugin.ui.properties.ProjectPrefenceHelper;
 
 /**
  * Launcher for executable files.
@@ -53,109 +67,304 @@ import at.laplace.tmpxplugin.Constants;
  */
 public class ASMLauncher extends LaunchConfigurationDelegate {
 
-	/**
-	 * {@inheritDoc}
-	 */
-	public void launch(ILaunchConfiguration configuration, String mode, ILaunch launch, IProgressMonitor monitor)
-			throws CoreException {	    
-		IPreferenceStore store = Activator.getDefault().getPreferenceStore();
+    private static final String BREAKPOINT_LABEL = "breakpoint";
 
-		String debugger = store.getString(Constants.PREFERENCES_DEBUGGER_NAME);
-		String params = store.getString(Constants.PREFERENCES_DEBUGGER_PARAMS);
+    /**
+     * {@inheritDoc}
+     */
+    public void launch(ILaunchConfiguration configuration, String mode,
+            ILaunch launch, IProgressMonitor monitor) throws CoreException {
+        IPreferenceStore store = Activator.getDefault().getPreferenceStore();
 
-		if (mode.equalsIgnoreCase("debug") && (debugger == null || debugger.trim().isEmpty())) {
-		    IStatus status = Status.error("Debugger not set!");
+        String debugger = store.getString(Constants.PREFERENCES_DEBUGGER_NAME);
+
+        if (mode.equalsIgnoreCase("debug")
+                && (debugger == null || debugger.trim().isEmpty())) {
+            IStatus status = Status.error("Debugger not set!");
             throw new CoreException(status);
-		}
-
-		if (params == null) {
-			params = "";
-		}
-
-		String launchWorkingDirectory = configuration.getAttribute(Constants.LAUNCH_WORKING_DIRECTORY, "");
-		if (launchWorkingDirectory == null || (launchWorkingDirectory = launchWorkingDirectory.trim()).isEmpty()){
-            IStatus status = Status.error("Working directory not set!");
-            throw new CoreException(status);
-		}
-
-		var launchFile = new File(configuration.getAttribute(Constants.LAUNCH_FILE, ""));
-
-		if (!launchFile.isAbsolute()) {
-		    launchFile = new File(launchWorkingDirectory, launchFile.getPath());
-		}
-		
-		if (!launchFile.canRead()) {
-            IStatus status = Status.error("Launch file is not readable: " + launchFile);
-            throw new CoreException(status);
-		}
-		
-		List<String> cmds = new ArrayList<String>();
-		cmds.add(debugger.trim());
-
-		for (String param: params.trim().split("\\n")){
-		    param = param.trim();
-			if (!param.isEmpty()){
-				cmds.add(param);
-			}
-		}
-
-		File configFile = new File(launchWorkingDirectory, "moncommands.vice");
-        if (writeMonitorCommands(configFile, mode, launchFile)) {
-            cmds.add("-moncommands");
-            cmds.add(configFile.getAbsolutePath());
         }
 
-		cmds.add(launchFile.getPath());
+        String params = configuration.getAttribute(Constants.LAUNCH_ARGUMENTS,
+                "");
+        if (params == null) {
+            params = "";
+        }
 
-		Process process = null;
-		try {
-	        var commandArray = cmds.toArray(new String[0]);
-		    process = Runtime.getRuntime().exec(commandArray, null, new File(launchWorkingDirectory));
-		} catch(IOException e) {
-		    var command = cmds.stream().collect(Collectors.joining(" "));
-            IStatus status = Status.error("Error launching command: " + command);
-            throw new CoreException(status);		    
-		}
-		
-        IProcess eclipseProcess = DebugPlugin.newProcess(launch, process, "VICE", new HashMap<>());
+        String launchWorkingDirectory = configuration
+                .getAttribute(Constants.LAUNCH_WORKING_DIRECTORY, "");
+        if (launchWorkingDirectory == null
+                || (launchWorkingDirectory = launchWorkingDirectory.trim())
+                        .isEmpty()) {
+            IStatus status = Status.error("Working directory not set!");
+            throw new CoreException(status);
+        }
+
+        var launchFile = new File(
+                configuration.getAttribute(Constants.LAUNCH_FILE, ""));
+
+        if (!launchFile.isAbsolute()) {
+            launchFile = new File(launchWorkingDirectory, launchFile.getPath());
+        }
+
+        if (!launchFile.canRead()) {
+            IStatus status = Status
+                    .error("Launch file is not readable: " + launchFile);
+            throw new CoreException(status);
+        }
+
+        List<String> cmds = new ArrayList<String>();
+        cmds.add(debugger.trim());
+
+        for (String param : params.trim().split("\\n")) {
+            param = param.trim();
+            if (!param.isEmpty()) {
+                cmds.add(param);
+            }
+        }
+
+        if (ILaunchManager.DEBUG_MODE.equals(mode)) {
+            File configFile = new File(launchWorkingDirectory,
+                    "moncommands.vice");
+            if (writeMonitorCommands(configFile, mode, launchFile, monitor)) {
+                cmds.add("-moncommands");
+                cmds.add(configFile.getAbsolutePath());
+            }
+        }
+
+        cmds.add(launchFile.getPath());
+
+        Process process = null;
+        try {
+            var commandArray = cmds.toArray(new String[0]);
+            process = Runtime.getRuntime().exec(commandArray, null,
+                    new File(launchWorkingDirectory));
+        } catch (IOException e) {
+            var command = cmds.stream().collect(Collectors.joining(" "));
+            IStatus status = Status
+                    .error("Error launching command: " + command);
+            throw new CoreException(status);
+        }
+
+        IProcess eclipseProcess = DebugPlugin.newProcess(launch, process,
+                "VICE", new HashMap<>());
         launch.addProcess(eclipseProcess);
-	}
-	
-	private static boolean writeMonitorCommands(File file, String mode, File launchFile) {
-        String vs = launchFile.getPath().replace(".prg", ".vs").replace(".PRG", ".VS");
-        File vsFile = new File(vs);
-        if (vsFile.exists() || mode.equalsIgnoreCase("debug")){
-            if (file.exists()){
-                file.delete();
+    }
+
+    private static boolean writeMonitorCommands(File file, String mode,
+            File launchFile, IProgressMonitor monitor) {
+        var program = findFile(launchFile);
+        if (program == null || program.getParent() == null) {
+            return false;
+        }
+
+        var project = program.getProject();
+        var listFile = ProjectPrefenceHelper
+                .getListFile(ProjectPrefenceHelper.getStore(project));
+        if (listFile.isEmpty()) {
+            return false;
+        }
+
+        var listResource = program.getParent().findMember(listFile);
+        if (listResource == null || !(listResource instanceof IFile input)) {
+            return false;
+        }
+
+        var scanner = new StringScanner();
+        ITokenFactory<Token> tokenFactory = new ReuseTokenFactory();
+        var tokenizer = new TmpScanner<Token>(tokenFactory);
+        Supplier<Token> nextToken = () -> tokenizer.scanSymbolFile(scanner);
+        var scope = new ScanScope();
+
+        try (var inputStreamReader = new InputStreamReader(
+                input.getContents(true));
+                var reader = new BufferedReader(inputStreamReader, 8192)) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+
+                if (monitor.isCanceled())
+                    throw new OperationCanceledException();
+
+                if (line.isEmpty()) {
+                    continue;
+                }
+
+                scanner.setLine(line);
+                scanLine(scope, nextToken);
+            }
+        } catch (CoreException e) {
+            Activator.getDefault().getLog().log(new Status(Status.INFO,
+                    Constants.PLUGIN_ID, "Error" + e.getMessage()));
+            return false;
+        } catch (IOException e) {
+            Activator.getDefault().getLog().log(new Status(Status.INFO,
+                    Constants.PLUGIN_ID, "Error" + e.getMessage()));
+            return false;
+        }
+
+        try (var fileWriter = new FileWriter(file);
+                var writer = new BufferedWriter(fileWriter)) {
+
+            for (var constant : scope.constants) {
+                writer.write("al %s .%s%n".formatted(constant.value, constant.name));
             }
             
-            try (var fileWriter = new FileWriter(file);
-                    var writer = new BufferedWriter(fileWriter)) {
-    
-                if (vsFile.exists()){
-                    writer.write("ll \"");
-                    writer.write(vs);
-                    writer.write("\"");
-                    writer.newLine();
+            for (var label : scope.labels) {
+                if (!isValidAddress(label.value)) {
+                    continue;
                 }
-    
-                if (mode.equalsIgnoreCase("debug")){
-                    writer.write("break .breakpoint");
-                    writer.newLine();
-                    for (int i = 1; i < 9; i++){
-                        writer.write("break .breakpoint"+i);
-                        writer.newLine();
-                    }
+                writer.write("al $%s .%s%n".formatted(label.value, label.name));
+                
+                if (label.name.startsWith(BREAKPOINT_LABEL)) {
+                    writer.write("break .%s%n".formatted(label.name));
                 }
-                writer.flush();
-                return true;
-            } catch (IOException e) {
-                Activator.getDefault().getLog().log(
-                        new Status(Status.INFO, Constants.PLUGIN_ID, "Error" + e.getMessage()));
-                return false;
             }
-        }	 
-        return false;
-	}
+            
+            writer.flush();
+            return true;
+        } catch (IOException e) {
+            Activator.getDefault().getLog().log(new Status(Status.INFO,
+                    Constants.PLUGIN_ID, "Error" + e.getMessage()));
+            return false;
+        }
+    }
+
+    private static IFile findFile(File file) {
+        URI fileUri = file.toURI();
+        for (var resource : ResourcesPlugin.getWorkspace().getRoot()
+                .findFilesForLocationURI(fileUri)) {
+            if (resource.exists() && resource instanceof IFile fileResource) {
+                return fileResource;
+            }
+        }
+        return null;
+    }
+
+    private static boolean isValidAddress(String value) {
+        return value.chars().allMatch(d -> TmpScanner.isHexDigit(d));
+    }
+
+    private record Label(String name, String value) {
+    }
+
+    private static class ScanScope {
+        // local scopes are between: .block ... .bend and .macro ... .endm
+        boolean global = true;
+        List<String> pendingLabels = new ArrayList<String>();
+        List<Label> labels = new ArrayList<Label>();
+        List<Label> constants = new ArrayList<Label>();
+    }
+
+    private static boolean beginLocalScope(Token token) {
+        return token.type == TokenType.DIRECTIVE
+                && (".block".equals(token.text) || ".macro".equals(token.text));
+    }
+
+    private static boolean endLocalScope(Token token) {
+        return token.type == TokenType.DIRECTIVE
+                && (".bend".equals(token.text) || ".endm".equals(token.text));
+    }
+
+    private static void scanLine(ScanScope scope, Supplier<Token> nextToken) {
+        var token = nextToken.get();
+        if (token.type != TokenType.LINE_NUMBER) {
+            return;
+        }
+
+        token = nextToken.get();
+        if (token.type != TokenType.ADDRESS) {
+            return;
+        }
+        var address = token.text;
+
+        for (int i = 0; i < 4; i++) {
+            token = nextToken.get();
+            if (token.type != TokenType.VALUE) {
+                return;
+            }
+        }
+        token = nextToken.get();
+
+        String label = null;
+        if (token.type == TokenType.OTHER) {
+            label = token.text;
+            // consume the "label" token
+            token = nextToken.get();
+        }
+
+        // Two cases:
+        // 1) skip the white spaces after the label
+        // 2) the line starts with white spaces, skip them
+        if (token.type == TokenType.WHITESPACE) {
+            token = nextToken.get();
+        }
+
+        // add label that starts with "breakpoint" marks a break point,
+        // otherwise collect global labels only
+        if (label != null
+                && (label.startsWith(BREAKPOINT_LABEL) || scope.global)) {
+            addLabel(scope, label, token, nextToken);
+        }
+        if (!address.isEmpty()) {
+            for (var candidate : scope.pendingLabels) {
+                scope.labels.add(new Label(candidate, address));
+            }
+            scope.pendingLabels.clear();
+        }
+
+        if (beginLocalScope(token)) {
+            scope.global = false;
+        } else if (endLocalScope(token)) {
+            scope.global = true;
+        }
+    }
+
+    private static void addLabel(ScanScope scope, String label, Token token, Supplier<Token> nextToken) {
+        // label
+        // label = value
+        // label .macro or .segment
+        boolean assignment = false;
+        if (token.type == TokenType.DIRECTIVE) {
+            switch (token.text) {
+            case ".macro":
+            case ".segment":
+                // ignored
+                break;
+            case ".var":
+                assignment = true;
+                break;
+            case ".include":
+                scope.pendingLabels.add(label);
+                break;
+            default:
+                scope.pendingLabels.add(label);
+            }
+        } else if (token.type == TokenType.OPERATOR && token.text.equals("=")) {
+            assignment = true;
+        } else {
+            scope.pendingLabels.add(label);
+        }
+        
+        if (!assignment) {
+            return;
+        }
+        
+        // label = value or label .var value
+        token = nextToken.get();
+        if (token.type == TokenType.WHITESPACE) {
+            token = nextToken.get();
+        }
+        if (token.type != TokenType.CONSTANT) {
+            return;
+        }
+        String value = token.text;
+        // we handle simple assignments only, no binary/unary expressions!
+        token = nextToken.get();
+        if (token.type == TokenType.WHITESPACE) {
+            token = nextToken.get();
+        }
+        if (token.type == TokenType.EOL || token.type == TokenType.COMMENT) {
+            scope.constants.add(new Label(label, value));
+        }        
+    }
 
 }

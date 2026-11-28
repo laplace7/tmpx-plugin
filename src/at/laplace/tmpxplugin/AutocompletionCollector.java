@@ -29,10 +29,10 @@ import org.eclipse.core.runtime.NullProgressMonitor;
 import org.eclipse.core.runtime.OperationCanceledException;
 import org.eclipse.core.runtime.Status;
 import org.eclipse.core.runtime.jobs.Job;
-import org.eclipse.jface.text.rules.ICharacterScanner;
 
 import at.laplace.tmpxplugin.scanner.ITokenFactory;
 import at.laplace.tmpxplugin.scanner.ReuseTokenFactory;
+import at.laplace.tmpxplugin.scanner.StringScanner;
 import at.laplace.tmpxplugin.scanner.TmpScanner;
 import at.laplace.tmpxplugin.scanner.Token;
 import at.laplace.tmpxplugin.scanner.TokenType;
@@ -313,46 +313,6 @@ public class AutocompletionCollector implements IResourceChangeListener, IResour
 
             List<String> searchpaths = new ArrayList<String>();
             return searchpaths;
-        }
-    }
-
-    private static class StringScanner implements ICharacterScanner {
-        String line;
-        int length;
-        int column;
-        
-        StringScanner() {
-        }
-        
-        void setLine(String line) {
-            column = 0;
-            this.line = line;
-            length = line.length();
-        }
-
-        @Override
-        public char[][] getLegalLineDelimiters() {
-            return null;
-        }
-
-        @Override
-        public int getColumn() {
-            return column;
-        }
-
-        @Override
-        public int read() {
-            if (column < length) {
-                int c = line.codePointAt(column);
-                column ++;
-                return c;
-            }
-            return -1;
-        }
-
-        @Override
-        public void unread() {
-            column--;            
         }
     }
 

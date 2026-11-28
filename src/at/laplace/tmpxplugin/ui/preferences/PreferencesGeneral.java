@@ -83,6 +83,8 @@ public class PreferencesGeneral extends PreferencePage
                     Constants.PREFERENCES_TEXTCOLOR_INSTRUCTION_BRANCH },
             { Messages.TEXTCOLOR_MACRO_CALL_NAME,
                     Constants.PREFERENCES_TEXTCOLOR_MACRO_CALL },
+            { Messages.TEXTCOLOR_MACRO_PARAMETER_NAME,
+                        Constants.PREFERENCES_TEXTCOLOR_MACRO_PARAMETER },
             { Messages.TEXTCOLOR_DIRECTIVE_NAME,
                     Constants.PREFERENCES_TEXTCOLOR_DIRECTIVE },
             { Messages.TEXTCOLOR_DIRECTIVE_BLOCK_NAME,

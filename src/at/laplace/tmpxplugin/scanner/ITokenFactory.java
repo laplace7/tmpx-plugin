@@ -10,7 +10,18 @@ public interface ITokenFactory<T> {
     T constant();
     T operator();
     T macroCall();
+    T macroParameter();
     T directive(String kind);
     T instruction(String kind);
     T label();
+    // tmpx symbol file
+    default T lineNumber() {
+        throw new IllegalStateException("Not implemented");
+    };
+    default T address() {
+        throw new IllegalStateException("Not implemented");
+    };
+    default T value() {
+        throw new IllegalStateException("Not implemented");
+    };
 }

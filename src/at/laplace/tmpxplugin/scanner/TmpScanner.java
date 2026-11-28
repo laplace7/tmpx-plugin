@@ -6,6 +6,28 @@ import at.laplace.tmpxplugin.Activator;
 import at.laplace.tmpxplugin.ui.editor.ASMInstructionSet;
 
 public class TmpScanner<T> {
+
+    // symbol file prefix in front of code part
+    // variations:
+    // 1. lineNumber                           code?
+    // 2. lineNumber hex4? hex2? hex2? hex2?   code?
+    // 3.            hex4? hex2? hex2? hex2?   code?
+    // lineNumber (columns: 1-4) ... decimal number 
+    // hex4 (columns: 5-9) ... four hex digits
+    // hex2 (columns: 11-12) ... two hex digits
+    // hex2 (columns: 14-15) ... two hex digits
+    // hex2 (columns: 17-18) ... two hex digits
+    // hex2 (columns: 20-21) ... two hex digits
+    // code (start column: ) ... source line
+
+    private static int LINE_NUMBER_END_COLUMN = 4; // end columns are inclusive!
+    private static int ADDRESS_END_COLUMN = 9;
+    // private static int VALUE1_END_COLUMN = 12;
+    // private static int VALUE2_END_COLUMN = 15;
+    // private static int VALUE3_END_COLUMN = 18;
+    private static int VALUE4_END_COLUMN = 21;
+    private static int CODE_START_COLUMN = 24;
+    
     
     private final ITokenFactory<T> factory;
     private final StringBuilder builder;
@@ -49,13 +71,15 @@ public class TmpScanner<T> {
         if (verbose) {
             Activator.getConsole().println("[%d] evaluate".formatted(startColumn));
         }
-        
         int c = read();
         if (c == -1) {
             return token(factory.eol());
         }
-        
         append(c);
+        return scanCode(c);
+    }
+    
+    private T scanCode(int c) {
         if (Character.isWhitespace(c)) {
             return scanWhitespaces(c);
         }
@@ -103,7 +127,41 @@ public class TmpScanner<T> {
             return scanWord();
         }
                     
-        return token(factory.undefined());
+        return token(factory.undefined());        
+    }
+        
+    public T scanSymbolFile(ICharacterScanner scanner) {
+        this.scanner = scanner;
+        reset();
+        startColumn = scanner.getColumn();
+        if (startColumn == 0) {
+            allowArguments = false;
+        }
+        if (verbose) {
+            Activator.getConsole().println("[%d] evaluate".formatted(startColumn));
+        }
+        int c = read();
+        if (c == -1) {
+            return token(factory.eol());
+        }
+        if (startColumn < LINE_NUMBER_END_COLUMN) {
+            return scanSymbol(c, TokenType.LINE_NUMBER, 4);
+        }
+        if (startColumn < ADDRESS_END_COLUMN) {
+            return scanSymbol(c, TokenType.ADDRESS, 5);
+        }
+        if (startColumn < VALUE4_END_COLUMN) {
+            return scanSymbol(c, TokenType.VALUE, 3);
+        }
+        for (int i = startColumn + 1; i < CODE_START_COLUMN; i ++) {
+            startColumn = scanner.getColumn();
+            c = read();
+            if (c == -1) {
+                 return token(factory.eol());
+            }
+        }        
+        append(c);
+        return scanCode(c);
     }
     
     private void reset() {
@@ -112,6 +170,33 @@ public class TmpScanner<T> {
     
     private void append(int c) {
         builder.append((char) c);
+    }
+    
+    T scanSymbol(int c, TokenType type, int length) {
+        int i = 1;
+        while(true) {
+            if (c != ' ') {
+                append(c);
+            }
+            if (i == length) {
+                break;
+            }
+            i ++;
+            c = read();
+            if (c == -1) {
+                return token(factory.eol());
+            }
+        }
+        
+        T token;
+        if (type == TokenType.LINE_NUMBER) {
+            token = factory.lineNumber();
+        } else if (type == TokenType.ADDRESS) {
+            token = factory.address();
+        } else {
+            token = factory.value();
+        }
+        return token(token);
     }
     
     T scanWhitespaces(int start) {
@@ -190,7 +275,7 @@ public class TmpScanner<T> {
             c = read();
         }
         scanner.unread();
-        return token(factory.constant());
+        return token(factory.macroParameter());
     }
     
     T scanNumber() {

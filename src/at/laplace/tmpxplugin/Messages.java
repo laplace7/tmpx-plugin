@@ -44,6 +44,7 @@ public class Messages extends NLS {
     public static String TEXTCOLOR_INSTRUCTION_BRANCH_NAME;
 	public static String TEXTCOLOR_CONSTANT_NAME;
     public static String TEXTCOLOR_MACRO_CALL_NAME;
+    public static String TEXTCOLOR_MACRO_PARAMETER_NAME;
 
 	/**
 	 * Name of the string text style.
@@ -101,6 +102,7 @@ public class Messages extends NLS {
     public static String COMPILER_BUILD_DIR_DESCRIPTION;
     public static String COMPILER_OUTPUT;
     public static String COMPILER_LIST_FILE;
+    public static String COMPILER_LIST_FILE_DESCRIPTION;
     public static String COMPILER_OPTIONS;
     
 	

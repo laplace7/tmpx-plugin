@@ -53,6 +53,7 @@ public class ASMCodeScanner extends RuleBasedScanner implements IPropertyChangeL
 	private Token constantToken;
     private Token stringToken;
     private Token macroCallToken;
+    private Token macroParameterToken;
     private Token operatorToken;
     private Token directiveBlockToken;
     private Token directiveBranchToken;
@@ -103,6 +104,7 @@ public class ASMCodeScanner extends RuleBasedScanner implements IPropertyChangeL
 		constantToken = getToken(store, Constants.PREFERENCES_TEXTCOLOR_CONSTANT);
 		stringToken = getToken(store, Constants.PREFERENCES_TEXTCOLOR_STRING);
         macroCallToken = getToken(store, Constants.PREFERENCES_TEXTCOLOR_MACRO_CALL);
+        macroParameterToken = getToken(store, Constants.PREFERENCES_TEXTCOLOR_MACRO_PARAMETER);
         operatorToken = getToken(store, Constants.PREFERENCES_TEXTCOLOR_OPERATOR);
         directiveBlockToken = getToken(store, Constants.PREFERENCES_TEXTCOLOR_DIRECTIVE_BLOCK);
         directiveBranchToken = getToken(store, Constants.PREFERENCES_TEXTCOLOR_DIRECTIVE_BRANCH);
@@ -136,6 +138,7 @@ public class ASMCodeScanner extends RuleBasedScanner implements IPropertyChangeL
         case Constants.PREFERENCES_TEXTCOLOR_CONSTANT  -> constantToken;
         case Constants.PREFERENCES_TEXTCOLOR_STRING  -> stringToken;
         case Constants.PREFERENCES_TEXTCOLOR_MACRO_CALL  -> macroCallToken;
+        case Constants.PREFERENCES_TEXTCOLOR_MACRO_PARAMETER  -> macroParameterToken;
         case Constants.PREFERENCES_TEXTCOLOR_OPERATOR  -> operatorToken;
         case Constants.PREFERENCES_TEXTCOLOR_DIRECTIVE_BLOCK  -> directiveBlockToken;
         case Constants.PREFERENCES_TEXTCOLOR_DIRECTIVE_BRANCH  -> directiveBranchToken;
@@ -189,6 +192,11 @@ public class ASMCodeScanner extends RuleBasedScanner implements IPropertyChangeL
     @Override
     public IToken macroCall() {
         return macroCallToken;
+    }
+    
+    @Override
+    public IToken macroParameter() {
+        return macroParameterToken;
     }
 
     @Override

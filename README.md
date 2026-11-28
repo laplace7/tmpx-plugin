@@ -24,57 +24,61 @@ Eclipse plugin for convenient Turbo Macro Pro Cross Assembling binaries for the 
     Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 ## Features
-* Syntax-highlighting of 6502-opcodes and KickAssembler keywords and functions
-* Auto-completion of labels, functions, macros, constants etc
-* Outline support. The outline shows segments and labels for quick access.
+* Syntax-highlighting of 6502-opcodes and Turbo Macro Pro directives
+* Auto-completion of labels, macros, constants etc
+* Outline support
 * Automatic building of source-files
 * Launch support in VICE. Run/Debug your .prg in VICE with labels and breakpoints.
 
 ## Requirements
-* For build support you will need the latest version of the Kick Assembler jar. [Kick Assembler](http://theweb.dk/KickAssembler/)
+* For build support you will need the latest version of the Kick Assembler jar. [Turbo Macro Pro](https://turbo.style64.org/about-the-turbo-assembler-homepage)
 * VICE for running/debugging [VICE](http://vice-emu.sourceforge.net/)
 * C64U for running on hardware
 
 ## Installation
-Either download the zip-file from github [Downloads](https://github.com/p-a/kickass-plugin/downloads)
+Either download the zip-file from github [Downloads](https://github.com/laplace7/tmpx-plugin/downloads)
 Or clone the project from Github, and build and export in Eclipse.
 The resulting jar goes into the dropins-directory in your Eclipse install.
 
 ## Usage
-Install plugin (see above). Create new Kick Assembler project.
+Install plugin (see above). Create new TMP Assembler project.
 
 ### Configuration
-Go to Preferences/KickAssembler.
-In 'Compiler' you must specify the path to Kickass.jar if you want any compilation to occur.
-Here you can also choose what flags and arguments to provide Kickass with at compilation time.
-The 'Debugger'-page holds the path to the executable X64 (VICE).  
 
-You can also specify global library directories at the compiler-page.
-Project-specific library directories are configured at the project level, easiest reached by right-clicking
-the project-folder, and choose `Build Path->Configure Build Path`.
-Here, you can configure additional source and library directories.
-Only the directories specified as source will be subject for code-completion.
-All libdirs are also included on Kickass's classpath. So if you have a Kickassplugin, class or jar, make sure its
-containing directory is specified as a libdir.
+**Preferences**
+Go to _Preferences_ > _Turbo Macro Pro_ for syntax coloring. 
+There are two presets one for the light theme (= default) and one for the dark theme.   
+- _Assembler_: Specify the path to the tmpx executable file.
+- _Templates_: Change code templates.
+- _VICE_: Specify path to VICE emulator (e.g. x64, x64cs, x64.exe, x64cs.exe).
+
+**Project Properties**
+On the page _TMP Assembler_ you specify the main assembler file, that gets cross assembled into a .prg-file.  
+To see this page, add the _TMPx Project Nature_ to _Project Natures_, or create a new project using the _Turbo Macro Project Project_ wizard.    
+The working directory is the directory where tmpx gets executed. All `.include`-paths are relative to it.  
+In the output folder the .prg-file and .lst-file are written into. In the VICE launch configuration, the output folder should be the working directory.  
+If the .lst-file is empty, no file will be generated!  
+However if you Debug the VICE launch configuration, the labels and breakpoints are only available, if a .lst-file has been generated!
 
 ### Write code
-Create `.asm` or `.s` files.
-Include files are to be named with the extension `.inc` if you want them to be detected by the plugin.
-If an include filed is modified, a full build is triggered.
-If an ordinary source file is modified, only this file is compiled. However, this usually means a full compile anyway.
+Create `.asm`, `.s`, `.h`, `.inc` files.
+After a source file has been saved, the main assembler file gets assembled.
 
 ### Run or debug cool demo
 CTRL-F11 (CMD-F11) runs the compiled binary in VICE. Shift-CTRL-F11 starts VICE with breakpoints attached (debug-mode)
 
 ### Debugging with breakpoints
-Labels named `breakpoint` or `breakpoint[1..9]` will trigger a break in VICE if launched as Debug.
-Of course there is always the option to provide your own scheme since you can specify commandline arguments to VICE. 
+Labels starting with `breakpoint` will trigger a break in VICE if launched as Debug.
+Of course there is always the option to provide your own scheme since you can specify command line arguments to VICE. 
+Only global labels are exported to VICE. Labels between `.block` and `.bend`, and `.macro` and `.endm` are local labels, 
+which are not exported, to avoid name clashes.  
+Labels that start with `breakpoint` are always exported. Please ensure to use unique names for them!
 
 
 ## Known bugs
 Many. Will accept pull requests.
 
 ## Disclaimer
-Please note that this project is not operated by, sponsored by, endorsed by, or affiliated with neither Kick Assembler nor VICE in any way.
+Please note that this project is not operated by, sponsored by, endorsed by, or affiliated with neither Turbo Macro Pro Cross Assembler nor VICE in any way.
 
   

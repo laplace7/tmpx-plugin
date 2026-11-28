@@ -33,6 +33,7 @@ import org.eclipse.core.runtime.IPath;
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.core.runtime.IStatus;
 import org.eclipse.core.runtime.Path;
+import org.eclipse.core.runtime.Platform;
 import org.eclipse.core.runtime.Status;
 import org.eclipse.core.runtime.jobs.Job;
 import org.eclipse.jface.preference.IPreferenceStore;
@@ -54,6 +55,10 @@ import at.laplace.tmpxplugin.ui.editor.ASMEditor;
  */
 public class Activator extends AbstractUIPlugin implements BundleListener {
 
+    private static final String DEFAULT_DEBUGGER = Platform.OS.isWindows()
+            ? "C:\\Program Files\\VICE\\x64sc.exe"
+            : "/usr/bin/x64";
+    
 	private static Object init = null;
 
 	/**
@@ -254,7 +259,7 @@ public class Activator extends AbstractUIPlugin implements BundleListener {
 		store.setDefault(Constants.PREFERENCES_LINKER_NAME, "");
 		store.setDefault(Constants.PREFERENCES_LINKER_PARAMS, "");
 		store.setDefault(Constants.PREFERENCES_LINKER_EXT, "");
-		store.setDefault(Constants.PREFERENCES_DEBUGGER_NAME, "x64");
+		store.setDefault(Constants.PREFERENCES_DEBUGGER_NAME, DEFAULT_DEBUGGER);
 		store.setDefault(Constants.PREFERENCES_DEBUGGER_PARAMS, "");
 	}
 

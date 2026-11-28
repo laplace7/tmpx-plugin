@@ -55,6 +55,7 @@ public class BuildPropertyPage extends PropertyPage {
         createLabel(Messages.COMPILER_BUILD_DIR_DESCRIPTION, parent);
         outputFile = createProjectRelativeFile(Constants.PROJECT_PREFS_OUTPUT_KEY, Messages.COMPILER_OUTPUT, parent, projectPath, OUTPUT_FILE_EXTENSIONS);
         listFile = createProjectRelativeFile(Constants.PROJECT_PREFS_LIST_FILE_KEY, Messages.COMPILER_LIST_FILE, parent, projectPath, LIST_FILE_EXTENSIONS);
+        createLabel(Messages.COMPILER_LIST_FILE_DESCRIPTION, parent);
     	options = createCreateOptions(parent);
 
 		return parent;
