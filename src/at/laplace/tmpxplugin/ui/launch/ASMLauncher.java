@@ -99,14 +99,14 @@ public class ASMLauncher extends LaunchConfigurationDelegate {
             throw new CoreException(status);
         }
 
-        var launchFile = new File(
-                configuration.getAttribute(Constants.LAUNCH_FILE, ""));
-
-        if (!launchFile.isAbsolute()) {
-            launchFile = new File(launchWorkingDirectory, launchFile.getPath());
+        var launchFile = configuration.getAttribute(Constants.LAUNCH_FILE, "");
+        var resource = ResourcesPlugin.getWorkspace().getRoot().findMember(launchFile);
+        var file = new File(launchFile);
+        if (!file.canRead() && resource instanceof IFile workspaceFile) {
+            var location = workspaceFile.getLocation();
+            file = location.toFile();
         }
-
-        if (!launchFile.canRead()) {
+        if (!file.canRead()) {
             IStatus status = Status
                     .error("Launch file is not readable: " + launchFile);
             throw new CoreException(status);
@@ -125,13 +125,13 @@ public class ASMLauncher extends LaunchConfigurationDelegate {
         if (ILaunchManager.DEBUG_MODE.equals(mode)) {
             File configFile = new File(launchWorkingDirectory,
                     "moncommands.vice");
-            if (writeMonitorCommands(configFile, mode, launchFile, monitor)) {
+            if (writeMonitorCommands(configFile, mode, file, monitor)) {
                 cmds.add("-moncommands");
                 cmds.add(configFile.getAbsolutePath());
             }
         }
 
-        cmds.add(launchFile.getPath());
+        cmds.add(file.getPath());
 
         Process process = null;
         try {

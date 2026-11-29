@@ -112,7 +112,7 @@ public class ASMLaunchShortcut implements ILaunchShortcut {
 	
 	private ILaunchConfiguration findLaunchConfig(String buildDir, String output) throws CoreException {
         ILaunchManager manager = DebugPlugin.getDefault().getLaunchManager();
-        ILaunchConfigurationType type = manager.getLaunchConfigurationType(Constants.LAUNCH_CONFIGURATION_TYPE_ID);
+        ILaunchConfigurationType type = manager.getLaunchConfigurationType(Constants.LAUNCH_EMULATOR_CONFIG_TYPE_ID);
         ILaunchConfiguration[] configs = manager.getLaunchConfigurations(type);
 
         for (ILaunchConfiguration config : configs) {
@@ -127,7 +127,7 @@ public class ASMLaunchShortcut implements ILaunchShortcut {
 	
 	private ILaunchConfiguration createLaunchConfig(String name, String buildDir, String output) throws CoreException {
         ILaunchManager manager = DebugPlugin.getDefault().getLaunchManager();
-        ILaunchConfigurationType type = manager.getLaunchConfigurationType(Constants.LAUNCH_CONFIGURATION_TYPE_ID);
+        ILaunchConfigurationType type = manager.getLaunchConfigurationType(Constants.LAUNCH_EMULATOR_CONFIG_TYPE_ID);
         ILaunchConfigurationWorkingCopy copy = type.newInstance(
                 null,
                 manager.generateUniqueLaunchConfigurationNameFrom(name));

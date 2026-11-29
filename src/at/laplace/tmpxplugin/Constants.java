@@ -63,7 +63,8 @@ public class Constants {
 	/**
 	 * The LaunchConfigurationType ID.
 	 */
-	public static final String LAUNCH_CONFIGURATION_TYPE_ID = "at.laplace.tmpxplugin.launch"; //$NON-NLS-1$
+	public static final String LAUNCH_EMULATOR_CONFIG_TYPE_ID = "at.laplace.tmpxplugin.launch.emulator"; //$NON-NLS-1$
+    public static final String C64U_LAUNCH_CONFIG_TYPE_ID = "at.laplace.tmpxplugin.launch.post"; //$NON-NLS-1$
 
 	public static final String WIZARD_NEW_PROJECT_ID = "at.laplace.tmpxplugin.new.project";
 	public static final String WIZARD_NEW_FILE_ID = "at.laplace.tmpxplugin.new.file";
@@ -102,32 +103,6 @@ public class Constants {
 	 */
 	public static final String PREFERENCES_COMPILER_PARAMS = "preferences.compiler.params"; //$NON-NLS-1$
 
-	public static final String PREFERENCES_COMPILER_SYMBOLS = "preferences.compiler.symbols"; //$NON_NLS-1$
-
-	public static final String PREFERENCES_COMPILER_VICESYMBOLS = "preferences.compiler.vicesymbols"; //$NON_NLS-1$
-
-	public static final String PREFERENCES_COMPILER_LIBDIRS = "preferencs.compiler.libdirs";
-
-	public static final String PREFERENCES_COMPILER_AFO = "preferences.compiler.afo";
-
-    public static final String PREFERENCES_LOCAL_CONFIG = "preferences.compiler.cfgfile";
-
-
-	/**
-	 * Linker name Property.
-	 */
-	public static final String PREFERENCES_LINKER_NAME = "preferences.linker.name"; //$NON-NLS-1$
-
-	/**
-	 * Linker parameter Property.
-	 */
-	public static final String PREFERENCES_LINKER_PARAMS = "preferences.linker.params"; //$NON-NLS-1$
-
-
-	/**
-	 * Linker file-input-extension Property.
-	 */
-	public static final String PREFERENCES_LINKER_EXT = "preferences.linker.ext"; //$NON-NLS-1$
 
 	/**
 	 * Debugger name Property.
@@ -137,7 +112,9 @@ public class Constants {
 	/**
 	 * Debugger parameter Property.
 	 */
-	public static final String PREFERENCES_DEBUGGER_PARAMS = "preferences.debugger.params"; //$NON-NLS-1$
+    public static final String PREFERENCES_DEBUGGER_PARAMS = "preferences.debugger.params"; //$NON-NLS-1$
+
+    public static final String PREFERENCES_C64U_HOST = "preferences.c64u.host"; //$NON-NLS-1$
 
 	// Partition names.
 
@@ -243,6 +220,7 @@ public class Constants {
 	 * Name of the argument attribute in the LaunchConfiguration.
 	 */
 	public static final String LAUNCH_ARGUMENTS = "launch.arguments";
+    public static final String LAUNCH_HOST = "launch.host";
 
 	/**
 	 * Name of the working directory attribute in the LaunchConfiguration.

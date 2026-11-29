@@ -249,18 +249,14 @@ public class Activator extends AbstractUIPlugin implements BundleListener {
 
 		store.setDefault(Constants.PREFERENCES_THEME, "light");
 		store.setDefault(Constants.PREFERENCES_COMPILER_NAME,"tmpx");
-		store.setDefault(Constants.PREFERENCES_COMPILER_AFO,false);
-		store.setDefault(Constants.PREFERENCES_COMPILER_SYMBOLS, true);
-		store.setDefault(Constants.PREFERENCES_COMPILER_VICESYMBOLS, true);
 
 		store.setDefault(Constants.PROPERTY_TEMPLATES, Templates.DEFAULT);
 
 		store.setDefault(Constants.PREFERENCES_COMPILER_PARAMS, "");
-		store.setDefault(Constants.PREFERENCES_LINKER_NAME, "");
-		store.setDefault(Constants.PREFERENCES_LINKER_PARAMS, "");
-		store.setDefault(Constants.PREFERENCES_LINKER_EXT, "");
 		store.setDefault(Constants.PREFERENCES_DEBUGGER_NAME, DEFAULT_DEBUGGER);
 		store.setDefault(Constants.PREFERENCES_DEBUGGER_PARAMS, "");
+		
+        store.setDefault(Constants.PREFERENCES_C64U_HOST, "10.0.0.164");
 	}
 
 }

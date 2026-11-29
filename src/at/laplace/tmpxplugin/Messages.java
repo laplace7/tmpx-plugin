@@ -112,35 +112,11 @@ public class Messages extends NLS {
 	 */
 	public static String DEBUGGER_NAME;
 
-	/**
-	 * The linker choose label in the preferences.
-	 */
-	public static String LINKER_NAME;
 
 	/**
 	 * The label for all argument labels in the preferences.
 	 */
 	public static String PARAMS_NAME;
-
-	/**
-	 * The label for all input-file-extension labels in the preferences.
-	 */
-	public static String INPUT_EXT_NAME;
-
-	/**
-	 * Description for compiler parameter templates.
-	 */
-	public static String PARAMS_TEMPLATE_COMPILER;
-
-	/**
-	 * Description for linker parameter templates.
-	 */
-	public static String PARAMS_TEMPLATE_LINKER;
-
-	/**
-	 * Description for debugger parameter templates.
-	 */
-	public static String PARAMS_TEMPLATE_DEBUGGER;
 
 	/**
 	 * The title for the new ASM projet wizard.
@@ -274,6 +250,8 @@ public class Messages extends NLS {
 	 */
 	public static String LAUNCH_ERROR;
 
+	public static String LAUNCH_HOST;
+	
 	/**
 	 * Text for execute file.
 	 */
@@ -322,12 +300,14 @@ public class Messages extends NLS {
 	/**
 	 * Text for main launch-tab.
 	 */
-	public static String MAINLAUNCHTAB;
+	public static String VICE_MAIN_LAUNCH_TAB;
+	
+	public static String C64U_MAIN_LAUNCH_TAB;
 
 	/**
 	 * Text for arguments launch-tab.
 	 */
-	public static String ARGLAUNCHTAB;
+	public static String VICE_ARGS_LAUNCH_TAB;
 
 	/**
 	 * Text for error on loading TemplateStore.
@@ -339,20 +319,6 @@ public class Messages extends NLS {
 	 */
 	public static String BADLOCATION_ERROR;
 
-	/**
-	 * Text for error on creating as file.
-	 */
-	public static String ASMCREATEFROMTEMP_ERROR;
-
-	/**
-	 * Text for Run.
-	 */
-	public static String RUN;
-
-	/**
-	 * Text for From.
-	 */
-	public static String FROM;
 
 	// Initialize the constants.
 	static {

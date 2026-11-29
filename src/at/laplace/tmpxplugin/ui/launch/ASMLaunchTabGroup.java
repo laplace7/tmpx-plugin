@@ -37,6 +37,6 @@ public class ASMLaunchTabGroup extends AbstractLaunchConfigurationTabGroup {
    * {@inheritDoc}
    */
   public void createTabs(ILaunchConfigurationDialog dialog, String mode) {
-    setTabs(new ILaunchConfigurationTab[] { new MainTab(), new ArgumentsTab() });
+    setTabs(new ILaunchConfigurationTab[] { new ASMMainTab(), new ASMArgumentsTab() });
   }
 }

@@ -27,14 +27,21 @@
             name="%preferences.compiler.name"/>
       <page
             category="at.laplace.tmpxplugin.preferences.general"
-            class="at.laplace.tmpxplugin.ui.preferences.PreferencesDebugger"
-            id="at.laplace.tmpxplugin.preferences.debugger"
-            name="%preferences.debugger.name"/>
-	   <page
+            class="at.laplace.tmpxplugin.ui.preferences.PreferencesC64U"
+            id="at.laplace.tmpxplugin.preferences.c64u"
+            name="%preferences.c64u.name">
+      </page>
+      <page
             category="at.laplace.tmpxplugin.preferences.general"
             class="at.laplace.tmpxplugin.ui.preferences.PreferencesTemplates"
             id="at.laplace.tmpxplugin.preferences.templates"
-            name="%preferences.templates.name"/>
+            name="%preferences.templates.name">
+      </page>
+      <page
+            category="at.laplace.tmpxplugin.preferences.general"
+            class="at.laplace.tmpxplugin.ui.preferences.PreferencesDebugger"
+            id="at.laplace.tmpxplugin.preferences.debugger"
+            name="%preferences.debugger.name"/>
    </extension>
    <extension
          id="nature"
@@ -179,29 +186,78 @@
             </enablement>
          </contextualLaunch>
       </shortcut>
+      <shortcut
+            class="at.laplace.tmpxplugin.ui.launch.C64ULaunchShortcut"
+            icon="icons/16/launch.gif"
+            id="at.laplace.tmpxplugin.send.shortcut"
+            label="%send.name"
+            modes="run">
+         <contextualLaunch>
+            <contextLabel
+                  label="%send.run.name"
+                  mode="run">
+            </contextLabel>
+            <enablement>
+               <with
+                     variable="selection">
+                  <count
+                        value="1">
+                  </count>
+                  <iterate>
+                     <or>
+                        <test
+                              property="org.eclipse.debug.ui.matchesPattern"
+                              value="*.(prg|asm|s)">
+                        </test>
+                        <instanceof
+                              value="org.eclipse.core.resources.IFile">
+                        </instanceof>
+                     </or>
+                  </iterate>
+               </with>
+            </enablement>
+         </contextualLaunch>
+      </shortcut>
    </extension>
    <extension
          point="org.eclipse.debug.core.launchConfigurationTypes">
       <launchConfigurationType
             delegate="at.laplace.tmpxplugin.ui.launch.ASMLauncher"
-            id="at.laplace.tmpxplugin.launch"
+            id="at.laplace.tmpxplugin.launch.emulator"
             modes="run, debug"
             name="%launcher.config.name"
             public="true"/>
+      <launchConfigurationType
+            delegate="at.laplace.tmpxplugin.ui.launch.C64ULauncher"
+            id="at.laplace.tmpxplugin.launch.post"
+            modes="run"
+            name="%send.config.name"
+            public="true">
+      </launchConfigurationType>
    </extension>
    <extension
          point="org.eclipse.debug.ui.launchConfigurationTabGroups">
       <launchConfigurationTabGroup
             class="at.laplace.tmpxplugin.ui.launch.ASMLaunchTabGroup"
             id="at.laplace.tmpxplugin.launch.tabs"
-            type="at.laplace.tmpxplugin.launch"/>
+            type="at.laplace.tmpxplugin.launch.emulator"/>
+      <launchConfigurationTabGroup
+            class="at.laplace.tmpxplugin.ui.launch.C64UTabGroup"
+            id="at.laplace.tmpxplugin.launch.sendTabGroup"
+            type="at.laplace.tmpxplugin.launch.post">
+      </launchConfigurationTabGroup>
    </extension>
    <extension
          point="org.eclipse.debug.ui.launchConfigurationTypeImages">
       <launchConfigurationTypeImage
-            configTypeID="at.laplace.tmpxplugin.launch"
+            configTypeID="at.laplace.tmpxplugin.launch.emulator"
             icon="icons/16/launch.gif"
             id="at.laplace.tmpxplugin.launch.image"/>
+      <launchConfigurationTypeImage
+            configTypeID="at.laplace.tmpxplugin.launch.post"
+            icon="icons/16/launch.gif"
+            id="at.laplace.tmpxplugin.launch.image">
+      </launchConfigurationTypeImage>
    </extension>
    <extension
          point="org.eclipse.help.toc">

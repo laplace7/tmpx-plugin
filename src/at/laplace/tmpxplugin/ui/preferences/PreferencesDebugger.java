@@ -68,10 +68,6 @@ public class PreferencesDebugger extends FieldEditorPreferencePage implements IW
     GridData gd = new GridData(GridData.FILL_HORIZONTAL);
     gd.horizontalSpan = 3;
 
-    Label label = new Label(parent, SWT.LEFT);
-    label.setText(" \n" + Messages.PARAMS_TEMPLATE_DEBUGGER + "\n ");
-    label.setLayoutData(gd);
-
     // Field for parameters to use Compiler-Executable
     MultiLineStringFieldEditor params = new MultiLineStringFieldEditor(Constants.PREFERENCES_DEBUGGER_PARAMS,
                                                                        Messages.PARAMS_NAME + ": ", parent){

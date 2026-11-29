@@ -21,15 +21,13 @@
 */ 
 package at.laplace.tmpxplugin.ui.launch;
 
-import org.eclipse.core.resources.IFile;
-import org.eclipse.core.resources.ResourcesPlugin;
+import java.io.File;
+
 import org.eclipse.core.runtime.CoreException;
-import org.eclipse.core.runtime.IStatus;
 import org.eclipse.core.runtime.Status;
 import org.eclipse.debug.core.ILaunchConfiguration;
 import org.eclipse.debug.core.ILaunchConfigurationWorkingCopy;
 import org.eclipse.debug.ui.AbstractLaunchConfigurationTab;
-import org.eclipse.jface.window.Window;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.events.ModifyEvent;
 import org.eclipse.swt.events.ModifyListener;
@@ -37,15 +35,11 @@ import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
+import org.eclipse.swt.widgets.DirectoryDialog;
 import org.eclipse.swt.widgets.Event;
-import org.eclipse.swt.widgets.Label;
+import org.eclipse.swt.widgets.Group;
 import org.eclipse.swt.widgets.Listener;
 import org.eclipse.swt.widgets.Text;
-import org.eclipse.ui.dialogs.ElementTreeSelectionDialog;
-import org.eclipse.ui.dialogs.ISelectionStatusValidator;
-import org.eclipse.ui.model.WorkbenchContentProvider;
-import org.eclipse.ui.model.WorkbenchLabelProvider;
-import org.eclipse.ui.views.navigator.ResourceComparator;
 
 import at.laplace.tmpxplugin.Activator;
 import at.laplace.tmpxplugin.Constants;
@@ -53,16 +47,18 @@ import at.laplace.tmpxplugin.Messages;
 
 
 /**
- * Tab for main.
+ * Tab for the arguments.
  * 
  * @author Andy Reek
  * @since 13.02.2006
  */
-public class MainTab extends AbstractLaunchConfigurationTab {
+public class ASMArgumentsTab extends AbstractLaunchConfigurationTab {
 
-  private Text textFile = null;
+  private Text textArguments;
 
-  private ModifyListener listener = null;
+  private Text textWorkingDirectory;
+
+  private ModifyListener listener;
 
   /**
    * {@inheritDoc}
@@ -75,41 +71,52 @@ public class MainTab extends AbstractLaunchConfigurationTab {
     };
 
     Composite composite = new Composite(parent, parent.getStyle());
-    composite.setLayout(new GridLayout(3, false));
-    composite.setLayoutData(new GridData(GridData.FILL_BOTH));
+    composite.setLayout(new GridLayout(1, true));
+    GridData data = new GridData(GridData.FILL_BOTH);
+    composite.setLayoutData(data);
     setControl(composite);
 
-    Label label = new Label(composite, SWT.NONE);
-    label.setText(Messages.LAUNCH_EXECFILE + ":");
+    Group group = new Group(composite, SWT.NONE);
+    group.setLayout(new GridLayout());
+    data = new GridData(GridData.FILL_BOTH);
+    group.setLayoutData(data);
+    group.setText("Arguments");
 
-    textFile = new Text(composite, SWT.SINGLE | SWT.BORDER);
-    textFile.setLayoutData(new GridData(GridData.FILL_HORIZONTAL));
-    textFile.addModifyListener(listener);
+    textArguments = new Text(group, SWT.MULTI | SWT.WRAP | SWT.BORDER | SWT.V_SCROLL);
+    data = new GridData(GridData.FILL_BOTH);
+    data.heightHint = 40;
+    data.widthHint = 100;
+    textArguments.setLayoutData(data);
+    textArguments.addModifyListener(listener);
 
-    Button button = new Button(composite, SWT.PUSH);
+    group = new Group(composite, SWT.NONE);
+    group.setLayout(new GridLayout(2, false));
+    group.setLayoutData(new GridData(GridData.FILL_HORIZONTAL));
+    group.setText(Messages.LAUNCH_WORKDIR);
+
+    textWorkingDirectory = new Text(group, SWT.SINGLE | SWT.BORDER);
+    textWorkingDirectory.setLayoutData(new GridData(GridData.FILL_HORIZONTAL));
+    textWorkingDirectory.addModifyListener(listener);
+
+    Button button = new Button(group, SWT.PUSH);
     button.setText(Messages.BROWSE);
+
     button.addListener(SWT.Selection, new Listener() {
       public void handleEvent(Event event) {
-        ElementTreeSelectionDialog dialog = new ElementTreeSelectionDialog(getShell(), new WorkbenchLabelProvider(),
-                                                                           new WorkbenchContentProvider());
+        DirectoryDialog dialog = new DirectoryDialog(getShell());
+        dialog.setMessage(Messages.LAUNCH_SELWORKDIR);
+        String currentWorkingDir = textWorkingDirectory.getText();
 
-        dialog.setTitle(Messages.LAUNCH_SELFILE);
-        dialog.setMessage(Messages.LAUNCH_SELFILE_DESC);
-        dialog.setInput(ResourcesPlugin.getWorkspace().getRoot());
-        dialog.setComparator(new ResourceComparator(ResourceComparator.NAME));;
-        dialog.setAllowMultiple(false);
-        dialog.setValidator(new ISelectionStatusValidator() {
-          public IStatus validate(Object[] selection) {
-            if ((selection != null) && (selection.length != 0) && (selection[0] instanceof IFile)) {
-              return new Status(IStatus.OK, Constants.PLUGIN_ID, IStatus.OK, "", null);
-            }
-
-            return new Status(IStatus.ERROR, Constants.PLUGIN_ID, IStatus.ERROR, "", null);
+        if (currentWorkingDir.trim().length() > 0) {
+          File path = new File(currentWorkingDir);
+          if (path.exists()) {
+            dialog.setFilterPath(currentWorkingDir);
           }
-        });
+        }
+        String result = dialog.open();
 
-        if (dialog.open() == Window.OK) {
-          textFile.setText(((IFile) dialog.getFirstResult()).toString().substring(2));
+        if (result != null) {
+          textWorkingDirectory.setText(result);
         }
       }
     });
@@ -119,7 +126,8 @@ public class MainTab extends AbstractLaunchConfigurationTab {
    * {@inheritDoc}
    */
   public void setDefaults(ILaunchConfigurationWorkingCopy configuration) {
-    configuration.setAttribute(Constants.LAUNCH_FILE, "");
+    configuration.setAttribute(Constants.LAUNCH_ARGUMENTS, "");
+    configuration.setAttribute(Constants.LAUNCH_WORKING_DIRECTORY, "");
   }
 
   /**
@@ -127,9 +135,12 @@ public class MainTab extends AbstractLaunchConfigurationTab {
    */
   public void initializeFrom(ILaunchConfiguration configuration) {
     try {
-      textFile.removeModifyListener(listener);
-      textFile.setText(configuration.getAttribute(Constants.LAUNCH_FILE, ""));
-      textFile.addModifyListener(listener);
+      textArguments.removeModifyListener(listener);
+      textWorkingDirectory.removeModifyListener(listener);
+      textArguments.setText(configuration.getAttribute(Constants.LAUNCH_ARGUMENTS, ""));
+      textWorkingDirectory.setText(configuration.getAttribute(Constants.LAUNCH_WORKING_DIRECTORY, ""));
+      textArguments.addModifyListener(listener);
+      textWorkingDirectory.addModifyListener(listener);
     } catch (CoreException e) {
       Activator.getDefault().getLog().log(
                                           new Status(Status.ERROR, Constants.PLUGIN_ID, Status.OK,
@@ -141,13 +152,14 @@ public class MainTab extends AbstractLaunchConfigurationTab {
    * {@inheritDoc}
    */
   public void performApply(ILaunchConfigurationWorkingCopy configuration) {
-    configuration.setAttribute(Constants.LAUNCH_FILE, textFile.getText());
+    configuration.setAttribute(Constants.LAUNCH_ARGUMENTS, textArguments.getText());
+    configuration.setAttribute(Constants.LAUNCH_WORKING_DIRECTORY, textWorkingDirectory.getText());
   }
 
   /**
    * {@inheritDoc}
    */
   public String getName() {
-    return Messages.MAINLAUNCHTAB;
+    return Messages.VICE_ARGS_LAUNCH_TAB;
   }
 }
