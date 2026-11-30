@@ -5,9 +5,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 import org.eclipse.core.resources.IFile;
 import org.eclipse.core.resources.IFolder;
@@ -22,7 +20,6 @@ import org.eclipse.core.resources.IWorkspace;
 import org.eclipse.core.resources.ResourcesPlugin;
 import org.eclipse.core.resources.WorkspaceJob;
 import org.eclipse.core.runtime.CoreException;
-import org.eclipse.core.runtime.IPath;
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.core.runtime.IStatus;
 import org.eclipse.core.runtime.NullProgressMonitor;
@@ -74,9 +71,9 @@ public class AutocompletionCollector implements IResourceChangeListener, IResour
     }
 
 
-    private void scanfile(final IFile file, final String project) throws CoreException {
+    private void scanFile(final IFile file, final String project) throws CoreException {
 
-        var scanFileJob = new ScanJob("Autocompletion collector job: " + file.getName(), file);
+        var scanFileJob = new ScanJob("Auto Completion collector job: " + file.getName(), file);
         scanFileJob.setPriority(Job.SHORT);
         scanFileJob.schedule();
     }
@@ -129,7 +126,7 @@ public class AutocompletionCollector implements IResourceChangeListener, IResour
             String ext = file.getFileExtension();
             if (scan && ext != null && Patterns.EXTENSION_PATTERN_ALL.matcher(ext).matches()){
                 String project = resource.getProject().getName();
-                scanfile(file, project);
+                scanFile(file, project);
             }
         }
 
@@ -137,14 +134,13 @@ public class AutocompletionCollector implements IResourceChangeListener, IResour
     }
     
     private final class ScanJob extends WorkspaceJob {
+        
         private final IFile file;
-        private List<String> searchpaths = null;
-        private Set<String> imports = new HashSet<String>();
 
         List<String> labels;
         List<String> constig;
         List<String> macros;
-        List<String> functions;
+        List<String> blocks;
 
         private StringScanner scanner; 
         private TmpScanner<Token> tokenizer;
@@ -167,7 +163,7 @@ public class AutocompletionCollector implements IResourceChangeListener, IResour
             labels = new ArrayList<String>();
             constig = new ArrayList<String>();
             macros = new ArrayList<String>();
-            functions = new ArrayList<String>();
+            // blocks = new ArrayList<String>();
             
             scanner = new StringScanner();
             ITokenFactory<Token> tokenFactory = new ReuseTokenFactory();
@@ -197,14 +193,13 @@ public class AutocompletionCollector implements IResourceChangeListener, IResour
                 Collections.sort(labels);
                 Collections.sort(macros);
                 Collections.sort(constig);
-                Collections.sort(functions);
+                // Collections.sort(blocks);
 
                 synchronized (file) {
                     file.setSessionProperty(Constants.LABELS_SESSION_KEY, labels);
                     file.setSessionProperty(Constants.MACROS_SESSION_KEY, macros);
                     file.setSessionProperty(Constants.CONST_SESSION_KEY, constig);
-                    file.setSessionProperty(Constants.FUNCTIONS_SESSION_KEY, functions);
-                    file.setSessionProperty(Constants.IMPORTS_SESSION_KEY, imports);
+                    file.setSessionProperty(Constants.BLOCKS_SESSION_KEY, blocks);
                 }
 
                 monitor.worked(1);
@@ -271,6 +266,7 @@ public class AutocompletionCollector implements IResourceChangeListener, IResour
             } else if (token.type == TokenType.OPERATOR && token.text.equals("=")) {
                 constig.add(label);
             } else {
+                // TODO implement detection of blocks!
                 // this is either a regular label,
                 // or the label of a block, we do not
                 // distinguish between those here
@@ -286,30 +282,6 @@ public class AutocompletionCollector implements IResourceChangeListener, IResour
             return token.type == TokenType.DIRECTIVE && (".bend".equals(token.text) || ".endm".equals(token.text));            
         }
         
-        protected void addImport(String filename) {
-            
-            if (searchpaths == null) {
-                searchpaths = initSearchPaths();
-            }
-        
-            for (int i = 0; i < searchpaths.size(); i++ ){
-                String folder = searchpaths.get(i);
-                if (!"".equals(folder)){
-                    IPath importPath = file.getProject().getFolder(folder).getProjectRelativePath().append(filename);
-                    IFile importedFile = file.getProject().getFile(importPath);
-                    if (importedFile.exists()){
-                        imports.add(importPath.toString());
-                    }
-                }
-
-            }
-        }
-
-        private List<String> initSearchPaths() {
-
-            List<String> searchpaths = new ArrayList<String>();
-            return searchpaths;
-        }
     }
 
 

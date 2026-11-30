@@ -194,9 +194,8 @@ public class Constants {
 
 	public static final QualifiedName LABELS_SESSION_KEY = new QualifiedName(PLUGIN_ID, "LABELS");
 	public static final QualifiedName MACROS_SESSION_KEY = new QualifiedName(PLUGIN_ID, "MACROS");
-	public static final QualifiedName IMPORTS_SESSION_KEY = new QualifiedName(PLUGIN_ID, "IMPORTS");
 	public static final QualifiedName CONST_SESSION_KEY = new QualifiedName(PLUGIN_ID,  "CONST");
-	public static final QualifiedName FUNCTIONS_SESSION_KEY = new QualifiedName(PLUGIN_ID, "FUNCTIONS");
+	public static final QualifiedName BLOCKS_SESSION_KEY = new QualifiedName(PLUGIN_ID, "BLOCKS");
 	
 	public static final String NO_FOLDER_SCAN = ".no_tmpx_scan";
 	

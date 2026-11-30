@@ -23,14 +23,12 @@ package at.laplace.tmpxplugin.ui.editor;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
-import java.util.Set;
 
 import org.eclipse.core.resources.IFile;
-import org.eclipse.core.resources.IProject;
 import org.eclipse.core.resources.IResource;
+import org.eclipse.core.resources.IResourceProxy;
+import org.eclipse.core.resources.IResourceProxyVisitor;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.jface.text.BadLocationException;
 import org.eclipse.jface.text.IDocument;
@@ -54,6 +52,7 @@ import org.eclipse.swt.widgets.Display;
 
 import at.laplace.tmpxplugin.Activator;
 import at.laplace.tmpxplugin.Constants;
+import at.laplace.tmpxplugin.Patterns;
 import at.laplace.tmpxplugin.ui.editor.PrefixExtractor.Prefix;
 import at.laplace.tmpxplugin.ui.editor.PrefixExtractor.PrefixType;
 
@@ -186,11 +185,10 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
                     ASMInstructionSet.getBlocks().keySet(), null, defaultImage);
 
             var input = editor.getEditorInput();
-            var currentIFile = input.getAdapter(IFile.class);            
-            if (currentIFile != null) {
-                IProject project = currentIFile.getProject();
+            var file = input.getAdapter(IFile.class);            
+            if (file != null) {
                 addDependencyItems(region, proposalList, offset, smprefix,
-                        prefixType, currentIFile, project, new HashSet<String>());                
+                        prefixType, file);                
             }
         } else if (prefixType.type() == PrefixType.DIRECTIVE) {
             addToProposalList(region, proposalList, offset, smprefix,
@@ -206,41 +204,49 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
         return proposalList.toArray(new ICompletionProposal[0]);
     }
 
-    @SuppressWarnings("unchecked")
     protected void addDependencyItems(Region region,
             ArrayList<ICompletionProposal> proposalList, int offset,
-            String smprefix, Prefix prefixType, IFile currentIFile,
-            IProject project, HashSet<String> visited) {
+            String smprefix, Prefix prefixType, IFile currentFile) {
 
-        Set<String> imports = null;
-        try {
-            imports = (Set<String>) currentIFile
-                    .getSessionProperty(Constants.IMPORTS_SESSION_KEY);
-        } catch (CoreException e) {
-            e.printStackTrace();
+        var project = currentFile.getProject();
+        if (project == null) {
+            return;
         }
-
-        if (imports != null) {
-
-            Iterator<String> it = imports.iterator();
-            while (it.hasNext()) {
-                String filename = it.next();
-                IResource member = project.findMember(filename);
-                if (member.getType() == IResource.FILE && member != null
-                        && member.exists() && member.isAccessible()) {
-                    IFile file = (IFile) member;
-                    if (!visited.contains(file.getLocation().toOSString())) {
-                        visited.add(file.getLocation().toOSString());
-                        addToProposalList(region, proposalList, offset,
-                                smprefix, prefixType, file);
-                        // Recurse
-                        addDependencyItems(region, proposalList, offset,
-                                smprefix, prefixType, file, project, visited);
-                    }
-                } else {
-                    it.remove();
-                }
+        
+        final List<IFile> files = new ArrayList<>();
+        
+        try {
+            var nature = project.getNature(Constants.NATURE_ID);
+            if (nature == null) {
+                return;
             }
+            
+            project.accept(new IResourceProxyVisitor() {
+                
+                @Override
+                public boolean visit(IResourceProxy proxy) throws CoreException {
+                    if (proxy.getType() == IResource.FILE) {
+                        IResource resource = proxy.requestResource();
+                        resource.getFileExtension();
+                        if (resource instanceof IFile file) {
+                            var extension = resource.getFileExtension();
+                            if (extension != null && Patterns.EXTENSION_PATTERN_ALL.matcher(extension).matches()) {
+                                files.add(file);
+                            }
+                        }
+                        return false;
+                    }
+                    return true;
+                }
+            }, IResource.NONE);
+        } catch(CoreException e) {
+        }
+        
+        for (var file : files) {
+            if (currentFile.equals(file)) {
+                continue;
+            }
+            addToProposalList(region, proposalList, offset, smprefix, prefixType, file);
         }
     }
 
@@ -272,7 +278,7 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
 
             @SuppressWarnings("unchecked")
             List<String> functions = (List<String>) file
-                    .getSessionProperty(Constants.FUNCTIONS_SESSION_KEY);
+                    .getSessionProperty(Constants.BLOCKS_SESSION_KEY);
             addToProposalList(region, proposalList, offset, smprefix, functions,
                     source, procedureImage);
 
