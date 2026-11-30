@@ -24,6 +24,7 @@ package at.laplace.tmpxplugin.ui.preferences;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.eclipse.core.runtime.preferences.InstanceScope;
 import org.eclipse.jface.dialogs.Dialog;
 import org.eclipse.jface.preference.ColorSelector;
 import org.eclipse.jface.preference.IPreferenceStore;
@@ -53,6 +54,7 @@ import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.ui.IWorkbench;
 import org.eclipse.ui.IWorkbenchPreferencePage;
+import org.osgi.service.prefs.BackingStoreException;
 
 import at.laplace.tmpxplugin.Activator;
 import at.laplace.tmpxplugin.Constants;
@@ -392,8 +394,14 @@ public class PreferencesGeneral extends PreferencePage
             }
         }
 
-        if (changes) {
-            Activator.getDefault().savePluginPreferences();
+        if (!changes) {
+            return;
+        }
+        
+        try {
+            // was: Activator.getDefault().savePluginPreferences();
+            InstanceScope.INSTANCE.getNode(Constants.PLUGIN_ID).flush();
+        } catch (BackingStoreException e) {
         }
     }
 
@@ -471,22 +479,6 @@ public class PreferencesGeneral extends PreferencePage
          *            the display name
          * @param itemKey
          *            the color preference key
-         */
-        public HighlightingColorListItem(String displayName, String itemKey) {
-            fDisplayName = displayName;
-            fItemKey = itemKey;
-            fItemColor = new Color(Display.getCurrent(), 0, 0, 0);
-            fItemBold = false;
-            fItemItalic = false;
-        }
-
-        /**
-         * Initialize the item with the given values.
-         * 
-         * @param displayName
-         *            the display name
-         * @param itemKey
-         *            the color preference key
          * @param itemColor
          *            the item color
          * @param itemBold
@@ -536,17 +528,6 @@ public class PreferencesGeneral extends PreferencePage
          */
         public boolean getItemItalic() {
             return fItemItalic;
-        }
-
-        /**
-         * Set the Item color
-         * 
-         * @param color
-         *            The Color to be set.
-         */
-        public void setItemColor(Color color) {
-            fItemColor = color;
-            change = true;
         }
 
         /**
@@ -628,7 +609,10 @@ public class PreferencesGeneral extends PreferencePage
          * {@inheritDoc}
          */
         public Object[] getElements(Object inputElement) {
-            return ((java.util.List) inputElement).toArray();
+            if (inputElement instanceof List list) {
+                return list.toArray();
+            }
+            return null;
         }
 
         /**

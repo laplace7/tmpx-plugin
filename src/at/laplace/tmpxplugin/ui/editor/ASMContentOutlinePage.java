@@ -86,8 +86,8 @@ public class ASMContentOutlinePage extends ContentOutlinePage {
 	public List<String> getConsts() {
 		return this.contentProvider.getConsts();
 	}
-	public List<String> getFunctions() {
-		return this.contentProvider.getFunctions();
+	public List<String> getBlocks() {
+		return this.contentProvider.getBlocks();
 	}
 	
 	/**
@@ -227,18 +227,18 @@ public class ASMContentOutlinePage extends ContentOutlinePage {
 
 		private IEditorInput input;
 
-		private TreeObject functions = new TreeObject(Messages.TREEOBJECT_PROCEDURE_NAME,
-				Constants.TREEOBJECT_TYPE_ROOT_PROCEDURE);
+		private TreeObject blocks = new TreeObject(Messages.TREEOBJECT_PROCEDURE_NAME,
+		        TreeObjectType.ROOT_BLOCK);
 
-		private TreeObject macros = new TreeObject(Messages.TREEOBJECT_MACRO_NAME, Constants.TREEOBJECT_TYPE_ROOT_MACRO);
+		private TreeObject macros = new TreeObject(Messages.TREEOBJECT_MACRO_NAME, TreeObjectType.ROOT_MACRO);
 
-		private TreeObject consts = new TreeObject(Messages.TREEOBJECT_CONST_NAME, Constants.TREEOBJECT_TYPE_ROOT_CONST);
+		private TreeObject consts = new TreeObject(Messages.TREEOBJECT_CONST_NAME, TreeObjectType.ROOT_CONST);
 
-		private TreeObject labels = new TreeObject(Messages.TREEOBJECT_LABEL_NAME, Constants.TREEOBJECT_TYPE_ROOT_LABEL);
+		private TreeObject labels = new TreeObject(Messages.TREEOBJECT_LABEL_NAME, TreeObjectType.ROOT_LABEL);
 
 		public List<String> getLabels(){
 
-			List<String> list = removeEqualSigns(getChildren(labels, Constants.TREEOBJECT_TYPE_LABEL));
+			List<String> list = removeEqualSigns(getChildren(labels, TreeObjectType.LABEL));
 			Collections.sort(list);
 
 			return list;
@@ -246,15 +246,15 @@ public class ASMContentOutlinePage extends ContentOutlinePage {
 
 		public List<String> getConsts(){
 
-			List<String> list = removeEqualSigns(getChildren(consts, Constants.TREEOBJECT_TYPE_CONST));
+			List<String> list = removeEqualSigns(getChildren(consts, TreeObjectType.CONST));
 			Collections.sort(list);
 
 			return list;
 		}
 		
-		public List<String> getFunctions() {
+		public List<String> getBlocks() {
 		
-			List<String> list = getChildren(functions, Constants.TREEOBJECT_TYPE_PROCEDURE);
+			List<String> list = getChildren(blocks, TreeObjectType.BLOCK);
 			Collections.sort(list);
 			return list;
 		}
@@ -262,7 +262,7 @@ public class ASMContentOutlinePage extends ContentOutlinePage {
 		
 		public List<String> getMacros() {
 
-			List<String> list = getChildren(macros, Constants.TREEOBJECT_TYPE_MACRO);
+			List<String> list = getChildren(macros, TreeObjectType.MACRO);
 
 			Collections.sort(list);
 			return list;
@@ -281,11 +281,11 @@ public class ASMContentOutlinePage extends ContentOutlinePage {
 		}
 
 	
-		private List<String> getChildren(TreeObject treeObject, int type){
+		private List<String> getChildren(TreeObject treeObject, TreeObjectType type){
 			return getChildrenAsList(type, treeObject.getChildren());
 		}
 
-		protected List<String> getChildrenAsList(int typeFilter,
+		protected List<String> getChildrenAsList(TreeObjectType typeFilter,
 				Object[] children) {
 			List<String> list = new ArrayList<String>();
 			if (children != null){
@@ -353,8 +353,8 @@ public class ASMContentOutlinePage extends ContentOutlinePage {
 					objects.add(labels);
 				}
 
-				if (functions.getChildren().length > 0) {
-					objects.add(functions);
+				if (blocks.getChildren().length > 0) {
+					objects.add(blocks);
 				}
 
 				if (macros.getChildren().length > 0) {
@@ -417,8 +417,8 @@ public class ASMContentOutlinePage extends ContentOutlinePage {
 				return null;
 			}
 
-			if (functions.equals(treeobj)) {
-				return functions;
+			if (blocks.equals(treeobj)) {
+				return blocks;
 			}
 
 			if (macros.equals(treeobj)) {
@@ -433,7 +433,7 @@ public class ASMContentOutlinePage extends ContentOutlinePage {
 				return consts;
 			}
 
-			var child = findChild(functions, treeobj);
+			var child = findChild(blocks, treeobj);
 			if (child != null) {
 			    return child;
 			}
@@ -464,7 +464,7 @@ public class ASMContentOutlinePage extends ContentOutlinePage {
                     var name = matcher.group(1);
                     names.add(name);
                     var value = matcher.group(3);
-                    var child = new TreeObject(name + " = " + value,Constants.TREEOBJECT_TYPE_CONST);
+                    var child = new TreeObject(name + " = " + value, TreeObjectType.CONST);
                     child.setData(new Position(lineOffset, name.length()));
                     
                     consts.addChild(child);
@@ -479,10 +479,10 @@ public class ASMContentOutlinePage extends ContentOutlinePage {
                 if (matcher.find()) {
                     var name = matcher.group(1);
                     names.add(name);
-                    var child = new TreeObject(name, Constants.TREEOBJECT_TYPE_PROCEDURE);
+                    var child = new TreeObject(name, TreeObjectType.BLOCK);
                     child.setData(new Position(prevLineOffset, name.length()));
 
-                    functions.addChild(child);
+                    blocks.addChild(child);
                 }
             }
 		}
@@ -494,7 +494,7 @@ public class ASMContentOutlinePage extends ContentOutlinePage {
                 if (matcher.find()) {
                     var name = matcher.group(1);
                     names.add(name);
-                    var child = new TreeObject(name, Constants.TREEOBJECT_TYPE_MACRO);
+                    var child = new TreeObject(name, TreeObjectType.MACRO);
                     child.setData(new Position(lineOffset, name.length()));
                     macros.addChild(child);
                 }
@@ -508,7 +508,7 @@ public class ASMContentOutlinePage extends ContentOutlinePage {
                 if (names.contains(name)) {
                     return;
                 }
-                var child = new TreeObject(name, Constants.TREEOBJECT_TYPE_LABEL);
+                var child = new TreeObject(name, TreeObjectType.LABEL);
                 child.setData(new Position(lineOffset, name.length()));
                 labels.addChild(child);
             }
@@ -518,7 +518,7 @@ public class ASMContentOutlinePage extends ContentOutlinePage {
 		 * Parse the new input and build up the tree.
 		 */
 		private void parse() {
-			functions.setChildren(null);
+			blocks.setChildren(null);
 			macros.setChildren(null);
 			labels.setChildren(null);
 			consts.setChildren(null);

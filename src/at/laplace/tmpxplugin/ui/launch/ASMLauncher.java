@@ -57,7 +57,7 @@ import at.laplace.tmpxplugin.scanner.StringScanner;
 import at.laplace.tmpxplugin.scanner.TmpScanner;
 import at.laplace.tmpxplugin.scanner.Token;
 import at.laplace.tmpxplugin.scanner.TokenType;
-import at.laplace.tmpxplugin.ui.properties.ProjectPrefenceHelper;
+import at.laplace.tmpxplugin.ui.properties.ProjectPropertyHelper;
 
 /**
  * Launcher for executable files.
@@ -158,8 +158,8 @@ public class ASMLauncher extends LaunchConfigurationDelegate {
         }
 
         var project = program.getProject();
-        var listFile = ProjectPrefenceHelper
-                .getListFile(ProjectPrefenceHelper.getStore(project));
+        var listFile = ProjectPropertyHelper
+                .getListFile(ProjectPropertyHelper.getStore(project));
         if (listFile.isEmpty()) {
             return false;
         }

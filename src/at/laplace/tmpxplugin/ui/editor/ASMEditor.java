@@ -39,13 +39,12 @@ import org.eclipse.jface.text.source.projection.ProjectionAnnotation;
 import org.eclipse.jface.text.source.projection.ProjectionAnnotationModel;
 import org.eclipse.jface.text.source.projection.ProjectionSupport;
 import org.eclipse.jface.text.source.projection.ProjectionViewer;
-import org.eclipse.jface.text.templates.ContextTypeRegistry;
-import org.eclipse.jface.text.templates.TemplateContextType;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.ui.IEditorInput;
 import org.eclipse.ui.IEditorSite;
 import org.eclipse.ui.PartInitException;
 import org.eclipse.ui.editors.text.TextEditor;
+import org.eclipse.ui.editors.text.templates.ContributionContextTypeRegistry;
 import org.eclipse.ui.texteditor.ITextEditorActionDefinitionIds;
 import org.eclipse.ui.texteditor.TextOperationAction;
 import org.eclipse.ui.views.contentoutline.IContentOutlinePage;
@@ -65,7 +64,7 @@ public class ASMEditor extends TextEditor {
     /**
      * The ContextTypeRegistry of this Editor.
      */
-    private static ContextTypeRegistry contextTypeRegistry;
+    private static ContributionContextTypeRegistry contextTypeRegistry;
 
     private ProjectionAnnotationModel annotationModel;
 
@@ -74,11 +73,9 @@ public class ASMEditor extends TextEditor {
      * 
      * @return The ContextTypeRegistry.
      */
-    public static ContextTypeRegistry getContextTypeRegistry() {
+    public static ContributionContextTypeRegistry getContextTypeRegistry() {
         if (contextTypeRegistry == null) {
-            contextTypeRegistry = new ContextTypeRegistry();
-            contextTypeRegistry.addContextType(
-                    new TemplateContextType(Constants.ASM_EDITOR_CONTEXT));
+            contextTypeRegistry = new ContributionContextTypeRegistry(Constants.TEMPLATE_REGISTRY_ID); 
         }
 
         return contextTypeRegistry;
@@ -129,7 +126,7 @@ public class ASMEditor extends TextEditor {
         super.createActions();
 
         ResourceBundle bundle = ResourceBundle
-                .getBundle("at.laplace.tmpxplugin.messages");
+                .getBundle(Constants.MESSAGES);
 
         IAction action = new TextOperationAction(bundle,
                 "ContentAssistProposal.", this,
@@ -141,14 +138,13 @@ public class ASMEditor extends TextEditor {
 
         if (getSourceViewer() instanceof SourceViewer viewer) {
             action = new ToggleCommentAction(viewer);
-            action.setActionDefinitionId(
-                    "at.laplace.tmpxplugin.toggle.comment");
-            setAction("toggle.comment", action);
-            markAsStateDependentAction("toggle.comment", true);
+            action.setActionDefinitionId(Constants.TOGGLE_COMMENT_DEF_ACTION_ID);
+            setAction(Constants.TOGGLE_COMMENT_ACTION_ID, action);
+            markAsStateDependentAction(Constants.TOGGLE_COMMENT_ACTION_ID, true);
 
             action = new TriggerBuildAction(viewer, this.getEditorInput());
-            action.setActionDefinitionId("at.laplace.tmpxplugin.trigger.build");
-            setAction("trigger.build", action);
+            action.setActionDefinitionId(Constants.TRIGGER_BUILD_ACTION_DEF_ID);
+            setAction(Constants.TRIGGER_BUILD_ACTION_ID, action);
 
         }
     }

@@ -23,8 +23,6 @@ package at.laplace.tmpxplugin.ui.editor;
 
 import java.util.ArrayList;
 
-import at.laplace.tmpxplugin.Constants;
-
 
 /**
  * An default TreeObject.
@@ -42,7 +40,7 @@ public class TreeObject {
 
   private String name;
 
-  private int type = Constants.TREEOBJECT_TYPE_NULL;
+  private TreeObjectType type = TreeObjectType.NULL;
 
   /**
    * Construct an TreeObject with a given name.
@@ -59,7 +57,7 @@ public class TreeObject {
    * @param name The name.
    * @param type A type of a TreeObject.
    */
-  public TreeObject(String name, int type) {
+  public TreeObject(String name, TreeObjectType type) {
     this.name = name;
     this.type = type;
   }
@@ -178,7 +176,7 @@ public class TreeObject {
    * 
    * @return The type
    */
-  public int getType() {
+  public TreeObjectType getType() {
     return type;
   }
 
@@ -187,7 +185,7 @@ public class TreeObject {
    * 
    * @param type The new type.
    */
-  public void setType(int type) {
+  public void setType(TreeObjectType type) {
     this.type = type;
   }
 

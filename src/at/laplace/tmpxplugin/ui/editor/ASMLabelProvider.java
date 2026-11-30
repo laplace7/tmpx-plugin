@@ -27,7 +27,6 @@ import org.eclipse.swt.widgets.Display;
 import org.eclipse.ui.model.WorkbenchLabelProvider;
 
 import at.laplace.tmpxplugin.Activator;
-import at.laplace.tmpxplugin.Constants;
 
 
 /**
@@ -45,7 +44,7 @@ public class ASMLabelProvider extends LabelProvider {
   private static final Image DEFAULT_IMAGE;
 
   /** root procedure picture */
-  private static final Image PROCEDURE_ROOT_IMAGE;
+  private static final Image BLOCK_ROOT_IMAGE;
 
   /** root macro picture */
   private static final Image MACRO_ROOT_IMAGE;
@@ -53,11 +52,8 @@ public class ASMLabelProvider extends LabelProvider {
   /** root label picture */
   private static final Image LABEL_ROOT_IMAGE;
 
-  /** root segment picture */
-  private static final Image SEGMENT_ROOT_IMAGE;
-
   /** tree procedure picture */
-  private static final Image PROCEDURE_IMAGE;
+  private static final Image BLOCK_IMAGE;
 
   /** tree macro picture */
   private static final Image MACRO_IMAGE;
@@ -65,15 +61,13 @@ public class ASMLabelProvider extends LabelProvider {
   /** tree label picture */
   private static final Image LABEL_IMAGE;
 
-  /** tree segment picture */
-  private static final Image SEGMENT_IMAGE;
 
   static {
     String file = Activator.getFilePathFromPlugin("tree_default.gif");
     DEFAULT_IMAGE = new Image(Display.getCurrent(), file);
 
-    file = Activator.getFilePathFromPlugin("tree_root_procedure.gif");
-    PROCEDURE_ROOT_IMAGE = new Image(Display.getCurrent(), file);
+    file = Activator.getFilePathFromPlugin("tree_root_block.gif");
+    BLOCK_ROOT_IMAGE = new Image(Display.getCurrent(), file);
 
     file = Activator.getFilePathFromPlugin("tree_root_macro.gif");
     MACRO_ROOT_IMAGE = new Image(Display.getCurrent(), file);
@@ -81,20 +75,14 @@ public class ASMLabelProvider extends LabelProvider {
     file = Activator.getFilePathFromPlugin("tree_root_label.gif");
     LABEL_ROOT_IMAGE = new Image(Display.getCurrent(), file);
 
-    file = Activator.getFilePathFromPlugin("tree_root_segment.gif");
-    SEGMENT_ROOT_IMAGE = new Image(Display.getCurrent(), file);
-
-    file = Activator.getFilePathFromPlugin("tree_procedure.gif");
-    PROCEDURE_IMAGE = new Image(Display.getCurrent(), file);
+    file = Activator.getFilePathFromPlugin("tree_block.gif");
+    BLOCK_IMAGE = new Image(Display.getCurrent(), file);
 
     file = Activator.getFilePathFromPlugin("tree_macro.gif");
     MACRO_IMAGE = new Image(Display.getCurrent(), file);
 
     file = Activator.getFilePathFromPlugin("tree_label.gif");
     LABEL_IMAGE = new Image(Display.getCurrent(), file);
-
-    file = Activator.getFilePathFromPlugin("tree_segment.gif");
-    SEGMENT_IMAGE = new Image(Display.getCurrent(), file);
   }
 
   /**
@@ -122,25 +110,19 @@ public class ASMLabelProvider extends LabelProvider {
    */
   public Image getImage(Object element) {
     if (element instanceof TreeObject elem) {
-      int type = elem.getType();
-
-      switch (type) {
-      case Constants.TREEOBJECT_TYPE_ROOT_PROCEDURE:
-        return PROCEDURE_ROOT_IMAGE;
-      case Constants.TREEOBJECT_TYPE_ROOT_MACRO:
+      switch (elem.getType()) {
+      case TreeObjectType.ROOT_BLOCK:
+        return BLOCK_ROOT_IMAGE;
+      case TreeObjectType.ROOT_MACRO:
         return MACRO_ROOT_IMAGE;
-      case Constants.TREEOBJECT_TYPE_ROOT_LABEL:
+      case TreeObjectType.ROOT_LABEL:
         return LABEL_ROOT_IMAGE;
-      case Constants.TREEOBJECT_TYPE_ROOT_SEGMENT:
-        return SEGMENT_ROOT_IMAGE;
-      case Constants.TREEOBJECT_TYPE_PROCEDURE:
-        return PROCEDURE_IMAGE;
-      case Constants.TREEOBJECT_TYPE_MACRO:
+      case TreeObjectType.BLOCK:
+        return BLOCK_IMAGE;
+      case TreeObjectType.MACRO:
         return MACRO_IMAGE;
-      case Constants.TREEOBJECT_TYPE_LABEL:
+      case TreeObjectType.LABEL:
         return LABEL_IMAGE;
-      case Constants.TREEOBJECT_TYPE_SEGMENT:
-        return SEGMENT_IMAGE;
       default:
         return DEFAULT_IMAGE;
       }

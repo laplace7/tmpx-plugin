@@ -41,6 +41,7 @@ import org.eclipse.jface.resource.ImageDescriptor;
 import org.eclipse.jface.text.templates.persistence.TemplateStore;
 import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.widgets.Display;
+import org.eclipse.ui.editors.text.templates.ContributionTemplateStore;
 import org.eclipse.ui.plugin.AbstractUIPlugin;
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.BundleEvent;
@@ -168,8 +169,8 @@ public class Activator extends AbstractUIPlugin implements BundleListener {
 	 */
 	public static TemplateStore getTemplateStore() {
 		if (templateStore == null) {
-			templateStore = new TemplateStore(ASMEditor.getContextTypeRegistry(), plugin.getPreferenceStore(),
-					Constants.PROPERTY_TEMPLATES);
+		    var registry = ASMEditor.getContextTypeRegistry();
+			templateStore = new ContributionTemplateStore(registry, plugin.getPreferenceStore(), Constants.PROPERTY_TEMPLATES);
 		}
 
 		try {
@@ -248,14 +249,11 @@ public class Activator extends AbstractUIPlugin implements BundleListener {
 		}
 
 		store.setDefault(Constants.PREFERENCES_THEME, "light");
-		store.setDefault(Constants.PREFERENCES_COMPILER_NAME,"tmpx");
-
-		store.setDefault(Constants.PROPERTY_TEMPLATES, Templates.DEFAULT);
-
+		store.setDefault(Constants.PREFERENCES_COMPILER_NAME,"");
+		store.setDefault(Constants.PROPERTY_TEMPLATES, "");
 		store.setDefault(Constants.PREFERENCES_COMPILER_PARAMS, "");
 		store.setDefault(Constants.PREFERENCES_DEBUGGER_NAME, DEFAULT_DEBUGGER);
 		store.setDefault(Constants.PREFERENCES_DEBUGGER_PARAMS, "");
-		
         store.setDefault(Constants.PREFERENCES_C64U_HOST, "10.0.0.164");
 	}
 

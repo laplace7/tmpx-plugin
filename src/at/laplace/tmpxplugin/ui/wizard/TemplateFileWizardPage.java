@@ -41,7 +41,7 @@ import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
-import org.eclipse.ui.model.WorkbenchViewerSorter;
+import org.eclipse.ui.model.WorkbenchViewerComparator;
 
 import at.laplace.tmpxplugin.Activator;
 import at.laplace.tmpxplugin.Messages;
@@ -125,7 +125,7 @@ public class TemplateFileWizardPage extends WizardPage {
     templateFileViewer = new TableViewer(composite, SWT.SINGLE | SWT.V_SCROLL | SWT.BORDER | SWT.FULL_SELECTION);
     templateFileViewer.setLabelProvider(new FileListLabelProvider());
     templateFileViewer.setContentProvider(new FileListContentProvider());
-    templateFileViewer.setSorter(new WorkbenchViewerSorter());
+    templateFileViewer.setComparator(new WorkbenchViewerComparator());
     GridData gd = new GridData(GridData.FILL_BOTH);
     templateFileViewer.getControl().setLayoutData(gd);
 

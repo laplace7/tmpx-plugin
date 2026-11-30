@@ -112,7 +112,9 @@ public class ASMReconcilingStategy implements IReconcilingStrategy, IReconciling
       return;
     }
 
-    editor.updateContentOutlinePage();
+    if (editor != null) {
+        editor.updateContentOutlinePage();
+    }
     
     final var detector = new PartitionDetector(document);    
     final var positions = detector.getPositions();
@@ -128,6 +130,10 @@ public class ASMReconcilingStategy implements IReconcilingStrategy, IReconciling
                                                      Messages.BADLOCATION_ERROR, e));
     }
 
+    if (editor == null) {
+        return;
+    }
+    
     editor.getSite().getShell().getDisplay().asyncExec(new Runnable() {
       public void run() {
         editor.updateFoldingStructure(positions);

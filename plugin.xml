@@ -356,4 +356,33 @@
             name="TMP">
       </perspective>
    </extension>
+   <extension
+         point="org.eclipse.ui.editors.templates">
+      <contextTypeRegistry
+            id="at.laplace.tmpxplugin.templateRegistry">
+      </contextTypeRegistry>
+      <contextType
+            class="at.laplace.tmpxplugin.ui.editor.ASMTemplateContextType"
+            id="at.laplace.tmpxplugin.templateType"
+            name="TMP Templates"
+            registryId="at.laplace.tmpxplugin.templateRegistry">
+      </contextType>
+      <template
+            autoinsert="false"
+            contextTypeId="at.laplace.tmpxplugin.templateType"
+            description="Basic Upstart."
+            id="tmpx-plugin.template.basic.upstart"
+            name="BasicUpstart">
+         <pattern>
+            ; SYS2061
+    .byte $$0b,$$08,$$ea,$$07,$$9e
+    .byte $$32,$$30,$$36,$$31,0,0,0
+
+main
+    .block
+    rts
+    .bend
+         </pattern>
+      </template>
+   </extension>
 </plugin>

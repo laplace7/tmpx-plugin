@@ -118,7 +118,7 @@ public class C64ULaunchShortcut implements ILaunchShortcut {
         ILaunchConfigurationType type = manager.getLaunchConfigurationType(
                 Constants.C64U_LAUNCH_CONFIG_TYPE_ID);
         ILaunchConfigurationWorkingCopy copy = type.newInstance(null,
-                manager.generateUniqueLaunchConfigurationNameFrom(name));
+                manager.generateLaunchConfigurationName(name));
 
         IPreferenceStore store = Activator.getDefault().getPreferenceStore();
         var host = store.getString(Constants.PREFERENCES_C64U_HOST);            

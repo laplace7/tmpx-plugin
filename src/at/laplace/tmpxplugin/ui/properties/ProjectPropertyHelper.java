@@ -11,7 +11,7 @@ import org.eclipse.ui.preferences.ScopedPreferenceStore;
 
 import at.laplace.tmpxplugin.Constants;
 
-public class ProjectPrefenceHelper {
+public class ProjectPropertyHelper {
 
 	public static ScopedPreferenceStore getStore(IProject project){
 		

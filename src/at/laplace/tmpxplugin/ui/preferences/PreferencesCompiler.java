@@ -44,35 +44,23 @@ public class PreferencesCompiler extends FieldEditorPreferencePage implements IW
     private static final String COMPILER_EXTENSIONS[] = Platform.OS.isWindows()
             ? new String[] {"*.exe", "*.bat", "*.cmd", "*.ps1"} : new String[]{"*", "*.sh"};
     
-  /**
-   * The constructor.
-   */
   public PreferencesCompiler() {
-    super(FieldEditorPreferencePage.GRID); // use GRID-Layout
-
-    noDefaultAndApplyButton(); // disable Default and Apply
-
-    setPreferenceStore(Activator.getDefault().getPreferenceStore()); // set
+    super(FieldEditorPreferencePage.GRID);
+    setPreferenceStore(Activator.getDefault().getPreferenceStore());
   }
 
-  /**
-   * {@inheritDoc}
-   */
   protected void createFieldEditors() {
     Composite parent = getFieldEditorParent();
 
     // Field for Compiler-Executable
     FileFieldEditor compiler = new FileFieldEditor(Constants.PREFERENCES_COMPILER_NAME, Messages.COMPILER_NAME,
                                                    true, parent);
-    compiler.setEmptyStringAllowed(false);
+    compiler.setEmptyStringAllowed(true);
     compiler.setFileExtensions(COMPILER_EXTENSIONS);
-    
     addField(compiler);
   }
 
-  /**
-   * {@inheritDoc}
-   */
   public void init(IWorkbench workbench) {
   }
+  
 }

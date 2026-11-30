@@ -18,14 +18,23 @@
  You should have received a copy of the GNU General Public License
  along with this program; if not, write to the Free Software
  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
-*/ 
+*/
 package at.laplace.tmpxplugin.ui.preferences;
 
+import org.eclipse.jface.text.Document;
+import org.eclipse.jface.text.IDocument;
+import org.eclipse.jface.text.rules.FastPartitioner;
+import org.eclipse.jface.text.source.SourceViewer;
+import org.eclipse.jface.text.source.SourceViewerConfiguration;
+import org.eclipse.swt.SWT;
+import org.eclipse.swt.widgets.Composite;
 import org.eclipse.ui.texteditor.templates.TemplatePreferencePage;
 
 import at.laplace.tmpxplugin.Activator;
+import at.laplace.tmpxplugin.Constants;
 import at.laplace.tmpxplugin.ui.editor.ASMEditor;
-
+import at.laplace.tmpxplugin.ui.editor.ASMPartitionScanner;
+import at.laplace.tmpxplugin.ui.editor.ASMSourceViewerConfiguration;
 
 /**
  * Preference page of Templates.
@@ -35,21 +44,43 @@ import at.laplace.tmpxplugin.ui.editor.ASMEditor;
  */
 public class PreferencesTemplates extends TemplatePreferencePage {
 
-  /**
-   * Creates the page and set a ContextTypeRegistry, TemplateStore and
-   * PreferenceStore.
-   */
-  public PreferencesTemplates() {
-    noDefaultAndApplyButton();
-    setContextTypeRegistry(ASMEditor.getContextTypeRegistry());
-    setTemplateStore(Activator.getTemplateStore());
-    setPreferenceStore(Activator.getDefault().getPreferenceStore());
-  }
+    /**
+     * Creates the page and set a ContextTypeRegistry, TemplateStore and
+     * PreferenceStore.
+     */
+    public PreferencesTemplates() {
+        setContextTypeRegistry(ASMEditor.getContextTypeRegistry());
+        setTemplateStore(Activator.getTemplateStore());
+        setPreferenceStore(Activator.getDefault().getPreferenceStore());
+    }
 
-  /**
-   * {@inheritDoc}
-   */
-  protected boolean isShowFormatterSetting() {
-    return false;
-  }
+    @Override
+    protected SourceViewer createViewer(Composite parent) {
+        int styles = SWT.V_SCROLL | SWT.H_SCROLL | SWT.MULTI | SWT.BORDER
+                | SWT.FULL_SELECTION;
+        SourceViewer viewer = new SourceViewer(parent, null, styles);
+
+        SourceViewerConfiguration config = new ASMSourceViewerConfiguration(
+                null);
+        viewer.configure(config);
+
+        if (viewer.getDocument() == null) {
+            IDocument document = new Document();
+            FastPartitioner partitioner = new FastPartitioner(
+                    new ASMPartitionScanner(),
+                    new String[] { Constants.PARTITION_STRING,
+                            Constants.PARTITION_COMMENT_SINGLE });
+            partitioner.connect(document);
+            document.setDocumentPartitioner(partitioner);
+            viewer.setDocument(document);
+        }
+
+        return viewer;
+    }
+
+    @Override
+    protected boolean isShowFormatterSetting() {
+        return false;
+    }
+
 }

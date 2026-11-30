@@ -34,37 +34,21 @@ public class Constants {
 
 	// Important IDs.
 
-	/**
-	 * The Plug-In ID.
-	 */
-	public static final String PLUGIN_ID = "at.laplace.tmpxplugin"; //$NON-NLS-1$
-
+	public static final String PLUGIN_ID = "at.laplace.tmpxplugin";
+	public static final String MESSAGES = "at.laplace.tmpxplugin.messages";
 	public static final String PERSPECTIVE_ID = "at.laplace.tmpxplugin.perspectives.Tmp";
-	/**
-	 * The Editor ID.
-	 */
 	public static final String EDITOR_ID = "at.laplace.tempxplugin.AsmEditor";
-	
-	/**
-	 * The Builder ID.
-	 */
-	public static final String BUILDER_ID = "at.laplace.tmpxplugin.builder"; //$NON-NLS-1$
-
-	/**
-	 * The Nature ID.
-	 */
-	public static final String NATURE_ID = "at.laplace.tmpxplugin.nature"; //$NON-NLS-1$
-
-	/**
-	 * THe problem marker ID.
-	 */
+	public static final String BUILDER_ID = "at.laplace.tmpxplugin.builder";
+	public static final String NATURE_ID = "at.laplace.tmpxplugin.nature";
 	public static final String MARKER_ID = "at.laplace.tmpxplugin.tmpxMarker";
+    public static final String TEMPLATE_REGISTRY_ID = "at.laplace.tmpxplugin.templateRegistry";
+	public static final String TEMPLATE_TYPE_ID = "at.laplace.tmpxplugin.templateType";
 
 	/**
 	 * The LaunchConfigurationType ID.
 	 */
-	public static final String LAUNCH_EMULATOR_CONFIG_TYPE_ID = "at.laplace.tmpxplugin.launch.emulator"; //$NON-NLS-1$
-    public static final String C64U_LAUNCH_CONFIG_TYPE_ID = "at.laplace.tmpxplugin.launch.post"; //$NON-NLS-1$
+	public static final String LAUNCH_EMULATOR_CONFIG_TYPE_ID = "at.laplace.tmpxplugin.launch.emulator";
+    public static final String C64U_LAUNCH_CONFIG_TYPE_ID = "at.laplace.tmpxplugin.launch.post";
 
 	public static final String WIZARD_NEW_PROJECT_ID = "at.laplace.tmpxplugin.new.project";
 	public static final String WIZARD_NEW_FILE_ID = "at.laplace.tmpxplugin.new.file";
@@ -74,47 +58,47 @@ public class Constants {
 	/**
 	 * Template Property.
 	 */
-	public static final String PROPERTY_TEMPLATES = "templates"; //$NON-NLS-1$
+	public static final String PROPERTY_TEMPLATES = "templates";
 
 	// Text style preference keys.
-	public static final String PREFERENCES_THEME= "preferences.theme"; //$NON-NLS-1$
+	public static final String PREFERENCES_THEME= "preferences.theme";
 
 	
-	public static final String PREFERENCES_TEXTCOLOR_DEFAULT = "preferences.textcolor.default"; //$NON-NLS-1$
-	public static final String PREFERENCES_TEXTCOLOR_INSTRUCTION = "preferences.textcolor.instruction"; //$NON-NLS-1$
-    public static final String PREFERENCES_TEXTCOLOR_INSTRUCTION_BRANCH = "preferences.textcolor.instruction.branch"; //$NON-NLS-1$
-	public static final String PREFERENCES_TEXTCOLOR_DIRECTIVE = "preferences.textcolor.directive"; //$NON-NLS-1$
-    public static final String PREFERENCES_TEXTCOLOR_DIRECTIVE_BRANCH = "preferences.textcolor.directive.branch"; //$NON-NLS-1$
-    public static final String PREFERENCES_TEXTCOLOR_DIRECTIVE_BLOCK = "preferences.textcolor.directive.block"; //$NON-NLS-1$
+	public static final String PREFERENCES_TEXTCOLOR_DEFAULT = "preferences.textcolor.default";
+	public static final String PREFERENCES_TEXTCOLOR_INSTRUCTION = "preferences.textcolor.instruction";
+    public static final String PREFERENCES_TEXTCOLOR_INSTRUCTION_BRANCH = "preferences.textcolor.instruction.branch";
+	public static final String PREFERENCES_TEXTCOLOR_DIRECTIVE = "preferences.textcolor.directive";
+    public static final String PREFERENCES_TEXTCOLOR_DIRECTIVE_BRANCH = "preferences.textcolor.directive.branch";
+    public static final String PREFERENCES_TEXTCOLOR_DIRECTIVE_BLOCK = "preferences.textcolor.directive.block";
 	public static final String PREFERENCES_TEXTCOLOR_CONSTANT = "preferences.textcolor.constant";
-	public static final String PREFERENCES_TEXTCOLOR_STRING = "preferences.textcolor.string"; //$NON-NLS-1$
-    public static final String PREFERENCES_TEXTCOLOR_MACRO_CALL = "preferences.textcolor.macro.call"; //$NON-NLS-1$
-    public static final String PREFERENCES_TEXTCOLOR_MACRO_PARAMETER = "preferences.textcolor.macro.parameter"; //$NON-NLS-1$
-	public static final String PREFERENCES_TEXTCOLOR_OPERATOR = "preferences.textcolor.operator"; //$NON-NLS-1$
-    public static final String PREFERENCES_TEXTCOLOR_COMMENT = "preferences.textcolor.comment"; //$NON-NLS-1$
+	public static final String PREFERENCES_TEXTCOLOR_STRING = "preferences.textcolor.string";
+    public static final String PREFERENCES_TEXTCOLOR_MACRO_CALL = "preferences.textcolor.macro.call";
+    public static final String PREFERENCES_TEXTCOLOR_MACRO_PARAMETER = "preferences.textcolor.macro.parameter";
+	public static final String PREFERENCES_TEXTCOLOR_OPERATOR = "preferences.textcolor.operator";
+    public static final String PREFERENCES_TEXTCOLOR_COMMENT = "preferences.textcolor.comment";
 
 	/**
 	 * Compiler name Property.
 	 */
-	public static final String PREFERENCES_COMPILER_NAME = "preferences.compiler.name"; //$NON-NLS-1$
+	public static final String PREFERENCES_COMPILER_NAME = "preferences.compiler.name";
 
 	/**
 	 * Compiler parameter Property.
 	 */
-	public static final String PREFERENCES_COMPILER_PARAMS = "preferences.compiler.params"; //$NON-NLS-1$
+	public static final String PREFERENCES_COMPILER_PARAMS = "preferences.compiler.params";
 
 
 	/**
 	 * Debugger name Property.
 	 */
-	public static final String PREFERENCES_DEBUGGER_NAME = "preferences.debugger.name"; //$NON-NLS-1$
+	public static final String PREFERENCES_DEBUGGER_NAME = "preferences.debugger.name";
 
 	/**
 	 * Debugger parameter Property.
 	 */
-    public static final String PREFERENCES_DEBUGGER_PARAMS = "preferences.debugger.params"; //$NON-NLS-1$
+    public static final String PREFERENCES_DEBUGGER_PARAMS = "preferences.debugger.params";
 
-    public static final String PREFERENCES_C64U_HOST = "preferences.c64u.host"; //$NON-NLS-1$
+    public static final String PREFERENCES_C64U_HOST = "preferences.c64u.host";
 
 	// Partition names.
 
@@ -162,58 +146,6 @@ public class Constants {
 	 */
 	public static final ImageDescriptor WIZARD_NEW = Activator.getImageDescriptor("icons/wizards/newWizard.gif");
 
-	// TreeObject types
-
-	/**
-	 * Default-type
-	 */
-	public static final int TREEOBJECT_TYPE_NULL = 0;
-
-	/**
-	 * Type for procedure root
-	 */
-	public static final int TREEOBJECT_TYPE_ROOT_PROCEDURE = 1;
-
-	/**
-	 * Type for macro root
-	 */
-	public static final int TREEOBJECT_TYPE_ROOT_MACRO = 2;
-
-	/**
-	 * Type for label root
-	 */
-	public static final int TREEOBJECT_TYPE_ROOT_LABEL = 3;
-
-	/**
-	 * Type for segment root
-	 */
-	public static final int TREEOBJECT_TYPE_ROOT_SEGMENT = 4;
-
-	/**
-	 * Type for procedure tree
-	 */
-	public static final int TREEOBJECT_TYPE_PROCEDURE = 5;
-
-	/**
-	 * Type for macro tree
-	 */
-	public static final int TREEOBJECT_TYPE_MACRO = 6;
-
-	/**
-	 * Type for label tree
-	 */
-	public static final int TREEOBJECT_TYPE_LABEL = 7;
-
-	/**
-	 * Type for segment tree
-	 */
-	public static final int TREEOBJECT_TYPE_SEGMENT = 8;
-
-	public static final int TREEOBJECT_TYPE_ROOT_CONST = 9;
-
-	public static final int TREEOBJECT_TYPE_CONST = 10;
-
-
 	// Launch
 
 	/**
@@ -239,6 +171,12 @@ public class Constants {
 	 */
 	public static final String ASM_EDITOR_CONTEXT = "asm.editor.context";
 
+	public static final String TRIGGER_BUILD_ACTION_ID = "trigger.build";
+    public static final String TRIGGER_BUILD_ACTION_DEF_ID = "at.laplace.tmpxplugin.trigger.build";
+    public static final String TOGGLE_COMMENT_ACTION_ID = "toggle.comment";
+    public static final String TOGGLE_COMMENT_DEF_ACTION_ID = "at.laplace.tmpxplugin.toggle.comment";
+	
+	
 	/**
 	 * Build output-directory.
 	 */

@@ -44,7 +44,7 @@ import at.laplace.tmpxplugin.Activator;
 import at.laplace.tmpxplugin.Constants;
 import at.laplace.tmpxplugin.Messages;
 import at.laplace.tmpxplugin.Patterns;
-import at.laplace.tmpxplugin.ui.properties.ProjectPrefenceHelper;
+import at.laplace.tmpxplugin.ui.properties.ProjectPropertyHelper;
 
 
 /**
@@ -83,12 +83,12 @@ public class ASMLaunchShortcut implements ILaunchShortcut {
 		}
 
         var project = file.getProject();
-        var settings = ProjectPrefenceHelper.getStore(project);
-        String buildDir = ProjectPrefenceHelper.getBuildDir(settings);        
-        var output = ProjectPrefenceHelper.getOutput(settings);
+        var settings = ProjectPropertyHelper.getStore(project);
+        String buildDir = ProjectPropertyHelper.getBuildDir(settings);        
+        var output = ProjectPropertyHelper.getOutput(settings);
         
-        var absBuildDir = ProjectPrefenceHelper.makeAbsolute(project, buildDir);
-        var absOutputFile = ProjectPrefenceHelper.makeAbsolute(project, buildDir, output);
+        var absBuildDir = ProjectPropertyHelper.makeAbsolute(project, buildDir);
+        var absOutputFile = ProjectPropertyHelper.makeAbsolute(project, buildDir, output);
         
         if (buildDir.isEmpty() || output.isEmpty()) {
             Status status = new Status(Status.ERROR, Constants.PLUGIN_ID, Messages.LAUNCH_CONFIG_ERROR);
@@ -130,7 +130,7 @@ public class ASMLaunchShortcut implements ILaunchShortcut {
         ILaunchConfigurationType type = manager.getLaunchConfigurationType(Constants.LAUNCH_EMULATOR_CONFIG_TYPE_ID);
         ILaunchConfigurationWorkingCopy copy = type.newInstance(
                 null,
-                manager.generateUniqueLaunchConfigurationNameFrom(name));
+                manager.generateLaunchConfigurationName(name));
         copy.setAttribute(Constants.LAUNCH_FILE, output);
         copy.setAttribute(Constants.LAUNCH_WORKING_DIRECTORY, buildDir);
         copy.setAttribute(Constants.LAUNCH_ARGUMENTS, "");

@@ -43,7 +43,7 @@ import org.eclipse.ui.preferences.ScopedPreferenceStore;
 import at.laplace.tmpxplugin.Activator;
 import at.laplace.tmpxplugin.Constants;
 import at.laplace.tmpxplugin.Messages;
-import at.laplace.tmpxplugin.ui.properties.ProjectPrefenceHelper;
+import at.laplace.tmpxplugin.ui.properties.ProjectPropertyHelper;
 
 
 /**
@@ -113,7 +113,7 @@ public class WizardNewProject extends Wizard implements INewWizard {
 			createOrRefreshFolder(project, Constants.DEFAULT_SRC_DIRECTORY);
 			createOrRefreshFolder(project, Constants.DEFAULT_BUILD_DIRECTORY);
 			
-			ScopedPreferenceStore store = ProjectPrefenceHelper.getStore(project);
+			ScopedPreferenceStore store = ProjectPropertyHelper.getStore(project);
 			store.setValue(Constants.PROJECT_PREFS_BUILD_DIRECTORY_KEY, Constants.DEFAULT_BUILD_DIRECTORY);
 			store.setValue(Constants.PROJECT_PREFS_CWD_KEY, Constants.DEFAULT_SRC_DIRECTORY);
 			try {

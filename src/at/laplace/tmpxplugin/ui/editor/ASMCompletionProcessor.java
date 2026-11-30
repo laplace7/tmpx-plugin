@@ -34,6 +34,7 @@ import org.eclipse.core.resources.IResource;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.jface.text.BadLocationException;
 import org.eclipse.jface.text.IDocument;
+import org.eclipse.jface.text.IRegion;
 import org.eclipse.jface.text.ITextSelection;
 import org.eclipse.jface.text.ITextViewer;
 import org.eclipse.jface.text.Region;
@@ -42,7 +43,13 @@ import org.eclipse.jface.text.contentassist.ICompletionProposal;
 import org.eclipse.jface.text.contentassist.IContentAssistProcessor;
 import org.eclipse.jface.text.contentassist.IContextInformation;
 import org.eclipse.jface.text.contentassist.IContextInformationValidator;
+import org.eclipse.jface.text.templates.DocumentTemplateContext;
+import org.eclipse.jface.text.templates.Template;
+import org.eclipse.jface.text.templates.TemplateContextType;
+import org.eclipse.jface.text.templates.TemplateProposal;
+import org.eclipse.jface.text.templates.persistence.TemplateStore;
 import org.eclipse.swt.graphics.Image;
+import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.widgets.Display;
 
 import at.laplace.tmpxplugin.Activator;
@@ -73,7 +80,7 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
         defaultImage = new Image(Display.getCurrent(),
                 Activator.getFilePathFromPlugin("tree_default.gif"));
         procedureImage = new Image(Display.getCurrent(),
-                Activator.getFilePathFromPlugin("tree_procedure.gif"));
+                Activator.getFilePathFromPlugin("tree_block.gif"));
         directives = new ArrayList<String>();
         for (String key : ASMInstructionSet.getDirectives().keySet()) {
             directives.add(key.substring(1) + " ");
@@ -85,9 +92,14 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
     }
 
     private final ASMEditor editor;
+    
+    private final TemplateStore templateStore;
+    private final TemplateContextType contextType;
 
     public ASMCompletionProcessor(ASMEditor editor) {
         this.editor = editor;
+        templateStore = Activator.getTemplateStore();
+        contextType = ASMTemplateContextType.DEFAULT;
     }
 
     /**
@@ -167,7 +179,7 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
 
             if (outline != null) {
                 addToProposalList(region, proposalList, offset, smprefix,
-                        outline.getFunctions(), null, procedureImage);
+                        outline.getBlocks(), null, procedureImage);
             }
 
             addToProposalList(region, proposalList, offset, smprefix,
@@ -175,20 +187,18 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
 
             var input = editor.getEditorInput();
             var currentIFile = input.getAdapter(IFile.class);            
-            if (currentIFile == null)
-                return null;
-
-            IProject project = currentIFile.getProject();
-
-            addDependencyItems(region, proposalList, offset, smprefix,
-                    prefixType, currentIFile, project, new HashSet<String>());
-
+            if (currentIFile != null) {
+                IProject project = currentIFile.getProject();
+                addDependencyItems(region, proposalList, offset, smprefix,
+                        prefixType, currentIFile, project, new HashSet<String>());                
+            }
         } else if (prefixType.type() == PrefixType.DIRECTIVE) {
             addToProposalList(region, proposalList, offset, smprefix,
                     directives, null, defaultImage);
-
         }
 
+        addTemplateProposals(viewer, offset, proposalList);
+        
         if (proposalList.isEmpty()) {
             return null;
         }
@@ -299,6 +309,57 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
         }
     }
 
+    public void addTemplateProposals(ITextViewer viewer, int offset, List<ICompletionProposal> proposals) {
+        IDocument document = viewer.getDocument();
+        IRegion region = getReplaceRegion(document, offset);
+
+        var context = new DocumentTemplateContext(
+                contextType, document, region.getOffset(), region.getLength());
+        context.setVariable("selection", getSelectedText(viewer));
+
+        for (Template template : templateStore.getTemplates(contextType.getId())) {
+            if (template.matches(context.getKey(), contextType.getId())) {
+                Image image = null;
+                int relevance = getRelevance(template, context.getKey());
+                proposals.add(new TemplateProposal(template, context, region, image, relevance));
+            }
+        }
+    }
+    
+    private IRegion getReplaceRegion(IDocument document, int offset) {
+        int start = offset;
+        try {
+            while (start > 0 && isPrefixChar(document.getChar(start - 1))) {
+                start--;
+            }
+        } catch (BadLocationException e) {
+            start = offset;
+        }
+        return new Region(start, offset - start);
+    }
+
+    private boolean isPrefixChar(char c) {
+        return Character.isJavaIdentifierPart(c) || c == '.' || c == '_';
+    }
+
+    private String getSelectedText(ITextViewer viewer) {
+        Point sel = viewer.getSelectedRange();
+        if (sel != null && sel.y > 0) {
+            try {
+                return viewer.getDocument().get(sel.x, sel.y);
+            } catch (BadLocationException e) {
+                return "";
+            }
+        }
+        return "";
+    }
+
+    private int getRelevance(Template template, String prefix) {
+        if (!prefix.isEmpty() && template.getName().startsWith(prefix)) {
+            return 100;
+        }
+        return 50;
+    }
     /**
      * Returns the prefix.
      * 

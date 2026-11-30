@@ -44,7 +44,7 @@ public class BuildPropertyPage extends PropertyPage {
 
 		final String projectPath = project.getLocation().toOSString();
 
-		store = ProjectPrefenceHelper.getStore(project);
+		store = ProjectPropertyHelper.getStore(project);
     	compiler = createProjectRelativeFile(Constants.PROJECT_PREFS_COMPILER_KEY, Messages.COMPILER_NAME, parent, projectPath, COMPILER_EXTENSIONS);
         createLabel(Messages.COMPILER_DESCRIPTION, parent);
     	workingDirectory = createProjectRelateiveDirectory(Constants.PROJECT_PREFS_CWD_KEY, Messages.COMPILER_CWD, parent, projectPath);
