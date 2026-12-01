@@ -54,6 +54,10 @@ public class TmpScanner<T> {
         return scanner.read();
     }
     
+    public int getTokenColumn() {
+        return startColumn;
+    }
+    
     private T token(T token) {
         if (verbose) {
             Activator.getConsole().println("[%d] Token: '%s'".formatted(startColumn,  builder.toString()));

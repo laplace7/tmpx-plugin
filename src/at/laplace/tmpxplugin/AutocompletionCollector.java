@@ -33,6 +33,7 @@ import at.laplace.tmpxplugin.scanner.StringScanner;
 import at.laplace.tmpxplugin.scanner.TmpScanner;
 import at.laplace.tmpxplugin.scanner.Token;
 import at.laplace.tmpxplugin.scanner.TokenType;
+import at.laplace.tmpxplugin.symbols.SymbolLocation;
 
 public class AutocompletionCollector implements IResourceChangeListener, IResourceDeltaVisitor, IResourceVisitor{
 
@@ -137,11 +138,13 @@ public class AutocompletionCollector implements IResourceChangeListener, IResour
         
         private final IFile file;
 
-        List<String> labels;
-        List<String> constig;
-        List<String> macros;
-        List<String> blocks;
+        List<SymbolLocation> labels;
+        List<SymbolLocation> constig;
+        List<SymbolLocation> macros;
+        List<SymbolLocation> blocks;
 
+        private int lineNumber;
+        private int labelColumn;
         private StringScanner scanner; 
         private TmpScanner<Token> tokenizer;
         private Token token;
@@ -160,10 +163,10 @@ public class AutocompletionCollector implements IResourceChangeListener, IResour
                 monitor = new NullProgressMonitor();
             }
 
-            labels = new ArrayList<String>();
-            constig = new ArrayList<String>();
-            macros = new ArrayList<String>();
-            // blocks = new ArrayList<String>();
+            labels = new ArrayList<SymbolLocation>();
+            constig = new ArrayList<SymbolLocation>();
+            macros = new ArrayList<SymbolLocation>();
+            blocks = new ArrayList<SymbolLocation>();
             
             scanner = new StringScanner();
             ITokenFactory<Token> tokenFactory = new ReuseTokenFactory();
@@ -175,7 +178,8 @@ public class AutocompletionCollector implements IResourceChangeListener, IResour
                     var reader = new BufferedReader(inputStreamReader ,8192)) {
                 String line = null;
                 monitor.beginTask("Scanning file: " + file.getName(), 1);
-                while ((line = reader.readLine()) != null){
+                lineNumber = 0;
+                for (lineNumber = 0; (line = reader.readLine()) != null; lineNumber ++){
 
                     if(monitor.isCanceled())
                         throw new OperationCanceledException();
@@ -190,10 +194,10 @@ public class AutocompletionCollector implements IResourceChangeListener, IResour
                     scanLine();
                 }
                 
-                Collections.sort(labels);
-                Collections.sort(macros);
-                Collections.sort(constig);
-                // Collections.sort(blocks);
+                Collections.sort(labels, (a, b) -> byName(a, b));
+                Collections.sort(macros, (a, b) -> byName(a, b));
+                Collections.sort(constig, (a, b) -> byName(a, b));
+                Collections.sort(blocks, (a, b) -> byName(a, b));
 
                 synchronized (file) {
                     file.setSessionProperty(Constants.LABELS_SESSION_KEY, labels);
@@ -212,6 +216,10 @@ public class AutocompletionCollector implements IResourceChangeListener, IResour
 
             return Status.OK_STATUS;
         }
+        
+        private static int byName(SymbolLocation a, SymbolLocation b) {
+            return a.name().compareTo(b.name());
+        }
 
         private void nextToken() {
             token = tokenizer.evaluate(scanner);
@@ -219,6 +227,7 @@ public class AutocompletionCollector implements IResourceChangeListener, IResour
         
         private void scanLine() {
             String label = null;
+            labelColumn = tokenizer.getTokenColumn();
             if (token.type == TokenType.OTHER) {
                 label = token.text;
                 // consume the "label" token
@@ -243,6 +252,10 @@ public class AutocompletionCollector implements IResourceChangeListener, IResour
             }
         }
         
+        private SymbolLocation location(String name) {
+            return new SymbolLocation(name, file, lineNumber, labelColumn);
+        }
+        
         private void addLabel(String label) {
             // label
             // label = value
@@ -252,25 +265,25 @@ public class AutocompletionCollector implements IResourceChangeListener, IResour
                 case ".macro":
                 case ".segment":
                     // the label of a macro/segment must be on the same line
-                    macros.add("#" + label);
+                    macros.add(location("#" + label));
                     break;
                 case ".var":
-                    constig.add(label);
+                    constig.add(location(label));
                     break;
                 case ".include":
-                    labels.add(label);
+                    labels.add(location(label));
                     break;
                 default:
-                    labels.add(label);
+                    labels.add(location(label));
                 }
             } else if (token.type == TokenType.OPERATOR && token.text.equals("=")) {
-                constig.add(label);
+                constig.add(location(label));
             } else {
                 // TODO implement detection of blocks!
                 // this is either a regular label,
                 // or the label of a block, we do not
                 // distinguish between those here
-                labels.add(label);
+                labels.add(location(label));
             }            
         }
         

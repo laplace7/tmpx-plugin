@@ -26,10 +26,6 @@ import java.util.Collection;
 import java.util.List;
 
 import org.eclipse.core.resources.IFile;
-import org.eclipse.core.resources.IResource;
-import org.eclipse.core.resources.IResourceProxy;
-import org.eclipse.core.resources.IResourceProxyVisitor;
-import org.eclipse.core.runtime.CoreException;
 import org.eclipse.jface.text.BadLocationException;
 import org.eclipse.jface.text.IDocument;
 import org.eclipse.jface.text.IRegion;
@@ -51,8 +47,8 @@ import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.widgets.Display;
 
 import at.laplace.tmpxplugin.Activator;
-import at.laplace.tmpxplugin.Constants;
-import at.laplace.tmpxplugin.Patterns;
+import at.laplace.tmpxplugin.symbols.SymbolKind;
+import at.laplace.tmpxplugin.symbols.SymbolTable;
 import at.laplace.tmpxplugin.ui.editor.PrefixExtractor.Prefix;
 import at.laplace.tmpxplugin.ui.editor.PrefixExtractor.PrefixType;
 
@@ -91,7 +87,7 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
     }
 
     private final ASMEditor editor;
-    
+
     private final TemplateStore templateStore;
     private final TemplateContextType contextType;
 
@@ -161,9 +157,9 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
             if (outline != null) {
                 List<String> macros = new ArrayList<String>();
                 List<String> tempMacros = outline.getMacros();
-                for (String m : tempMacros)
+                for (String m : tempMacros) {
                     macros.add(m); // TODO prefix "#" required?
-
+                }
                 addToProposalList(region, proposalList, offset, smprefix,
                         macros, null, macroImage);
             }
@@ -185,10 +181,10 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
                     ASMInstructionSet.getBlocks().keySet(), null, defaultImage);
 
             var input = editor.getEditorInput();
-            var file = input.getAdapter(IFile.class);            
+            var file = input.getAdapter(IFile.class);
             if (file != null) {
                 addDependencyItems(region, proposalList, offset, smprefix,
-                        prefixType, file);                
+                        prefixType, file);
             }
         } else if (prefixType.type() == PrefixType.DIRECTIVE) {
             addToProposalList(region, proposalList, offset, smprefix,
@@ -196,7 +192,7 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
         }
 
         addTemplateProposals(viewer, offset, proposalList);
-        
+
         if (proposalList.isEmpty()) {
             return null;
         }
@@ -207,87 +203,41 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
     protected void addDependencyItems(Region region,
             ArrayList<ICompletionProposal> proposalList, int offset,
             String smprefix, Prefix prefixType, IFile currentFile) {
-
+        
         var project = currentFile.getProject();
         if (project == null) {
             return;
         }
-        
-        final List<IFile> files = new ArrayList<>();
-        
-        try {
-            var nature = project.getNature(Constants.NATURE_ID);
-            if (nature == null) {
-                return;
-            }
-            
-            project.accept(new IResourceProxyVisitor() {
-                
-                @Override
-                public boolean visit(IResourceProxy proxy) throws CoreException {
-                    if (proxy.getType() == IResource.FILE) {
-                        IResource resource = proxy.requestResource();
-                        resource.getFileExtension();
-                        if (resource instanceof IFile file) {
-                            var extension = resource.getFileExtension();
-                            if (extension != null && Patterns.EXTENSION_PATTERN_ALL.matcher(extension).matches()) {
-                                files.add(file);
-                            }
-                        }
-                        return false;
-                    }
-                    return true;
-                }
-            }, IResource.NONE);
-        } catch(CoreException e) {
+
+        SymbolKind[] symbolKinds;
+        if (prefixType.type() == PrefixType.LABEL) {
+            symbolKinds = new SymbolKind[] { SymbolKind.LABEL };
+        } else {
+            symbolKinds = new SymbolKind[] { SymbolKind.LABEL, SymbolKind.MACRO, SymbolKind.CONST, SymbolKind.BLOCK };
         }
-        
-        for (var file : files) {
+        SymbolTable.lookup(project, symbolKinds, (file, kind, symbols) -> {
             if (currentFile.equals(file)) {
-                continue;
+                return true;
             }
-            addToProposalList(region, proposalList, offset, smprefix, prefixType, file);
-        }
-    }
-
-    private void addToProposalList(Region region,
-            ArrayList<ICompletionProposal> proposalList, int offset,
-            String smprefix, Prefix prefixType, IFile file) {
-
-        try {
+            List<String> labels = new ArrayList<String>(symbols.size());
+            symbols.forEach(s -> labels.add(s.name()));
             var source = file.getName();
-            @SuppressWarnings("unchecked")
-            List<String> labels = (List<String>) file
-                    .getSessionProperty(Constants.LABELS_SESSION_KEY);
+            var image = imageForSymbolKind(kind);
             addToProposalList(region, proposalList, offset, smprefix, labels,
-                    source, labelImage);
-
-            if (prefixType.type() == PrefixType.LABEL)
-                return;
-            @SuppressWarnings("unchecked")
-            List<String> macros = (List<String>) file
-                    .getSessionProperty(Constants.MACROS_SESSION_KEY);
-            addToProposalList(region, proposalList, offset, smprefix, macros,
-                    source, macroImage);
-
-            @SuppressWarnings("unchecked")
-            List<String> constig = (List<String>) file
-                    .getSessionProperty(Constants.CONST_SESSION_KEY);
-            addToProposalList(region, proposalList, offset, smprefix, constig,
-                    source, defaultImage);
-
-            @SuppressWarnings("unchecked")
-            List<String> functions = (List<String>) file
-                    .getSessionProperty(Constants.BLOCKS_SESSION_KEY);
-            addToProposalList(region, proposalList, offset, smprefix, functions,
-                    source, procedureImage);
-
-        } catch (CoreException e) {
-            e.printStackTrace();
-        }
-
+                    source, image);
+            return true;
+        });        
     }
-
+    
+    public Image imageForSymbolKind(SymbolKind kind) {
+        switch (kind) {
+        case BLOCK: return procedureImage; 
+        case LABEL: return labelImage;
+        case MACRO: return macroImage;
+        default: return defaultImage;
+        }
+    }
+    
     protected void addToProposalList(Region region,
             ArrayList<ICompletionProposal> proposalList, int offset,
             String smprefix, Collection<String> labels, String source,
@@ -305,33 +255,35 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
                     cursorpos = label.length();
                 }
 
-                var displayString = source == null 
-                        ? label 
+                var displayString = source == null ? label
                         : "%s [%s]".formatted(label, source);
                 proposalList.add(new CompletionProposal(label, offset,
-                        region.getLength(), cursorpos, image,
-                        displayString, null, null));
+                        region.getLength(), cursorpos, image, displayString,
+                        null, null));
             }
         }
     }
 
-    public void addTemplateProposals(ITextViewer viewer, int offset, List<ICompletionProposal> proposals) {
+    public void addTemplateProposals(ITextViewer viewer, int offset,
+            List<ICompletionProposal> proposals) {
         IDocument document = viewer.getDocument();
         IRegion region = getReplaceRegion(document, offset);
 
-        var context = new DocumentTemplateContext(
-                contextType, document, region.getOffset(), region.getLength());
+        var context = new DocumentTemplateContext(contextType, document,
+                region.getOffset(), region.getLength());
         context.setVariable("selection", getSelectedText(viewer));
 
-        for (Template template : templateStore.getTemplates(contextType.getId())) {
+        for (Template template : templateStore
+                .getTemplates(contextType.getId())) {
             if (template.matches(context.getKey(), contextType.getId())) {
                 Image image = null;
                 int relevance = getRelevance(template, context.getKey());
-                proposals.add(new TemplateProposal(template, context, region, image, relevance));
+                proposals.add(new TemplateProposal(template, context, region,
+                        image, relevance));
             }
         }
     }
-    
+
     private IRegion getReplaceRegion(IDocument document, int offset) {
         int start = offset;
         try {
@@ -366,6 +318,7 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
         }
         return 50;
     }
+
     /**
      * Returns the prefix.
      * 
@@ -378,11 +331,11 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
      */
     private Prefix getPrefix(ITextViewer viewer, int offset) {
         try {
-            IDocument document = viewer.getDocument();        
+            IDocument document = viewer.getDocument();
             var region = document.getLineInformationOfOffset(offset);
             var line = document.get(region.getOffset(), region.getLength());
-            offset = offset - region.getOffset();            
-            return PrefixExtractor.extract(line, offset);            
+            offset = offset - region.getOffset();
+            return PrefixExtractor.extract(line, offset);
         } catch (BadLocationException e) {
             return new Prefix("", PrefixType.UNKNOWN);
         }
