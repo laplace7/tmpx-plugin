@@ -19,7 +19,7 @@
  along with this program; if not, write to the Free Software
  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 */ 
-package at.laplace.tmpxplugin.ui.editor;
+package at.laplace.tmpxplugin.symbols;
 
 import java.util.ArrayList;
 
@@ -36,7 +36,7 @@ public class TreeObject {
 
   private Object data = null;
 
-  private ArrayList<Object> children = new ArrayList<Object>();
+  private ArrayList<TreeObject> children = new ArrayList<TreeObject>();
 
   private String name;
 
@@ -85,8 +85,8 @@ public class TreeObject {
    * 
    * @return The children.
    */
-  public Object[] getChildren() {
-    return children.toArray(new Object[0]);
+  public TreeObject[] getChildren() {
+    return children.toArray(new TreeObject[0]);
   }
 
   /**
@@ -99,8 +99,8 @@ public class TreeObject {
 
     if (children != null) {
       for (Object child : children) {
-        if (child instanceof TreeObject) {
-          this.children.add(child);
+        if (child instanceof TreeObject tree) {
+          this.children.add(tree);
         }
       }
     }
@@ -123,8 +123,8 @@ public class TreeObject {
    * @param child The new child.
    */
   public void addChild(Object child) {
-    if (child instanceof TreeObject) {
-      children.add(child);
+    if (child instanceof TreeObject tree) {
+      children.add(tree);
     }
   }
 
@@ -146,6 +146,10 @@ public class TreeObject {
     children.remove(position);
   }
 
+  public String getName() {
+    return name;
+  }
+  
   /**
    * Gets the data from the child.
    * 

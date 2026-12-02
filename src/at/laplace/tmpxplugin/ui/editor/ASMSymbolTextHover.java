@@ -9,8 +9,15 @@ import at.laplace.tmpxplugin.symbols.SymbolKind;
 import at.laplace.tmpxplugin.symbols.SymbolLocation;
 import at.laplace.tmpxplugin.symbols.SymbolTable;
 import at.laplace.tmpxplugin.symbols.SymbolUtil;
+import at.laplace.tmpxplugin.symbols.TreeObjectType;
 
 public class ASMSymbolTextHover implements ITextHover {
+
+    private final ASMEditor editor;
+
+    public ASMSymbolTextHover(ASMEditor editor) {
+        this.editor = editor;
+    }
 
     @Override
     public IRegion getHoverRegion(ITextViewer textViewer, int offset) {
@@ -28,7 +35,13 @@ public class ASMSymbolTextHover implements ITextHover {
         var wordAndRegion = SymbolUtil.findWord(textViewer.getDocument(),
                 hoverRegion.getOffset());
         if (wordAndRegion == null) {
+            return null;
+        }
 
+        var word = wordAndRegion.word();
+        var symbol = editor.getSymbolTree().findSymbol(word);
+        if (symbol != null && symbol.getType() == TreeObjectType.CONST) {
+            return symbol.toString();
         }
 
         var project = ASMUtils.getProjectFromDocument(textViewer.getDocument());
@@ -41,14 +54,14 @@ public class ASMSymbolTextHover implements ITextHover {
         if (target == null) {
             return null;
         }
-        
+
         if (target.data() == null) {
-            return String.format("'%s'%nFile '%s'", target.name(),
+            return String.format("%s%n%nFile: %s", target.name(),
                     target.file());
-            
+
         }
 
-        return String.format("'%s' = '%s'%nFile '%s'", target.name(),
+        return String.format("%s = %s%n%nFile: %s", target.name(),
                 target.data(), target.file());
     }
 

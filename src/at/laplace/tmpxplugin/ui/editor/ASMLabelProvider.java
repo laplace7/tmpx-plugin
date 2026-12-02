@@ -27,6 +27,8 @@ import org.eclipse.swt.widgets.Display;
 import org.eclipse.ui.model.WorkbenchLabelProvider;
 
 import at.laplace.tmpxplugin.Activator;
+import at.laplace.tmpxplugin.symbols.TreeObject;
+import at.laplace.tmpxplugin.symbols.TreeObjectType;
 
 
 /**

@@ -49,6 +49,7 @@ import org.eclipse.swt.widgets.Display;
 import at.laplace.tmpxplugin.Activator;
 import at.laplace.tmpxplugin.symbols.SymbolKind;
 import at.laplace.tmpxplugin.symbols.SymbolTable;
+import at.laplace.tmpxplugin.symbols.SymbolTree;
 import at.laplace.tmpxplugin.ui.editor.PrefixExtractor.Prefix;
 import at.laplace.tmpxplugin.ui.editor.PrefixExtractor.PrefixType;
 
@@ -145,7 +146,7 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
         int offset = region.getOffset();
         String smprefix = prefixType.prefix().toLowerCase();
 
-        ASMContentOutlinePage outline = editor != null ? editor.getOutline()
+        SymbolTree outline = editor != null ? editor.getSymbolTree()
                 : null;
         /* Add things from outline, which is constantly updated */
         if (prefixType.type() != PrefixType.DIRECTIVE && outline != null) {

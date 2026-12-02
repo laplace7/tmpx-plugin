@@ -22,15 +22,7 @@
 package at.laplace.tmpxplugin.ui.editor;
 
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.regex.Pattern;
 
-import org.eclipse.core.runtime.Status;
-import org.eclipse.jface.text.BadLocationException;
-import org.eclipse.jface.text.IDocument;
 import org.eclipse.jface.text.ITextSelection;
 import org.eclipse.jface.text.Position;
 import org.eclipse.jface.text.TextSelection;
@@ -47,10 +39,8 @@ import org.eclipse.swt.widgets.Control;
 import org.eclipse.ui.IEditorInput;
 import org.eclipse.ui.views.contentoutline.ContentOutlinePage;
 
-import at.laplace.tmpxplugin.Activator;
-import at.laplace.tmpxplugin.Constants;
-import at.laplace.tmpxplugin.Messages;
-import at.laplace.tmpxplugin.Patterns;
+import at.laplace.tmpxplugin.symbols.SymbolTree;
+import at.laplace.tmpxplugin.symbols.TreeObject;
 
 
 /**
@@ -62,9 +52,7 @@ import at.laplace.tmpxplugin.Patterns;
 public class ASMContentOutlinePage extends ContentOutlinePage {
 
 	private IEditorInput input;
-
 	private ASMEditor editor;
-
 	private ContentProvider contentProvider;
 
 	/**
@@ -75,19 +63,6 @@ public class ASMContentOutlinePage extends ContentOutlinePage {
 	public ASMContentOutlinePage(ASMEditor editor) {
 		this.editor = editor;
 		contentProvider = new ContentProvider();
-	}
-
-	public List<String> getLabels() {
-		return this.contentProvider.getLabels();
-	}
-	public List<String> getMacros() {
-		return this.contentProvider.getMacros();
-	}
-	public List<String> getConsts() {
-		return this.contentProvider.getConsts();
-	}
-	public List<String> getBlocks() {
-		return this.contentProvider.getBlocks();
 	}
 	
 	/**
@@ -129,21 +104,17 @@ public class ASMContentOutlinePage extends ContentOutlinePage {
 	 * 
 	 * @return The selected element.
 	 */
-	private TreeObject getSelectedTreeObject(TreeViewer viewer) {
-		ISelection selection = viewer.getSelection();
+    private TreeObject getSelectedTreeObject(TreeViewer viewer) {
+        ISelection selection = viewer.getSelection();
 
-		if (!selection.isEmpty()) {
-			if (selection instanceof IStructuredSelection) {
-				Object object = ((IStructuredSelection) selection).getFirstElement();
+        if (!selection.isEmpty()
+                && selection instanceof IStructuredSelection structSel
+                && structSel.getFirstElement() instanceof TreeObject tree) {
+            return tree;
+        }
 
-				if (object instanceof TreeObject) {
-					return (TreeObject) object;
-				}
-			}
-		}
-
-		return null;
-	}
+        return null;
+    }
 
 	/**
 	 * Select a given TreeObject in the given TreeViewer.
@@ -224,97 +195,14 @@ public class ASMContentOutlinePage extends ContentOutlinePage {
 	 */
 	private class ContentProvider implements ITreeContentProvider {
 
-
 		private IEditorInput input;
-
-		private TreeObject blocks = new TreeObject(Messages.TREEOBJECT_PROCEDURE_NAME,
-		        TreeObjectType.ROOT_BLOCK);
-
-		private TreeObject macros = new TreeObject(Messages.TREEOBJECT_MACRO_NAME, TreeObjectType.ROOT_MACRO);
-
-		private TreeObject consts = new TreeObject(Messages.TREEOBJECT_CONST_NAME, TreeObjectType.ROOT_CONST);
-
-		private TreeObject labels = new TreeObject(Messages.TREEOBJECT_LABEL_NAME, TreeObjectType.ROOT_LABEL);
-
-		public List<String> getLabels(){
-
-			List<String> list = removeEqualSigns(getChildren(labels, TreeObjectType.LABEL));
-			Collections.sort(list);
-
-			return list;
-		}
-
-		public List<String> getConsts(){
-
-			List<String> list = removeEqualSigns(getChildren(consts, TreeObjectType.CONST));
-			Collections.sort(list);
-
-			return list;
-		}
-		
-		public List<String> getBlocks() {
-		
-			List<String> list = getChildren(blocks, TreeObjectType.BLOCK);
-			Collections.sort(list);
-			return list;
-		}
-
-		
-		public List<String> getMacros() {
-
-			List<String> list = getChildren(macros, TreeObjectType.MACRO);
-
-			Collections.sort(list);
-			return list;
-		}
-
-		protected List<String> removeEqualSigns(List<String> list) {
-			List<String> cleanLabels = new ArrayList<String>();
-			{
-
-				Pattern p = Patterns.EQUALS_PATTERN;
-				for (String s: list){
-					cleanLabels.add(p.matcher(s).replaceAll(""));
-				}
-			}
-			return cleanLabels;
-		}
-
-	
-		private List<String> getChildren(TreeObject treeObject, TreeObjectType type){
-			return getChildrenAsList(type, treeObject.getChildren());
-		}
-
-		protected List<String> getChildrenAsList(TreeObjectType typeFilter,
-				Object[] children) {
-			List<String> list = new ArrayList<String>();
-			if (children != null){
-				for (Object segment : children){
-					if (((TreeObject)segment).getType()==typeFilter){
-						list.add(segment.toString());
-					}else {
-						Object[] labels = ((TreeObject) segment).getChildren();
-						if (labels !=null){
-							for (Object label: labels){
-								list.add(label.toString());
-							}
-						}
-					}
-				}
-			}
-
-			return list;
-
-		}
-
-
 
 		/**
 		 * {@inheritDoc}
 		 */
 		public Object[] getChildren(Object parentElement) {
-			if (parentElement instanceof TreeObject) {
-				return ((TreeObject) parentElement).getChildren();
+			if (parentElement instanceof TreeObject tree) {
+				return tree.getChildren();
 			}
 
 			return null;
@@ -324,8 +212,8 @@ public class ASMContentOutlinePage extends ContentOutlinePage {
 		 * {@inheritDoc}
 		 */
 		public Object getParent(Object element) {
-			if (element instanceof TreeObject) {
-				return ((TreeObject) element).getParent();
+			if (element instanceof TreeObject tree) {
+				return tree.getParent();
 			}
 
 			return null;
@@ -335,8 +223,8 @@ public class ASMContentOutlinePage extends ContentOutlinePage {
 		 * {@inheritDoc}
 		 */
 		public boolean hasChildren(Object element) {
-			if (element instanceof TreeObject) {
-				return (((TreeObject) element).getChildren().length > 0);
+			if (element instanceof TreeObject tree) {
+				return tree.getChildren().length > 0;
 			}
 
 			return false;
@@ -347,25 +235,7 @@ public class ASMContentOutlinePage extends ContentOutlinePage {
 		 */
 		public Object[] getElements(Object inputElement) {
 			if (inputElement == input) {
-				ArrayList<TreeObject> objects = new ArrayList<TreeObject>();
-
-				if (labels.getChildren().length > 0) {
-					objects.add(labels);
-				}
-
-				if (blocks.getChildren().length > 0) {
-					objects.add(blocks);
-				}
-
-				if (macros.getChildren().length > 0) {
-					objects.add(macros);
-				}
-				
-				if (consts.getChildren().length >0) {
-					objects.add(consts);
-				}
-
-				return objects.toArray(new Object[0]);
+			    return getTree().getRoot().getChildren();
 			}
 
 			return null;
@@ -386,181 +256,23 @@ public class ASMContentOutlinePage extends ContentOutlinePage {
 				input = null;
 			}
 
-			if (newInput instanceof IEditorInput) {
-				input = (IEditorInput) newInput;
-				parse();
+			if (newInput instanceof IEditorInput editorInput) {
+				input = editorInput;
+				// update handled by getTree()
+				// 
+	            // IDocument document = editor.getDocumentProvider().getDocument(editor.getEditorInput());
+				// tree.parse(document);
 			}
-		}
-
-        private static TreeObject findChild(TreeObject tree, Object object) {
-            Object[] o = tree.getChildren();
-
-            for (int i = 0; i < o.length; i++) {
-                if (o[i] instanceof TreeObject to) {
-                    if (to.equals(object)) {
-                        return to;
-                    }
-                }
-            }
-            return null;
-        }
-		
-		/**
-		 * Finds an existing TreeObject in the tree model.
-		 * 
-		 * @param treeobj The given TreeObject.
-		 * 
-		 * @return The TreeObject, if found. Or null if not found.
-		 */
-		private TreeObject findEqualTreeObject(TreeObject treeobj) {
-			if (treeobj == null) {
-				return null;
-			}
-
-			if (blocks.equals(treeobj)) {
-				return blocks;
-			}
-
-			if (macros.equals(treeobj)) {
-				return macros;
-			}
-
-			if (labels.equals(treeobj)) {
-				return labels;
-			}
-			
-			if (consts.equals(treeobj)) {
-				return consts;
-			}
-
-			var child = findChild(blocks, treeobj);
-			if (child != null) {
-			    return child;
-			}
-			
-            child = findChild(macros, treeobj);
-            if (child != null) {
-                return child;
-            }
-            
-            child = findChild(labels, treeobj);
-            if (child != null) {
-                return child;
-            }
-            
-            child = findChild(consts, treeobj);
-            if (child != null) {
-                return child;
-            }
-
-			return null;
 		}
 		
-		private void parseDefine(Set<String> names, String stringLineLower, String stringLine, int lineOffset) {
-            if (stringLineLower.contains("=") || stringLineLower.contains(".var")) {                            
-                var matcher = Patterns.CONSTVAR_PATTERN.matcher(stringLine);
-                
-                if (matcher.matches()) {
-                    var name = matcher.group(1);
-                    names.add(name);
-                    var value = matcher.group(3);
-                    var child = new TreeObject(name + " = " + value, TreeObjectType.CONST);
-                    child.setData(new Position(lineOffset, name.length()));
-                    
-                    consts.addChild(child);
-                }
-            }
+		public TreeObject findEqualTreeObject(TreeObject treeobj) {
+		    return getTree().findEqualTreeObject(treeobj);
 		}
 		
-		private void parseBlock(Set<String> names, String previousLine, String stringLineLower, int prevLineOffset) {
-            if (previousLine != null && stringLineLower.contains(".block")) {
-                var matcher = Patterns.BLOCK_PATTERN.matcher(previousLine);
-
-                if (matcher.find()) {
-                    var name = matcher.group(1);
-                    names.add(name);
-                    var child = new TreeObject(name, TreeObjectType.BLOCK);
-                    child.setData(new Position(prevLineOffset, name.length()));
-
-                    blocks.addChild(child);
-                }
-            }
-		}
-		
-		private void parseMacro(Set<String> names, String stringLine, int lineOffset) {
-            if (stringLine.contains(".macro") || stringLine.contains(".segment")) {
-                var matcher = Patterns.MACRO_PATTERN.matcher(stringLine);
-
-                if (matcher.find()) {
-                    var name = matcher.group(1);
-                    names.add(name);
-                    var child = new TreeObject(name, TreeObjectType.MACRO);
-                    child.setData(new Position(lineOffset, name.length()));
-                    macros.addChild(child);
-                }
-            }
-		}
-		
-		private void parseLabel(Set<String> names, String stringLine, int lineOffset) {
-            var matcher = Patterns.LABEL_PATTERN.matcher(stringLine);
-            if (matcher.matches()) {
-                var name = matcher.group(1);
-                if (names.contains(name)) {
-                    return;
-                }
-                var child = new TreeObject(name, TreeObjectType.LABEL);
-                child.setData(new Position(lineOffset, name.length()));
-                labels.addChild(child);
-            }
+		SymbolTree getTree() {
+		    return editor.getSymbolTree();
 		}
 
-		/**
-		 * Parse the new input and build up the tree.
-		 */
-		private void parse() {
-			blocks.setChildren(null);
-			macros.setChildren(null);
-			labels.setChildren(null);
-			consts.setChildren(null);
-			
-			IDocument document = editor.getDocumentProvider().getDocument(editor.getEditorInput());
-
-			if (document != null) {
-			    var names = new HashSet<String>();
-				int lines = document.getNumberOfLines();
-				int prevLineOffset, lineOffset, linelen;
-				String previousLine = "";
-				String stringLine = "";
-				String stringLineLower = "";
-
-				prevLineOffset = 0;
-				lineOffset = 0;
-
-				for (int line = 0; line < lines; line++) {
-					try {
-						lineOffset = document.getLineOffset(line);
-						linelen = document.getLineLength(line);
-						stringLine = document.get(lineOffset, linelen);
-
-						stringLineLower = stringLine.toLowerCase();
-						
-                        parseDefine(names, stringLineLower, stringLine, lineOffset);
-						parseBlock(names, previousLine, stringLineLower, prevLineOffset);
-						parseMacro(names, stringLine, lineOffset);
-						parseLabel(names, previousLine, prevLineOffset);
-					}
-					catch (BadLocationException e) {
-						Activator.getDefault().getLog().log(
-								new Status(Status.ERROR, Constants.PLUGIN_ID, Status.OK,
-										Messages.BADLOCATION_ERROR, e));
-					} finally {
-                        previousLine = stringLine;
-                        prevLineOffset = lineOffset;
-					}
-				}
-				parseLabel(names, previousLine, prevLineOffset);
-			}
-		}
 	}
 
 }

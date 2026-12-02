@@ -1,4 +1,4 @@
-package at.laplace.tmpxplugin.ui.editor;
+package at.laplace.tmpxplugin.symbols;
 
 public enum TreeObjectType {
     NULL,

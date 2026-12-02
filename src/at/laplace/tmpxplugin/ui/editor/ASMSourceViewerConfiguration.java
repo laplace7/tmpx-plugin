@@ -129,7 +129,7 @@ public class ASMSourceViewerConfiguration extends SourceViewerConfiguration {
     public IHyperlinkDetector[] getHyperlinkDetectors(
             ISourceViewer sourceViewer) {
       return new IHyperlinkDetector[] {
-              new AsmHyperlinkDetector()
+              new ASMHyperlinkDetector(editor)
           };
     }
   
@@ -141,7 +141,7 @@ public class ASMSourceViewerConfiguration extends SourceViewerConfiguration {
   @Override
   public ITextHover getTextHover(ISourceViewer sourceViewer,
           String contentType) {
-      return new ASMSymbolTextHover();
+      return new ASMSymbolTextHover(editor);
   }
 
   /**

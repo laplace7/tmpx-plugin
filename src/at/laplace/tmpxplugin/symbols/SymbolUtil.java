@@ -5,7 +5,6 @@ import org.eclipse.jface.text.IDocument;
 import org.eclipse.jface.text.Region;
 
 import at.laplace.tmpxplugin.scanner.TmpScanner;
-import at.laplace.tmpxplugin.ui.editor.WordAndRegion;
 
 public class SymbolUtil {
 
@@ -30,12 +29,7 @@ public class SymbolUtil {
             }
             int end = findWordEnd(text, index);
 
-            // TODO remove
-            System.out.format("Index=%d, Line='%s', start=%d, end=%d%n", index,
-                    text, start, end);
             var word = text.substring(start, end + 1);
-            // TODO remove
-            System.out.println("Word = '" + word + "'");
             return new WordAndRegion(word,
                     new Region(lineInfo.getOffset() + start, word.length()));
         } catch (BadLocationException e) {

@@ -26,8 +26,11 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.ResourceBundle;
 
+import org.eclipse.core.runtime.CoreException;
 import org.eclipse.jface.action.IAction;
+import org.eclipse.jface.text.DocumentEvent;
 import org.eclipse.jface.text.IDocument;
+import org.eclipse.jface.text.IDocumentListener;
 import org.eclipse.jface.text.Position;
 import org.eclipse.jface.text.rules.FastPartitioner;
 import org.eclipse.jface.text.source.Annotation;
@@ -45,11 +48,13 @@ import org.eclipse.ui.IEditorSite;
 import org.eclipse.ui.PartInitException;
 import org.eclipse.ui.editors.text.TextEditor;
 import org.eclipse.ui.editors.text.templates.ContributionContextTypeRegistry;
+import org.eclipse.ui.texteditor.IDocumentProvider;
 import org.eclipse.ui.texteditor.ITextEditorActionDefinitionIds;
 import org.eclipse.ui.texteditor.TextOperationAction;
 import org.eclipse.ui.views.contentoutline.IContentOutlinePage;
 
 import at.laplace.tmpxplugin.Constants;
+import at.laplace.tmpxplugin.symbols.SymbolTree;
 
 /**
  * The editor class.
@@ -59,6 +64,10 @@ import at.laplace.tmpxplugin.Constants;
  */
 public class ASMEditor extends TextEditor {
 
+    private final IDocumentListener documentListener;
+    private IDocument trackedDocument;
+    private final SymbolTree symbolTree;
+    private boolean symbolTreeDirty;
     private ASMContentOutlinePage contentOutlinePage;
 
     /**
@@ -68,6 +77,13 @@ public class ASMEditor extends TextEditor {
 
     private ProjectionAnnotationModel annotationModel;
 
+    public ASMEditor() {
+        super();
+        documentListener = new DocumentListener();
+        symbolTree = new SymbolTree();
+        symbolTreeDirty = true;
+    }
+    
     /**
      * Returns the ContextTypeRegistry of this Editor.
      * 
@@ -118,7 +134,7 @@ public class ASMEditor extends TextEditor {
         partitioner.connect(document);
         document.setDocumentPartitioner(partitioner);
     }
-
+    
     /**
      * {@inheritDoc}
      */
@@ -163,12 +179,14 @@ public class ASMEditor extends TextEditor {
      * {@inheritDoc}
      */
     public void dispose() {
-        super.dispose();
+        detachDocumentListener();
 
         SourceViewerConfiguration svc = getSourceViewerConfiguration();
         if (svc instanceof ASMSourceViewerConfiguration config) {
             config.dispose();
         }
+
+        super.dispose();
     }
 
     /**
@@ -280,8 +298,53 @@ public class ASMEditor extends TextEditor {
         annotationModel.modifyAnnotations(removeAnnotations, newAnnotations,
                 new Annotation[] {});
     }
+    @Override
+    protected void doSetInput(IEditorInput input) throws CoreException {
+        detachDocumentListener();
+        super.doSetInput(input);
+        attachDocumentListener();
+    }
 
-    public ASMContentOutlinePage getOutline() {
-        return this.contentOutlinePage;
+    private void attachDocumentListener() {
+        IDocumentProvider provider = getDocumentProvider();
+        IEditorInput input = getEditorInput();
+        if (provider != null && input != null) {
+            trackedDocument = provider.getDocument(input);
+            if (trackedDocument != null) {
+                trackedDocument.addDocumentListener(documentListener);
+            }
+        }
+    }
+
+    private void detachDocumentListener() {
+        if (trackedDocument != null) {
+            trackedDocument.removeDocumentListener(documentListener);
+            trackedDocument = null;
+        }
+    }
+
+    private void onDocumentModified(DocumentEvent event) {
+        symbolTreeDirty = true;
+    }
+
+    private class DocumentListener implements IDocumentListener {
+
+        @Override
+        public void documentAboutToBeChanged(DocumentEvent event) {
+        }
+
+        @Override
+        public void documentChanged(DocumentEvent event) {
+           onDocumentModified(event);
+        }
+        
+    }
+    
+    public SymbolTree getSymbolTree() {
+        if (symbolTreeDirty && trackedDocument != null) {
+            symbolTreeDirty = false;
+            symbolTree.parse(trackedDocument);
+        }
+        return symbolTree;
     }
 }
