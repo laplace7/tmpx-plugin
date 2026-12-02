@@ -4,6 +4,7 @@ import org.eclipse.core.filebuffers.FileBuffers;
 import org.eclipse.core.filebuffers.ITextFileBuffer;
 import org.eclipse.core.filebuffers.ITextFileBufferManager;
 import org.eclipse.core.resources.IFile;
+import org.eclipse.core.resources.IProject;
 import org.eclipse.core.resources.IResource;
 import org.eclipse.core.resources.ResourcesPlugin;
 import org.eclipse.core.runtime.IPath;
@@ -45,5 +46,14 @@ public class ASMUtils {
             return null;
         }
         return ResourcesPlugin.getWorkspace().getRoot().getFile(location);
+    }
+    
+    public static IProject getProjectFromDocument(IDocument document) {
+        IFile file = ASMUtils.getFileFromDocument(document);
+        if (file == null) {
+            return null;
+        }
+
+        return file.getProject();
     }
 }

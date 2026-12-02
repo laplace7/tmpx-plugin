@@ -225,6 +225,12 @@ public class AutocompletionCollector implements IResourceChangeListener, IResour
             token = tokenizer.evaluate(scanner);
         }
         
+        private void skipWhiteToken() {
+            if (token.type == TokenType.WHITESPACE) {
+                nextToken();
+            }
+        }
+        
         private void scanLine() {
             String label = null;
             labelColumn = tokenizer.getTokenColumn();
@@ -237,23 +243,46 @@ public class AutocompletionCollector implements IResourceChangeListener, IResour
             // Two cases:
             // 1) skip the white spaces after the label
             // 2) the line starts with white spaces, skip them
-            if (token.type == TokenType.WHITESPACE) {
-                nextToken();
-            }
+            skipWhiteToken();
+            
+            String directive = token.type == TokenType.DIRECTIVE ? token.text : null;
 
             if (globalScope && label != null) {
                 addLabel(label);
             }
             
-            if (beginLocalScope()) {
+            if (beginLocalScope(directive)) {
                 globalScope = false;
-            } else if (endLocalScope()) {
+            } else if (endLocalScope(directive)) {
                 globalScope = true;
             }
         }
         
+        private SymbolLocation location(String name, String data) {
+            return new SymbolLocation(name, file, lineNumber, labelColumn, data);
+        }
+
         private SymbolLocation location(String name) {
-            return new SymbolLocation(name, file, lineNumber, labelColumn);
+            return location(name, null);
+        }
+        
+        private void addAssignment(String label) {
+            nextToken();
+            skipWhiteToken();
+            var builder = new StringBuilder();
+            while (isPartOfValue(token)) {
+                builder.append(token.text);
+                nextToken();
+            }
+            var value = builder.toString().trim();
+            constig.add(location(label, value.isEmpty() ? null : value));
+        }
+        
+        private static boolean isPartOfValue(Token token) {
+            return switch(token.type) {
+            case COMMENT, EOL -> false;
+            default -> true;
+            };
         }
         
         private void addLabel(String label) {
@@ -268,7 +297,7 @@ public class AutocompletionCollector implements IResourceChangeListener, IResour
                     macros.add(location("#" + label));
                     break;
                 case ".var":
-                    constig.add(location(label));
+                    addAssignment(label);
                     break;
                 case ".include":
                     labels.add(location(label));
@@ -277,22 +306,22 @@ public class AutocompletionCollector implements IResourceChangeListener, IResour
                     labels.add(location(label));
                 }
             } else if (token.type == TokenType.OPERATOR && token.text.equals("=")) {
-                constig.add(location(label));
+                addAssignment(label);
             } else {
                 // TODO implement detection of blocks!
                 // this is either a regular label,
                 // or the label of a block, we do not
                 // distinguish between those here
                 labels.add(location(label));
-            }            
+            }
         }
         
-        private boolean beginLocalScope() {
-            return token.type == TokenType.DIRECTIVE && (".block".equals(token.text) || ".macro".equals(token.text));
+        private static boolean beginLocalScope(String directive) {
+            return ".block".equals(directive) || ".macro".equals(directive);
         }
         
-        private boolean endLocalScope() {
-            return token.type == TokenType.DIRECTIVE && (".bend".equals(token.text) || ".endm".equals(token.text));            
+        private static boolean endLocalScope(String directive) {
+            return ".bend".equals(directive) || ".endm".equals(directive);
         }
         
     }

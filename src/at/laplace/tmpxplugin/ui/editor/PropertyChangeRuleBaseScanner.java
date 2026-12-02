@@ -18,7 +18,7 @@
  You should have received a copy of the GNU General Public License
  along with this program; if not, write to the Free Software
  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
-*/ 
+*/
 package at.laplace.tmpxplugin.ui.editor;
 
 import org.eclipse.jface.preference.IPreferenceStore;
@@ -30,58 +30,68 @@ import org.eclipse.jface.util.PropertyChangeEvent;
 import at.laplace.tmpxplugin.Activator;
 import at.laplace.tmpxplugin.TextAttributeConverter;
 
-
 /**
  * Default RuleBaseScanner.
  * 
  * @author Daniel Mitte
  * @since 13.02.2006
  */
-public class PropertyChangeRuleBaseScanner extends RuleBasedScanner implements IPropertyChangeListener {
+public class PropertyChangeRuleBaseScanner extends RuleBasedScanner
+        implements IPropertyChangeListener {
 
-  /** Default Token for the text attributes * */
-  private Token defToken;
+    /** Default Token for the text attributes * */
+    private Token defToken;
 
-  /** Editor need for refresh * */
-  private ASMEditor editor;
+    /** Editor need for refresh * */
+    private ASMEditor editor;
 
-  /** Key for preference store * */
-  private String preferencesKey;
+    /** Key for preference store * */
+    private String preferencesKey;
 
-  /**
-   * Constructor of PropertyChangeRuleBaseScanner
-   * 
-   * @param editor The given Editor.
-   * @param preferencesKey The preference key to be listen on.
-   */
-  public PropertyChangeRuleBaseScanner(final ASMEditor editor, final String preferencesKey) {
-    this.editor = editor;
-    this.preferencesKey = preferencesKey;
+    /**
+     * Constructor of PropertyChangeRuleBaseScanner
+     * 
+     * @param editor
+     *            The given Editor.
+     * @param preferencesKey
+     *            The preference key to be listen on.
+     */
+    public PropertyChangeRuleBaseScanner(final ASMEditor editor,
+            final String preferencesKey) {
+        this.editor = editor;
+        this.preferencesKey = preferencesKey;
 
-    IPreferenceStore store = Activator.getDefault().getPreferenceStore();
+        IPreferenceStore store = Activator.getDefault().getPreferenceStore();
 
-    defToken = new Token(TextAttributeConverter.preferenceDataToTextAttribute(store.getString(preferencesKey)));
+        defToken = new Token(
+                TextAttributeConverter.preferenceDataToTextAttribute(
+                        store.getString(preferencesKey)));
 
-    super.setDefaultReturnToken(defToken);
+        super.setDefaultReturnToken(defToken);
 
-    Activator.getDefault().getPreferenceStore().addPropertyChangeListener(this);
-  }
-
-  /**
-   * Remove rule scanner from property listener.
-   */
-  public void dispose() {
-    Activator.getDefault().getPreferenceStore().removePropertyChangeListener(this);
-  }
-
-  /**
-   * {@inheritDoc}
-   */
-  public void propertyChange(PropertyChangeEvent event) {
-    if (event.getProperty().equals(preferencesKey)) {
-      defToken.setData(TextAttributeConverter.preferenceDataToTextAttribute((String) event.getNewValue()));
+        Activator.getDefault().getPreferenceStore()
+                .addPropertyChangeListener(this);
     }
 
-    editor.refreshSourceViewer();
-  }
+    /**
+     * Remove rule scanner from property listener.
+     */
+    public void dispose() {
+        Activator.getDefault().getPreferenceStore()
+                .removePropertyChangeListener(this);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public void propertyChange(PropertyChangeEvent event) {
+        if (event.getProperty().equals(preferencesKey)) {
+            defToken.setData(
+                    TextAttributeConverter.preferenceDataToTextAttribute(
+                            (String) event.getNewValue()));
+        }
+        if (editor != null) {
+            editor.refreshSourceViewer();
+        }
+    }
 }

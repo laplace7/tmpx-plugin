@@ -15,6 +15,12 @@ import at.laplace.tmpxplugin.Patterns;
 
 public class SymbolTable {
 
+    public static SymbolLocation find(IProject project, SymbolKind[] kinds, String name) {
+        var resolver = new SymbolResolver(name);
+        SymbolTable.lookup(project, kinds, resolver);
+        return resolver.getFoundSymbol();
+    }
+    
     public static void lookup(IProject project, SymbolKind[] kinds, SymbolTableListener listener) {
 
         final List<IFile> files = new ArrayList<>();
