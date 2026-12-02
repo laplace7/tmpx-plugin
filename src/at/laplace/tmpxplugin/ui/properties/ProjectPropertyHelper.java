@@ -60,23 +60,23 @@ public class ProjectPropertyHelper {
         if (length == 0) {
             throw new IllegalArgumentException("Missing parts");
         }
-        
-        var base = project.getLocationURI().getRawPath();
+        var location = project.getLocation();
+        var base = location.toFile();
         var relativeParts = new LinkedList<String>();
         for (int i = length - 1; i >= 0; i --) {
-            var path = parts[i];
-            if (new File(path).isAbsolute()) {
-                base = path;
+            var part = new File(parts[i]);
+            if (part.isAbsolute()) {
+                base = part;
                 break;
             } else {
-                relativeParts.add(0, path);
+                relativeParts.add(0, parts[i]);
             }
         }
         
         if (relativeParts.isEmpty()) {
-            return base;
+            return base.toString();
         }
-        return base + File.separator + relativeParts.stream().collect(Collectors.joining(File.separator));
+        return new File(base, relativeParts.stream().collect(Collectors.joining(File.separator))).toString();
     }
 
     
