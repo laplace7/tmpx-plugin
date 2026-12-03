@@ -32,157 +32,119 @@ import org.eclipse.jface.resource.ImageDescriptor;
  */
 public class Constants {
 
-	// Important IDs.
+    // Important IDs.
 
-	public static final String PLUGIN_ID = "at.laplace.tmpxplugin";
-	public static final String MESSAGES = "at.laplace.tmpxplugin.messages";
-	public static final String PERSPECTIVE_ID = "at.laplace.tmpxplugin.perspectives.Tmp";
-	public static final String EDITOR_ID = "at.laplace.tempxplugin.AsmEditor";
-	public static final String BUILDER_ID = "at.laplace.tmpxplugin.builder";
-	public static final String NATURE_ID = "at.laplace.tmpxplugin.nature";
-	public static final String MARKER_ID = "at.laplace.tmpxplugin.tmpxMarker";
+    public static final String PLUGIN_ID = "at.laplace.tmpxplugin";
+    public static final String MESSAGES = "at.laplace.tmpxplugin.messages";
+    public static final String PERSPECTIVE_ID = "at.laplace.tmpxplugin.perspective";
+    public static final String EDITOR_ID = "at.laplace.tempxplugin.AsmEditor";
+    public static final String BUILDER_ID = "at.laplace.tmpxplugin.builder";
+    public static final String NATURE_ID = "at.laplace.tmpxplugin.nature";
+    public static final String MARKER_ID = "at.laplace.tmpxplugin.marker";
     public static final String TEMPLATE_REGISTRY_ID = "at.laplace.tmpxplugin.templateRegistry";
-	public static final String TEMPLATE_TYPE_ID = "at.laplace.tmpxplugin.templateType";
+    public static final String TEMPLATE_TYPE_ID = "at.laplace.tmpxplugin.templateType";
+    public static final String CONTEXT_ID = "at.laplace.tmpxplugin.editorScope";
+    
+    public static final String TRIGGER_BUILD_ACTION_ID = "trigger.build";
+    public static final String TRIGGER_BUILD_ACTION_DEF_ID = "at.laplace.tmpxplugin.trigger.build";
+    public static final String TOGGLE_COMMENT_ACTION_ID = "toggle.comment";
+    public static final String TOGGLE_COMMENT_DEF_ACTION_ID = "at.laplace.tmpxplugin.toggle.comment";
 
-	/**
-	 * The LaunchConfigurationType ID.
-	 */
-	public static final String LAUNCH_EMULATOR_CONFIG_TYPE_ID = "at.laplace.tmpxplugin.launch.emulator";
-    public static final String C64U_LAUNCH_CONFIG_TYPE_ID = "at.laplace.tmpxplugin.launch.post";
+    /**
+     * The LaunchConfigurationType ID.
+     */
+    public static final String LAUNCH_EMULATOR_CONFIG_TYPE_ID = "at.laplace.tmpxplugin.launchEmulator";
+    public static final String C64U_LAUNCH_CONFIG_TYPE_ID = "at.laplace.tmpxplugin.launchC64U";
 
-	public static final String WIZARD_NEW_PROJECT_ID = "at.laplace.tmpxplugin.new.project";
-	public static final String WIZARD_NEW_FILE_ID = "at.laplace.tmpxplugin.new.file";
-	
-	// Names of properties in the PreferenceStore.
+    public static final String WIZARD_NEW_PROJECT_ID = "at.laplace.tmpxplugin.wizardNewProject";
+    public static final String WIZARD_NEW_FILE_ID = "at.laplace.tmpxplugin.wizardNewFile";
 
-	/**
-	 * Template Property.
-	 */
-	public static final String PROPERTY_TEMPLATES = "templates";
+    // Names of properties in the PreferenceStore.
 
-	// Text style preference keys.
-	public static final String PREFERENCES_THEME= "preferences.theme";
+    public static final String PROPERTY_TEMPLATES = "templates";
 
-	
-	public static final String PREFERENCES_TEXTCOLOR_DEFAULT = "preferences.textcolor.default";
-	public static final String PREFERENCES_TEXTCOLOR_INSTRUCTION = "preferences.textcolor.instruction";
+    // Text style preference keys.
+    public static final String PREFERENCES_THEME = "preferences.theme";
+
+    public static final String PREFERENCES_TEXTCOLOR_DEFAULT = "preferences.textcolor.default";
+    public static final String PREFERENCES_TEXTCOLOR_INSTRUCTION = "preferences.textcolor.instruction";
     public static final String PREFERENCES_TEXTCOLOR_INSTRUCTION_BRANCH = "preferences.textcolor.instruction.branch";
-	public static final String PREFERENCES_TEXTCOLOR_DIRECTIVE = "preferences.textcolor.directive";
+    public static final String PREFERENCES_TEXTCOLOR_DIRECTIVE = "preferences.textcolor.directive";
     public static final String PREFERENCES_TEXTCOLOR_DIRECTIVE_BRANCH = "preferences.textcolor.directive.branch";
     public static final String PREFERENCES_TEXTCOLOR_DIRECTIVE_BLOCK = "preferences.textcolor.directive.block";
-	public static final String PREFERENCES_TEXTCOLOR_CONSTANT = "preferences.textcolor.constant";
-	public static final String PREFERENCES_TEXTCOLOR_STRING = "preferences.textcolor.string";
+    public static final String PREFERENCES_TEXTCOLOR_CONSTANT = "preferences.textcolor.constant";
+    public static final String PREFERENCES_TEXTCOLOR_STRING = "preferences.textcolor.string";
     public static final String PREFERENCES_TEXTCOLOR_MACRO_CALL = "preferences.textcolor.macro.call";
     public static final String PREFERENCES_TEXTCOLOR_MACRO_PARAMETER = "preferences.textcolor.macro.parameter";
-	public static final String PREFERENCES_TEXTCOLOR_OPERATOR = "preferences.textcolor.operator";
+    public static final String PREFERENCES_TEXTCOLOR_OPERATOR = "preferences.textcolor.operator";
     public static final String PREFERENCES_TEXTCOLOR_COMMENT = "preferences.textcolor.comment";
 
-	/**
-	 * Compiler name Property.
-	 */
-	public static final String PREFERENCES_COMPILER_NAME = "preferences.compiler.name";
+    /**
+     * Compiler name Property.
+     */
+    public static final String PREFERENCES_COMPILER_NAME = "preferences.compiler.name";
 
-	/**
-	 * Compiler parameter Property.
-	 */
-	public static final String PREFERENCES_COMPILER_PARAMS = "preferences.compiler.params";
+    /**
+     * Compiler parameter Property.
+     */
+    public static final String PREFERENCES_COMPILER_PARAMS = "preferences.compiler.params";
 
+    /**
+     * Debugger name Property.
+     */
+    public static final String PREFERENCES_DEBUGGER_NAME = "preferences.debugger.name";
 
-	/**
-	 * Debugger name Property.
-	 */
-	public static final String PREFERENCES_DEBUGGER_NAME = "preferences.debugger.name";
-
-	/**
-	 * Debugger parameter Property.
-	 */
+    /**
+     * Debugger parameter Property.
+     */
     public static final String PREFERENCES_DEBUGGER_PARAMS = "preferences.debugger.params";
 
     public static final String PREFERENCES_C64U_HOST = "preferences.c64u.host";
 
-	// Partition names.
+    // Partition names.
 
-	/**
-	 * Name for the string partition.
-	 */
-	public static final String PARTITION_STRING = "partion.string";
+    /**
+     * Name for the string partition.
+     */
+    public static final String PARTITION_STRING = "partion.string";
 
-	/**
-	 * Name for the single line comment partition.
-	 */
-	public static final String PARTITION_COMMENT_SINGLE = "partion.single";
+    /**
+     * Name for the single line comment partition.
+     */
+    public static final String PARTITION_COMMENT_SINGLE = "partion.single";
 
-	// PropertyChangeEvent names.
+    // Wizard constants.
 
-	/**
-	 * Event name for single line comments.
-	 */
-	public static final String TEXT_COMMENTS_SINGLE = "text.comments.single";
+    /**
+     * Name for the multi line comment partition.
+     */
+    public static final ImageDescriptor WIZARD_NEW = Activator
+            .getImageDescriptor("icons/wizards/newWizard.gif");
 
-	/**
-	 * Event name for multi line comments.
-	 */
-	public static final String TEXT_COMMENTS_MULTI = "text.comments.multi";
+    // Launch
 
-	/**
-	 * Event name for strings.
-	 */
-	public static final String TEXT_STRINGS = "text.strings";
-
-	/**
-	 * Event name for instructions.
-	 */
-	public static final String TEXT_INSTRUCTIONS = "text.instructions";
-
-	/**
-	 * Event name for segments.
-	 */
-	public static final String TEXT_SEGMENTS = "text.segments";
-
-	// Wizard constants.
-
-	/**
-	 * Name for the multi line comment partition.
-	 */
-	public static final ImageDescriptor WIZARD_NEW = Activator.getImageDescriptor("icons/wizards/newWizard.gif");
-
-	// Launch
-
-	/**
-	 * Name of the argument attribute in the LaunchConfiguration.
-	 */
-	public static final String LAUNCH_ARGUMENTS = "launch.arguments";
+    /**
+     * Name of the argument attribute in the LaunchConfiguration.
+     */
+    public static final String LAUNCH_ARGUMENTS = "launch.arguments";
     public static final String LAUNCH_HOST = "launch.host";
 
-	/**
-	 * Name of the working directory attribute in the LaunchConfiguration.
-	 */
-	public static final String LAUNCH_WORKING_DIRECTORY = "launch.working.directory";
+    /**
+     * Name of the working directory attribute in the LaunchConfiguration.
+     */
+    public static final String LAUNCH_WORKING_DIRECTORY = "launch.working.directory";
 
-	/**
-	 * Name of the file attribute in the LaunchConfiguration.
-	 */
-	public static final String LAUNCH_FILE = "launch.file";
+    /**
+     * Name of the file attribute in the LaunchConfiguration.
+     */
+    public static final String LAUNCH_FILE = "launch.file";
 
-	// Other
+    /**
+     * Build output-directory.
+     */
+    public static final String DEFAULT_BUILD_DIRECTORY = "build";
 
-	/**
-	 * The context type for the ASM Editor.
-	 */
-	public static final String ASM_EDITOR_CONTEXT = "asm.editor.context";
-
-	public static final String TRIGGER_BUILD_ACTION_ID = "trigger.build";
-    public static final String TRIGGER_BUILD_ACTION_DEF_ID = "at.laplace.tmpxplugin.trigger.build";
-    public static final String TOGGLE_COMMENT_ACTION_ID = "toggle.comment";
-    public static final String TOGGLE_COMMENT_DEF_ACTION_ID = "at.laplace.tmpxplugin.toggle.comment";
-	
-	
-	/**
-	 * Build output-directory.
-	 */
-	public static final String DEFAULT_BUILD_DIRECTORY = "build";
-
-	public static final String DEFAULT_SRC_DIRECTORY = "src";
+    public static final String DEFAULT_SRC_DIRECTORY = "src";
 
     public static final String PROJECT_PREFS_COMPILER_KEY = "at.laplace.tmpxplugin.project.compiler";
     public static final String PROJECT_PREFS_CWD_KEY = "at.laplace.tmpxplugin.project.cwd";
@@ -192,13 +154,17 @@ public class Constants {
     public static final String PROJECT_PREFS_LIST_FILE_KEY = "at.laplace.tmpxplugin.project.list.file";
     public static final String PROJECT_PREFS_OPTIONS_KEY = "at.laplace.tmpxplugin.project.options";
 
-	public static final QualifiedName LABELS_SESSION_KEY = new QualifiedName(PLUGIN_ID, "LABELS");
-	public static final QualifiedName MACROS_SESSION_KEY = new QualifiedName(PLUGIN_ID, "MACROS");
-	public static final QualifiedName CONST_SESSION_KEY = new QualifiedName(PLUGIN_ID,  "CONST");
-	public static final QualifiedName BLOCKS_SESSION_KEY = new QualifiedName(PLUGIN_ID, "BLOCKS");
-	
-	public static final String NO_FOLDER_SCAN = ".no_tmpx_scan";
-	
-	public static final String LINE_COMMENT_PREFIX = ";";
+    public static final QualifiedName LABELS_SESSION_KEY = new QualifiedName(
+            PLUGIN_ID, "LABELS");
+    public static final QualifiedName MACROS_SESSION_KEY = new QualifiedName(
+            PLUGIN_ID, "MACROS");
+    public static final QualifiedName CONST_SESSION_KEY = new QualifiedName(
+            PLUGIN_ID, "CONST");
+    public static final QualifiedName BLOCKS_SESSION_KEY = new QualifiedName(
+            PLUGIN_ID, "BLOCKS");
+
+    public static final String NO_FOLDER_SCAN = ".no_tmpx_scan";
+
+    public static final String LINE_COMMENT_PREFIX = ";";
 
 }

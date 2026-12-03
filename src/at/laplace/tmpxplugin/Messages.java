@@ -318,6 +318,9 @@ public class Messages extends NLS {
 	 * Text for error on bad location.
 	 */
 	public static String BADLOCATION_ERROR;
+	
+	public static String GO_TO_DECLARATION_LABEL;
+    public static String GO_TO_DECLARATION_TEXT;
 
 
 	// Initialize the constants.

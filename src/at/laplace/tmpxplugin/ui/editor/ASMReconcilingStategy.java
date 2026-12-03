@@ -36,6 +36,7 @@ import org.eclipse.jface.text.reconciler.IReconcilingStrategyExtension;
 
 import at.laplace.tmpxplugin.Activator;
 import at.laplace.tmpxplugin.Constants;
+import at.laplace.tmpxplugin.Directives;
 import at.laplace.tmpxplugin.Messages;
 
 
@@ -167,15 +168,15 @@ public class ASMReconcilingStategy implements IReconcilingStrategy, IReconciling
           line = document.get(lineOffset, document.getLineLength(lineNumber));
 
           if (expectedEndName == null) {
-              if (detect(".macro") || detect(".segment")) {
-                  expectedEndName = ".endm";
+              if (detect(Directives.MACRO) || detect(Directives.SEGMENT)) {
+                  expectedEndName = Directives.ENDM;
                   startOffset = lineOffset;
-              } else if (detect(".block")) {
+              } else if (detect(Directives.BLOCK)) {
                   if (lineNumber > 0) {
                       // start in line with label
                       lineOffset = document.getLineOffset(lineNumber - 1);                      
                   }
-                  expectedEndName = ".bend";
+                  expectedEndName = Directives.BEND;
                   startOffset = lineOffset;
               }              
               return;

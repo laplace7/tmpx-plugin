@@ -13,6 +13,7 @@ import org.eclipse.jface.text.Position;
 
 import at.laplace.tmpxplugin.Activator;
 import at.laplace.tmpxplugin.Constants;
+import at.laplace.tmpxplugin.Directives;
 import at.laplace.tmpxplugin.Messages;
 import at.laplace.tmpxplugin.Patterns;
 
@@ -169,16 +170,16 @@ public class SymbolTree {
 
     private void parseDefine(Set<String> names, String stringLineLower,
             String stringLine, int lineOffset) {
-        boolean isVar = stringLineLower.contains(".var");
-        if (stringLineLower.contains("=") || isVar) {
+        boolean isVar = stringLineLower.contains(Directives.VAR);
+        if (stringLineLower.contains(Directives.ASSIGNMENT) || isVar) {
             var matcher = Patterns.CONSTVAR_PATTERN.matcher(stringLine);
 
             if (matcher.matches()) {
                 var name = matcher.group(1);
                 names.add(name);
                 var value = matcher.group(3);
-                var displayName = isVar ? name + " .var " + value
-                        : name + " = " + value;
+                var op = isVar ? Directives.ASSIGNMENT : Directives.VAR;
+                var displayName = "%s %s %s".formatted(name, op, value);
                 var child = new TreeObject2(name, displayName,
                         TreeObjectType.CONST);
                 child.setData(new Position(lineOffset, name.length()));
@@ -190,7 +191,7 @@ public class SymbolTree {
 
     private void parseBlock(Set<String> names, String previousLine,
             String stringLineLower, int prevLineOffset) {
-        if (previousLine != null && stringLineLower.contains(".block")) {
+        if (previousLine != null && stringLineLower.contains(Directives.BLOCK)) {
             var matcher = Patterns.BLOCK_PATTERN.matcher(previousLine);
 
             if (matcher.find()) {
@@ -206,7 +207,7 @@ public class SymbolTree {
 
     private void parseMacro(Set<String> names, String stringLine,
             int lineOffset) {
-        if (stringLine.contains(".macro") || stringLine.contains(".segment")) {
+        if (stringLine.contains(Directives.MACRO) || stringLine.contains(Directives.SEGMENT)) {
             var matcher = Patterns.MACRO_PATTERN.matcher(stringLine);
 
             if (matcher.find()) {

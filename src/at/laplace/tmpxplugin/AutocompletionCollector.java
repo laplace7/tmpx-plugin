@@ -85,7 +85,9 @@ public class AutocompletionCollector implements IResourceChangeListener, IResour
         try {
             workspace.getRoot().accept(this);
         } catch (CoreException e) {
-            e.printStackTrace();
+            Activator.getDefault().getLog().log(
+                    new Status(Status.ERROR, Constants.PLUGIN_ID, Status.OK,
+                            "Failed to traverse workspace", e));
         }
 
     }
@@ -138,10 +140,12 @@ public class AutocompletionCollector implements IResourceChangeListener, IResour
         
         private final IFile file;
 
-        List<SymbolLocation> labels;
-        List<SymbolLocation> constig;
-        List<SymbolLocation> macros;
+        List<SymbolLocation> pendingLabels;
+        
         List<SymbolLocation> blocks;
+        List<SymbolLocation> constig;
+        List<SymbolLocation> labels;
+        List<SymbolLocation> macros;
 
         private int lineNumber;
         private int labelColumn;
@@ -163,6 +167,7 @@ public class AutocompletionCollector implements IResourceChangeListener, IResour
                 monitor = new NullProgressMonitor();
             }
 
+            pendingLabels = new ArrayList<SymbolLocation>();
             labels = new ArrayList<SymbolLocation>();
             constig = new ArrayList<SymbolLocation>();
             macros = new ArrayList<SymbolLocation>();
@@ -194,16 +199,18 @@ public class AutocompletionCollector implements IResourceChangeListener, IResour
                     scanLine();
                 }
                 
+                addPendingLabels(labels);
+                
+                Collections.sort(blocks, (a, b) -> byName(a, b));
+                Collections.sort(constig, (a, b) -> byName(a, b));
                 Collections.sort(labels, (a, b) -> byName(a, b));
                 Collections.sort(macros, (a, b) -> byName(a, b));
-                Collections.sort(constig, (a, b) -> byName(a, b));
-                Collections.sort(blocks, (a, b) -> byName(a, b));
 
                 synchronized (file) {
+                    file.setSessionProperty(Constants.BLOCKS_SESSION_KEY, blocks);
+                    file.setSessionProperty(Constants.CONST_SESSION_KEY, constig);
                     file.setSessionProperty(Constants.LABELS_SESSION_KEY, labels);
                     file.setSessionProperty(Constants.MACROS_SESSION_KEY, macros);
-                    file.setSessionProperty(Constants.CONST_SESSION_KEY, constig);
-                    file.setSessionProperty(Constants.BLOCKS_SESSION_KEY, blocks);
                 }
 
                 monitor.worked(1);
@@ -247,6 +254,15 @@ public class AutocompletionCollector implements IResourceChangeListener, IResour
             
             String directive = token.type == TokenType.DIRECTIVE ? token.text : null;
 
+            // TMP on C64 does not allow in the same line
+            // a label in the in front of the .block-directive; 
+            // TMPx does allow it
+            if (label == null && token.type == TokenType.DIRECTIVE && Directives.BLOCK.equals(token.text)) {
+                addPendingLabels(blocks);
+            } else {
+                addPendingLabels(labels);
+            }
+            
             if (globalScope && label != null) {
                 addLabel(label);
             }
@@ -285,43 +301,46 @@ public class AutocompletionCollector implements IResourceChangeListener, IResour
             };
         }
         
+        private void addPendingLabels(List<SymbolLocation> list) {
+            list.addAll(pendingLabels);
+            pendingLabels.clear();
+        }
+        
         private void addLabel(String label) {
             // label
             // label = value
             // label .macro or .segment
             if (token.type == TokenType.DIRECTIVE) {
                 switch (token.text) {
-                case ".macro":
-                case ".segment":
-                    // the label of a macro/segment must be on the same line
-                    macros.add(location("#" + label));
+                case Directives.BLOCK:
+                    blocks.add(location(label));
                     break;
-                case ".var":
+                case Directives.MACRO, Directives.SEGMENT:
+                    // the label of a macro/segment must be on the same line
+                    macros.add(location(label));
+                    break;
+                case Directives.VAR:
                     addAssignment(label);
                     break;
-                case ".include":
+                case Directives.INLCUDE:
                     labels.add(location(label));
                     break;
                 default:
-                    labels.add(location(label));
+                    pendingLabels.add(location(label));
                 }
-            } else if (token.type == TokenType.OPERATOR && token.text.equals("=")) {
+            } else if (token.type == TokenType.OPERATOR && Directives.ASSIGNMENT.equals(token.text)) {
                 addAssignment(label);
             } else {
-                // TODO implement detection of blocks!
-                // this is either a regular label,
-                // or the label of a block, we do not
-                // distinguish between those here
-                labels.add(location(label));
+                pendingLabels.add(location(label));
             }
         }
         
         private static boolean beginLocalScope(String directive) {
-            return ".block".equals(directive) || ".macro".equals(directive);
+            return Directives.BLOCK.equals(directive) || Directives.MACRO.equals(directive);
         }
         
         private static boolean endLocalScope(String directive) {
-            return ".bend".equals(directive) || ".endm".equals(directive);
+            return Directives.BEND.equals(directive) || Directives.ENDM.equals(directive);
         }
         
     }

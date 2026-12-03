@@ -114,8 +114,7 @@ public class ASMEditor extends TextEditor {
      * {@inheritDoc}
      */
     protected void initializeKeyBindingScopes() {
-        setKeyBindingScopes(
-                new String[] { "at.laplace.tmpxplugin.editorScope" });
+        setKeyBindingScopes(new String[] { Constants.CONTEXT_ID });
     }
 
     /**

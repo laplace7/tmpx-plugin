@@ -48,15 +48,10 @@
          name="TMPx Assembler Nature"
          point="org.eclipse.core.resources.natures">
       <runtime>
-         <run class="at.laplace.tmpxplugin.TmpNature"/>
+         <run
+               class="at.laplace.tmpxplugin.TmpNature">
+         </run>
       </runtime>
-   </extension>
-   <extension
-         point="org.eclipse.ui.ide.projectNatureImages">
-      <image
-            icon="icons/8/asm.gif"
-            id="at.laplace.tmpxplugin.nature.image"
-            natureId="at.laplace.tmpxplugin.nature"/>
    </extension>
    <extension
          id="builder"
@@ -73,9 +68,10 @@
       <wizard
             category="at.laplace.tmpxplugin.new.category"
             class="at.laplace.tmpxplugin.ui.wizard.WizardNewProject"
+            finalPerspective="at.laplace.tmpxplugin.perspective"
             hasPages="true"
             icon="icons/16/new_asm_project.gif"
-            id="at.laplace.tmpxplugin.new.project"
+            id="at.laplace.tmpxplugin.wizardNewProject"
             name="%new.project.name"
             project="true">
          <description>
@@ -86,9 +82,10 @@
             canFinishEarly="true"
             category="at.laplace.tmpxplugin.new.category"
             class="at.laplace.tmpxplugin.ui.wizard.WizardNewFile"
+            finalPerspective="at.laplace.tmpxplugin.perspective"
             hasPages="true"
             icon="icons/16/new_asm_file.gif"
-            id="at.laplace.tmpxplugin.new.file"
+            id="at.laplace.tmpxplugin.wizardNewFile"
             name="%new.file.name"
             project="false">
          <description>
@@ -117,6 +114,14 @@
       </actionSet>
    </extension>
    <extension
+         point="org.eclipse.ui.contexts">
+      <context
+            id="at.laplace.tmpxplugin.editorScope"
+            name="%context.scope"
+            parentId="org.eclipse.ui.textEditorScope">
+      </context>
+   </extension>
+   <extension
          point="org.eclipse.ui.commands">
       <command
             categoryId="org.eclipse.ui.category.edit"
@@ -126,6 +131,10 @@
             categoryId="org.eclipse.ui.category.edit"
             id="at.laplace.tmpxplugin.trigger.build"
             name="Trigger Build"/>
+      <command
+            id="at.laplace.tmpxplugin.openDeclaration"
+            name="Open Declaration">
+      </command>
    </extension>
    <extension
          point="org.eclipse.ui.bindings">
@@ -149,13 +158,42 @@
             contextId="at.laplace.tmpxplugin.editorScope"
             schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
       	    sequence="M3+F11"/>
+       <key
+             commandId="at.laplace.tmpxplugin.openDeclaration"
+             contextId="org.eclipse.ui.contexts.window"
+             schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
+             sequence="F3">
+       </key>
    </extension>
    <extension
-         point="org.eclipse.ui.contexts">
-      <context
-            id="at.laplace.tmpxplugin.editorScope"
-            name="%context.scope"
-            parentId="org.eclipse.ui.textEditorScope"/>
+         point="org.eclipse.ui.handlers">
+      <handler
+            class="at.laplace.tmpxplugin.ui.editor.OpenDeclarationHandler"
+            commandId="at.laplace.tmpxplugin.openDeclaration">
+         <activeWhen>
+            <with
+                  variable="activeEditorId">
+               <equals
+                     value="at.laplace.tempxplugin.AsmEditor">
+               </equals>
+            </with>
+         </activeWhen>
+      </handler>
+   </extension>
+   <extension
+         point="org.eclipse.ui.menus">
+      <menuContribution
+            allPopups="false"
+            locationURI="popup:#TextEditorContext?after=group.open">
+         <command
+               commandId="at.laplace.tmpxplugin.openDeclaration"
+               label="Open Declaration"
+               style="push">
+            <visibleWhen
+                  checkEnabled="true">
+            </visibleWhen>
+         </command>
+      </menuContribution>
    </extension>
    <extension
          point="org.eclipse.debug.ui.launchShortcuts">
@@ -223,13 +261,13 @@
          point="org.eclipse.debug.core.launchConfigurationTypes">
       <launchConfigurationType
             delegate="at.laplace.tmpxplugin.ui.launch.ASMLauncher"
-            id="at.laplace.tmpxplugin.launch.emulator"
+            id="at.laplace.tmpxplugin.launchEmulator"
             modes="run, debug"
             name="%launcher.config.name"
             public="true"/>
       <launchConfigurationType
             delegate="at.laplace.tmpxplugin.ui.launch.C64ULauncher"
-            id="at.laplace.tmpxplugin.launch.post"
+            id="at.laplace.tmpxplugin.launchC64U"
             modes="run"
             name="%send.config.name"
             public="true">
@@ -239,22 +277,22 @@
          point="org.eclipse.debug.ui.launchConfigurationTabGroups">
       <launchConfigurationTabGroup
             class="at.laplace.tmpxplugin.ui.launch.ASMLaunchTabGroup"
-            id="at.laplace.tmpxplugin.launch.tabs"
-            type="at.laplace.tmpxplugin.launch.emulator"/>
+            id="at.laplace.tmpxplugin.launchEmulatorTabGroup"
+            type="at.laplace.tmpxplugin.launchEmulator"/>
       <launchConfigurationTabGroup
             class="at.laplace.tmpxplugin.ui.launch.C64UTabGroup"
-            id="at.laplace.tmpxplugin.launch.sendTabGroup"
-            type="at.laplace.tmpxplugin.launch.post">
+            id="at.laplace.tmpxplugin.launch.launchC64UTabGroup"
+            type="at.laplace.tmpxplugin.launchC64U">
       </launchConfigurationTabGroup>
    </extension>
    <extension
          point="org.eclipse.debug.ui.launchConfigurationTypeImages">
       <launchConfigurationTypeImage
-            configTypeID="at.laplace.tmpxplugin.launch.emulator"
+            configTypeID="at.laplace.tmpxplugin.launchEmulator"
             icon="icons/16/launch.gif"
             id="at.laplace.tmpxplugin.launch.image"/>
       <launchConfigurationTypeImage
-            configTypeID="at.laplace.tmpxplugin.launch.post"
+            configTypeID="at.laplace.tmpxplugin.launchC64U"
             icon="icons/16/launch.gif"
             id="at.laplace.tmpxplugin.launch.image">
       </launchConfigurationTypeImage>
@@ -265,44 +303,12 @@
             file="doc/toc.xml"
             primary="true"/>
    </extension>
-   <extension
-         point="org.eclipse.ui.popupMenus">
-      <objectContribution
-            id="at.laplace.tmpxplugin.contribution1"
-            objectClass="org.eclipse.core.resources.IProject">
-         <menu
-               id="at.laplace.tmpxplugin.menu1"
-               label="TMP Properties"
-               path="edit">
-            <separator
-                  name="group1">
-            </separator>
-         </menu>
-         <action
-               class="at.laplace.tmpxplugin.ui.actions.BuildpathAction"
-               enablesFor="1"
-               id="at.laplace.tmpxplugin.newAction"
-               label="Open Properties"
-               menubarPath="at.laplace.tmpxplugin.menu1/group1">
-         </action>
-         <enablement>
-	     <or>
-	         <instanceof value="com.acme.navigator.ContainerObject"/>
-	         <instanceof value="com.acme.navigator.RootObject"/>
-	         <adapt type="org.eclipse.core.resources.IResource">
-	             <test
-	                   property="org.eclipse.core.resources.projectNature"
-	                   value="at.laplace.tmpxplugin.nature">
-	             </test>
-	         </adapt>
-	     </or>
-	 </enablement>
-	      </objectContribution>
-   </extension>
+   <!--
    <extension
          point="org.eclipse.core.runtime.preferences" name="preferences">
          <scope name="project" class="org.eclipse.core.internal.resources.ProjectPreferences"/>
    </extension>
+   -->
    <extension
          point="org.eclipse.ui.propertyPages">
          <page
@@ -337,7 +343,7 @@
       </content-type>
    </extension>
    <extension
-         id="tmpxMarker"
+         id="marker"
          name="TMPx Assembler Problem"
          point="org.eclipse.core.resources.markers">
       <super
@@ -352,9 +358,21 @@
       <perspective
             class="at.laplace.tmpxplugin.ui.perspectives.TmpPerspective"
             icon="icons/16/asm.gif"
-            id="at.laplace.tmpxplugin.perspectives.Tmp"
-            name="TMP">
+            id="at.laplace.tmpxplugin.perspective"
+            name="Turbo Macro Pro">
       </perspective>
+   </extension>
+   <extension
+         point="org.eclipse.ui.perspectiveExtensions">
+      <perspectiveExtension
+            targetID="at.laplace.tmpxplugin.perspective">
+         <newWizardShortcut
+               id="at.laplace.tmpxplugin.wizardNewProject">
+         </newWizardShortcut>
+         <newWizardShortcut
+               id="at.laplace.tmpxplugin.wizardNewFile">
+         </newWizardShortcut>
+      </perspectiveExtension>
    </extension>
    <extension
          point="org.eclipse.ui.editors.templates">
@@ -374,7 +392,8 @@
             id="tmpx-plugin.template.basic.upstart"
             name="BasicUpstart">
          <pattern>
-            ; SYS2061
+            *= $$0801
+    ; SYS2061
     .byte $$0b,$$08,$$ea,$$07,$$9e
     .byte $$32,$$30,$$36,$$31,0,0,0
 

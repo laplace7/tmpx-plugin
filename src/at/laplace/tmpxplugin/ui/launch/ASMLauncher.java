@@ -51,6 +51,7 @@ import org.eclipse.jface.preference.IPreferenceStore;
 
 import at.laplace.tmpxplugin.Activator;
 import at.laplace.tmpxplugin.Constants;
+import at.laplace.tmpxplugin.Directives;
 import at.laplace.tmpxplugin.scanner.ITokenFactory;
 import at.laplace.tmpxplugin.scanner.ReuseTokenFactory;
 import at.laplace.tmpxplugin.scanner.StringScanner;
@@ -256,12 +257,12 @@ public class ASMLauncher extends LaunchConfigurationDelegate {
 
     private static boolean beginLocalScope(Token token) {
         return token.type == TokenType.DIRECTIVE
-                && (".block".equals(token.text) || ".macro".equals(token.text));
+                && (Directives.BLOCK.equals(token.text) || Directives.MACRO.equals(token.text));
     }
 
     private static boolean endLocalScope(Token token) {
         return token.type == TokenType.DIRECTIVE
-                && (".bend".equals(token.text) || ".endm".equals(token.text));
+                && (Directives.BEND.equals(token.text) || Directives.ENDM.equals(token.text));
     }
 
     private static void scanLine(ScanScope scope, Supplier<Token> nextToken) {

@@ -16,6 +16,7 @@ import org.eclipse.ui.texteditor.ITextEditor;
 import at.laplace.tmpxplugin.ASMUtils;
 import at.laplace.tmpxplugin.Activator;
 import at.laplace.tmpxplugin.Constants;
+import at.laplace.tmpxplugin.Messages;
 import at.laplace.tmpxplugin.symbols.SymbolKind;
 import at.laplace.tmpxplugin.symbols.SymbolLocation;
 import at.laplace.tmpxplugin.symbols.SymbolTable;
@@ -33,8 +34,17 @@ public class ASMHyperlinkDetector extends AbstractHyperlinkDetector {
     public IHyperlink[] detectHyperlinks(ITextViewer textViewer, IRegion region,
             boolean canShowMultipleHyperlinks) {
 
+        var document = textViewer.getDocument();
         int offset = region.getOffset();
-        var wordAndRegion = SymbolUtil.findWord(textViewer.getDocument(),
+        var link = detect(editor, document, offset);
+        if (link != null) {
+            return new IHyperlink[] { link };
+        }
+        return null;
+    }
+    
+    public static IHyperlink detect(ASMEditor editor, IDocument document, int offset) {
+        var wordAndRegion = SymbolUtil.findWord(document,
                 offset);
         if (wordAndRegion == null) {
             return null;
@@ -46,11 +56,10 @@ public class ASMHyperlinkDetector extends AbstractHyperlinkDetector {
         var tree = editor.getSymbolTree();
         var symbolPosition = tree.findSymbolPosition(wordAndRegion.word());
         if (symbolPosition != null) {
-            return new IHyperlink[] {
-                    new LocalLink(editor, word, wordRegion, symbolPosition) };
+            return new LocalLink(editor, word, wordRegion, symbolPosition);
         }
 
-        var project = ASMUtils.getProjectFromDocument(textViewer.getDocument());
+        var project = ASMUtils.getProjectFromDocument(document);
         if (project == null) {
             return null;
         }
@@ -60,7 +69,7 @@ public class ASMHyperlinkDetector extends AbstractHyperlinkDetector {
             return null;
         }
 
-        return new IHyperlink[] { new DefinitionHyperlink(wordRegion, target) };
+        return new DefinitionHyperlink(wordRegion, target);
     }
 
     private record LocalLink(ASMEditor editor, String name, IRegion region,
@@ -73,12 +82,12 @@ public class ASMHyperlinkDetector extends AbstractHyperlinkDetector {
 
         @Override
         public String getTypeLabel() {
-            return "Go to Definition";
+            return Messages.GO_TO_DECLARATION_LABEL;
         }
 
         @Override
         public String getHyperlinkText() {
-            return "Open declaration of " + name;
+            return Messages.GO_TO_DECLARATION_TEXT.formatted(name);
         }
 
         @Override
@@ -105,12 +114,12 @@ public class ASMHyperlinkDetector extends AbstractHyperlinkDetector {
 
         @Override
         public String getTypeLabel() {
-            return "Go to Definition";
+            return Messages.GO_TO_DECLARATION_LABEL;
         }
 
         @Override
         public String getHyperlinkText() {
-            return "Open declaration of " + target.name();
+            return Messages.GO_TO_DECLARATION_TEXT.formatted(target.name());
         }
 
         @Override

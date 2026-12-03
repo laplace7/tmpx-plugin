@@ -52,8 +52,7 @@ public class TmpPerspective implements IPerspectiveFactory {
         factory.addActionSet("org.eclipse.debug.ui.profileActionSet"); // NON-NLS-1
         factory.addActionSet("org.eclipse.team.ui.actionSet"); // NON-NLS-1
         factory.addActionSet("org.eclipse.ant.ui.actionSet.presentation"); // NON-NLS-1
-//        factory.addActionSet(JavaUI.ID_ACTION_SET);
-//        factory.addActionSet(JavaUI.ID_ELEMENT_CREATION_ACTION_SET);
+        factory.addActionSet("org.eclipse.ui.edit.text.actionSet.navigation");
         factory.addActionSet(IPageLayout.ID_NAVIGATE_ACTION_SET); // NON-NLS-1
     }
 
