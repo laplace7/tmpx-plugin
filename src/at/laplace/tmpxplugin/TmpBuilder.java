@@ -175,9 +175,13 @@ public class TmpBuilder extends IncrementalProjectBuilder {
         String buildDir = ProjectPropertyHelper.getBuildDir(settings);
         IFolder destFolder = project.getFolder(buildDir);
 
-        if (!destFolder.exists()) {
-            destFolder.create(IResource.NONE, true, null);
-            destFolder.setDerived(true, null);
+        try {
+            destFolder.refreshLocal(IFolder.NONE, null);
+            if (!destFolder.exists()) {
+                destFolder.create(IResource.NONE, true, null);
+                destFolder.setDerived(true, null);
+            }
+        } catch (CoreException e) {
         }
 
         String cmdLine[] = createCommandLine(project);
