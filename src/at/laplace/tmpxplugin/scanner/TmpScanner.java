@@ -77,7 +77,7 @@ public class TmpScanner<T> {
         }
         int c = read();
         if (c == -1) {
-            return token(factory.eol());
+            return token(factory.eos());
         }
         append(c);
         return scanCode(c);
@@ -146,7 +146,7 @@ public class TmpScanner<T> {
         }
         int c = read();
         if (c == -1) {
-            return token(factory.eol());
+            return token(factory.eos());
         }
         if (startColumn < LINE_NUMBER_END_COLUMN) {
             return scanSymbol(c, TokenType.LINE_NUMBER, 4);
@@ -161,7 +161,7 @@ public class TmpScanner<T> {
             startColumn = scanner.getColumn();
             c = read();
             if (c == -1) {
-                 return token(factory.eol());
+                 return token(factory.eos());
             }
         }        
         append(c);
@@ -188,7 +188,7 @@ public class TmpScanner<T> {
             i ++;
             c = read();
             if (c == -1) {
-                return token(factory.eol());
+                return token(factory.eos());
             }
         }
         

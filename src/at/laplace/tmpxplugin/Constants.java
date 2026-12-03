@@ -37,7 +37,7 @@ public class Constants {
     public static final String PLUGIN_ID = "at.laplace.tmpxplugin";
     public static final String MESSAGES = "at.laplace.tmpxplugin.messages";
     public static final String PERSPECTIVE_ID = "at.laplace.tmpxplugin.perspective";
-    public static final String EDITOR_ID = "at.laplace.tempxplugin.AsmEditor";
+    public static final String EDITOR_ID = "at.laplace.tmpxplugin.AsmEditor";
     public static final String BUILDER_ID = "at.laplace.tmpxplugin.builder";
     public static final String NATURE_ID = "at.laplace.tmpxplugin.nature";
     public static final String MARKER_ID = "at.laplace.tmpxplugin.marker";
@@ -88,6 +88,19 @@ public class Constants {
      * Compiler parameter Property.
      */
     public static final String PREFERENCES_COMPILER_PARAMS = "preferences.compiler.params";
+
+    public static final String PREFERENCES_FORMATTER_INSTR_COL = "preferences.codeFormatter.instrCol";
+    public static final String PREFERENCES_FORMATTER_EQUALS_COL = "preferences.codeFormatter.equalsCol";
+    public static final String PREFERENCES_FORMATTER_VAR_COL = "preferences.codeFormatter.varCol";
+    public static final String PREFERENCES_FORMATTER_ORIGIN_COL = "preferences.codeFormatter.originCol";
+    
+    public static final String PREFERENCES_FORMATTER_BRANCH_DIRECTIVE_COL = "preferences.codeFormatter.branchDirCol";
+    
+    public static final String PREFERENCES_FORMATTER_LINE_COMMENT_COL = "preferences.codeFormatter.lineComment.col";
+    public static final String PREFERENCES_FORMATTER_SUFFIX_COMMENT_COL = "preferences.codeFormatter.sufficComment.col";
+    
+    public static final String PREFERENCES_FORMATTER_COMMA_SEP = "preferences.codeFormatter.commaSeparator";
+    public static final String PREFERENCES_FORMATTER_EQUALS_SEP = "preferences.codeFormatter.equalsSeparator";
 
     /**
      * Debugger name Property.

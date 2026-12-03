@@ -155,8 +155,8 @@
 <directive field=".null" description="as .text, but the span of bytes is terminated with a null (0) byte." />
 <directive field=".shift" description="as .text, but the last byte has its high-bit set to 1." />
 <directive field=".screen" description="as .text, but the characters are converted into screencodes." />
+<directive field=".repeat" description="produce 1 or more copies of a sequence of 1 or more values." />
 
-<directive kind="branch" field=".repeat" description="produce 1 or more copies of a sequence of 1 or more values." />
 <directive kind="branch" field=".if" description="tests value or expression for inequality with zero (same as .ifne)," />
 <directive kind="branch" field=".ifne" description="tests value or expression for inequality with zero (same as .if)." />
 <directive kind="branch" field=".ifeq" description="tests value or expression for equality with zero." />

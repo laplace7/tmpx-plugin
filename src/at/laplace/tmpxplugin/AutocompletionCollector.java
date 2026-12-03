@@ -241,7 +241,7 @@ public class AutocompletionCollector implements IResourceChangeListener, IResour
         private void scanLine() {
             String label = null;
             labelColumn = tokenizer.getTokenColumn();
-            if (token.type == TokenType.OTHER) {
+            if (token.type == TokenType.LABEL) {
                 label = token.text;
                 // consume the "label" token
                 nextToken();
@@ -296,7 +296,7 @@ public class AutocompletionCollector implements IResourceChangeListener, IResour
         
         private static boolean isPartOfValue(Token token) {
             return switch(token.type) {
-            case COMMENT, EOL -> false;
+            case COMMENT, EOS -> false;
             default -> true;
             };
         }

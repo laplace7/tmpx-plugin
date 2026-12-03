@@ -286,7 +286,7 @@ public class ASMLauncher extends LaunchConfigurationDelegate {
         token = nextToken.get();
 
         String label = null;
-        if (token.type == TokenType.OTHER) {
+        if (token.type == TokenType.LABEL) {
             label = token.text;
             // consume the "label" token
             token = nextToken.get();
@@ -363,7 +363,7 @@ public class ASMLauncher extends LaunchConfigurationDelegate {
         if (token.type == TokenType.WHITESPACE) {
             token = nextToken.get();
         }
-        if (token.type == TokenType.EOL || token.type == TokenType.COMMENT) {
+        if (token.type == TokenType.EOS || token.type == TokenType.COMMENT) {
             scope.constants.add(new Label(label, value));
         }        
     }

@@ -39,6 +39,7 @@ public class StringScanner implements ICharacterScanner {
 
     @Override
     public void unread() {
+        // TmpScanner does max one unread() after a read()!
         column--;            
     }
 }

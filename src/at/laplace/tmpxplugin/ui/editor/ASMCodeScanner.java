@@ -155,7 +155,7 @@ public class ASMCodeScanner extends RuleBasedScanner implements IPropertyChangeL
 	}
 	
 	@Override
-	public IToken eol() {
+	public IToken eos() {
         return Token.UNDEFINED;
 	}
 	

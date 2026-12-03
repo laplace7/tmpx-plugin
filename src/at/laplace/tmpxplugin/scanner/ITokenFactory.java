@@ -2,7 +2,8 @@ package at.laplace.tmpxplugin.scanner;
 
 public interface ITokenFactory<T> {
     void setBuilder(StringBuilder builder);
-    T eol();
+    /* end of scanner */
+    T eos();
     T undefined();
     T whitespace();
     T comment();

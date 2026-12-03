@@ -255,6 +255,20 @@ public class Activator extends AbstractUIPlugin implements BundleListener {
 		store.setDefault(Constants.PREFERENCES_DEBUGGER_NAME, DEFAULT_DEBUGGER);
 		store.setDefault(Constants.PREFERENCES_DEBUGGER_PARAMS, "");
         store.setDefault(Constants.PREFERENCES_C64U_HOST, "10.0.0.164");
+
+        // code formatter
+        store.setDefault(Constants.PREFERENCES_FORMATTER_INSTR_COL, 9);
+        store.setDefault(Constants.PREFERENCES_FORMATTER_EQUALS_COL, 0);
+        store.setDefault(Constants.PREFERENCES_FORMATTER_VAR_COL, 0);
+        store.setDefault(Constants.PREFERENCES_FORMATTER_ORIGIN_COL, 9);
+        
+        store.setDefault(Constants.PREFERENCES_FORMATTER_BRANCH_DIRECTIVE_COL, 1);
+        
+        store.setDefault(Constants.PREFERENCES_FORMATTER_LINE_COMMENT_COL, 1);
+        store.setDefault(Constants.PREFERENCES_FORMATTER_SUFFIX_COMMENT_COL, 0);
+        
+        store.setDefault(Constants.PREFERENCES_FORMATTER_COMMA_SEP, true);
+        store.setDefault(Constants.PREFERENCES_FORMATTER_EQUALS_SEP, true);
 	}
 
 }

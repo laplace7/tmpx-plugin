@@ -26,6 +26,7 @@ import org.eclipse.jface.text.IDocument;
 import org.eclipse.jface.text.ITextHover;
 import org.eclipse.jface.text.contentassist.ContentAssistant;
 import org.eclipse.jface.text.contentassist.IContentAssistant;
+import org.eclipse.jface.text.formatter.IContentFormatter;
 import org.eclipse.jface.text.hyperlink.IHyperlinkDetector;
 import org.eclipse.jface.text.presentation.IPresentationReconciler;
 import org.eclipse.jface.text.presentation.PresentationReconciler;
@@ -88,6 +89,11 @@ public class ASMSourceViewerConfiguration extends SourceViewerConfiguration {
     return assistant;
   }
 
+  @Override
+    public IContentFormatter getContentFormatter(ISourceViewer sourceViewer) {
+        return new ASMContentFormatter();
+    }
+  
   /**
    * {@inheritDoc}
    */

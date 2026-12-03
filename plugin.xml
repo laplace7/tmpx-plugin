@@ -9,7 +9,7 @@
             default="true"
             extensions="asm, inc, s, sym"
             icon="icons/16/asm.gif"
-            id="at.laplace.tempxplugin.AsmEditor"
+            id="at.laplace.tmpxplugin.AsmEditor"
             name="%editor.name">
               <contentTypeBinding contentTypeId="at.laplace.tmpxplugin.asm.contenttype" />
             </editor>
@@ -42,6 +42,12 @@
             class="at.laplace.tmpxplugin.ui.preferences.PreferencesDebugger"
             id="at.laplace.tmpxplugin.preferences.debugger"
             name="%preferences.debugger.name"/>
+      <page
+            category="at.laplace.tmpxplugin.preferences.general"
+            class="at.laplace.tmpxplugin.ui.preferences.PreferencesCodeFormatter"
+            id="at.laplace.tmpxplugin.preferences.codeFormatter"
+            name="%preferences.codeFormatter.name">
+      </page>
    </extension>
    <extension
          id="nature"
@@ -174,7 +180,7 @@
             <with
                   variable="activeEditorId">
                <equals
-                     value="at.laplace.tempxplugin.AsmEditor">
+                     value="at.laplace.tmpxplugin.AsmEditor">
                </equals>
             </with>
          </activeWhen>
@@ -404,4 +410,45 @@ main
          </pattern>
       </template>
    </extension>
+
+<extension point="org.eclipse.ui.commands">
+   <command
+         id="org.eclipse.ui.edit.text.format"
+         name="Format">
+   </command>
+</extension>
+
+<extension point="org.eclipse.ui.handlers">
+   <handler
+         class="at.laplace.tmpxplugin.ui.editor.FormatCodeHandler"
+         commandId="org.eclipse.ui.edit.text.format">
+      <activeWhen>
+         <with variable="activeEditorId">
+            <equals value="at.laplace.tmpxplugin.AsmEditor"/>
+         </with>
+      </activeWhen>
+   </handler>
+</extension>
+
+<extension point="org.eclipse.ui.bindings">
+   <key
+         commandId="org.eclipse.ui.edit.text.format"
+         contextId="at.laplace.tmpxplugin.editorScope"
+         schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
+         sequence="M1+M2+F">
+   </key>
+</extension>
+
+<extension point="org.eclipse.ui.menus">
+   <menuContribution
+         locationURI="popup:#TextEditorContext?after=group.edit">
+      <command
+            commandId="org.eclipse.ui.edit.text.format"
+            label="Format"
+            style="push">
+         <visibleWhen checkEnabled="true"/>
+      </command>
+   </menuContribution>
+</extension>   
+   
 </plugin>

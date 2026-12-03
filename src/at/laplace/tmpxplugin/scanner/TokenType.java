@@ -1,8 +1,10 @@
 package at.laplace.tmpxplugin.scanner;
 
 public enum TokenType {
+    EOS,
     EOL,
     UNDEFINED,
+    /* A token with one or more white spaces */
     WHITESPACE,
     COMMENT,
     STRING,
@@ -12,7 +14,7 @@ public enum TokenType {
     MACRO_PARAMETER,
     DIRECTIVE,
     INSTRUCTION,
-    OTHER,
+    LABEL,
     // tmpx symbol file
     LINE_NUMBER,
     ADDRESS,
