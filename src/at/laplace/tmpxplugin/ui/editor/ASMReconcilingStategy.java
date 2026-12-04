@@ -142,14 +142,17 @@ public class ASMReconcilingStategy implements IReconcilingStrategy, IReconciling
     });
   }
   
+  private static record Scope(String expectedEndName, int startOffset, boolean blockAllowed, Scope parent) {
+      
+  }
+  
   private static class PartitionDetector {
            
       private final IDocument document;
       private final int numberOfLines;
       private final ArrayList<Position> positions;
       
-      private int startOffset;
-      private String expectedEndName;
+      private Scope scope;
       private int lineOffset;
       private String line;
       
@@ -157,6 +160,7 @@ public class ASMReconcilingStategy implements IReconcilingStrategy, IReconciling
           this.document = document;
           numberOfLines = document.getNumberOfLines();
           positions = new ArrayList<>();
+          scope = new Scope(null, -1, true, null);
       }
       
       public ArrayList<Position> getPositions() {
@@ -167,23 +171,19 @@ public class ASMReconcilingStategy implements IReconcilingStrategy, IReconciling
           lineOffset = document.getLineOffset(lineNumber);
           line = document.get(lineOffset, document.getLineLength(lineNumber));
 
-          if (expectedEndName == null) {
-              if (detect(Directives.MACRO) || detect(Directives.SEGMENT)) {
-                  expectedEndName = Directives.ENDM;
-                  startOffset = lineOffset;
-              } else if (detect(Directives.BLOCK)) {
-                  if (lineNumber > 0) {
-                      // start in line with label
-                      lineOffset = document.getLineOffset(lineNumber - 1);                      
-                  }
-                  expectedEndName = Directives.BEND;
-                  startOffset = lineOffset;
-              }              
-              return;
-          }
+          if (detect(Directives.MACRO) || detect(Directives.SEGMENT)) {
+              scope = new Scope(Directives.ENDM, lineOffset, false, scope);
+          } else if (scope.blockAllowed && detect(Directives.BLOCK)) {
+              if (lineNumber > 0) {
+                  // start in line with label
+                  lineOffset = document.getLineOffset(lineNumber - 1);                      
+              }
+              scope = new Scope(Directives.BEND, lineOffset, true, scope);
+          }       
 
-          if (detect(expectedEndName)) {
-              expectedEndName = null;
+          if (scope.expectedEndName != null && detect(scope.expectedEndName)) {
+              var startOffset = scope.startOffset;
+              scope = scope.parent;
 
               int length;
               if (lineNumber + 1 >= numberOfLines) {
