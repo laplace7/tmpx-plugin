@@ -33,31 +33,31 @@ public class PreferencesCodeFormatter extends FieldEditorPreferencePage implemen
     IntegerFieldEditor numberField;
     
     numberField = new IntegerFieldEditor(Constants.PREFERENCES_FORMATTER_ORIGIN_COL, "*= Column:", parent);
-    numberField.setValidRange(-1, 120);
+    numberField.setValidRange(1, 120);
     addField(numberField);
 
     numberField = new IntegerFieldEditor(Constants.PREFERENCES_FORMATTER_EQUALS_COL, "= Column:", parent);
-    numberField.setValidRange(-1, 120);
+    numberField.setValidRange(1, 120);
     addField(numberField);
 
     numberField = new IntegerFieldEditor(Constants.PREFERENCES_FORMATTER_VAR_COL, ".var Column:", parent);
-    numberField.setValidRange(-1, 120);
+    numberField.setValidRange(1, 120);
     addField(numberField);
 
     numberField = new IntegerFieldEditor(Constants.PREFERENCES_FORMATTER_INSTR_COL, "Instruction Column:", parent);
-    numberField.setValidRange(-1, 120);
+    numberField.setValidRange(1, 120);
     addField(numberField);
 
     numberField = new IntegerFieldEditor(Constants.PREFERENCES_FORMATTER_BRANCH_DIRECTIVE_COL, "Branch Directive Column:", parent);
-    numberField.setValidRange(-1, 120);
+    numberField.setValidRange(1, 120);
     addField(numberField);
 
     numberField = new IntegerFieldEditor(Constants.PREFERENCES_FORMATTER_LINE_COMMENT_COL, "Line Comment Column:", parent);
-    numberField.setValidRange(-1, 120);
+    numberField.setValidRange(1, 120);
     addField(numberField);
 
     numberField = new IntegerFieldEditor(Constants.PREFERENCES_FORMATTER_SUFFIX_COMMENT_COL, "Suffic Comment Column:", parent);
-    numberField.setValidRange(-1, 120);
+    numberField.setValidRange(1, 120);
     addField(numberField);
 
     BooleanFieldEditor boolField;

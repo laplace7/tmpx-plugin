@@ -207,7 +207,7 @@ public class ASMContentFormatter implements IContentFormatter {
             if (t.type == TokenType.LABEL) {
                 append(t.text, " ");
                 next();
-            } else if (t.type == TokenType.COMMENT && lineCommentColumn != -1) {
+            } else if (t.type == TokenType.COMMENT) {
                 moveToColumn(lineCommentColumn);
                 append(t.text, "");
                 next();

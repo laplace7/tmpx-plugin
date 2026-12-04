@@ -33,14 +33,10 @@ import org.eclipse.core.runtime.IPath;
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.core.runtime.IStatus;
 import org.eclipse.core.runtime.Path;
-import org.eclipse.core.runtime.Platform;
 import org.eclipse.core.runtime.Status;
 import org.eclipse.core.runtime.jobs.Job;
-import org.eclipse.jface.preference.IPreferenceStore;
 import org.eclipse.jface.resource.ImageDescriptor;
 import org.eclipse.jface.text.templates.persistence.TemplateStore;
-import org.eclipse.swt.graphics.Color;
-import org.eclipse.swt.widgets.Display;
 import org.eclipse.ui.editors.text.templates.ContributionTemplateStore;
 import org.eclipse.ui.plugin.AbstractUIPlugin;
 import org.osgi.framework.BundleContext;
@@ -56,10 +52,6 @@ import at.laplace.tmpxplugin.ui.editor.ASMEditor;
  */
 public class Activator extends AbstractUIPlugin implements BundleListener {
 
-    private static final String DEFAULT_DEBUGGER = Platform.OS.isWindows()
-            ? "C:\\Program Files\\VICE\\x64sc.exe"
-            : "/usr/bin/x64";
-    
 	private static Object init = null;
 
 	/**
@@ -234,41 +226,4 @@ public class Activator extends AbstractUIPlugin implements BundleListener {
 		return console;
 	}
 	
-	/**
-	 * {@inheritDoc}
-	 */
-	protected void initializeDefaultPreferences(IPreferenceStore store) {
-		Display display = Display.getCurrent();
-		
-		for (var attr : Themes.LIGHT_THEME) {
-		    var color = new Color(display, attr.r(), attr.g(), attr.b());
-		    var bold = attr.bold();
-		    var italic = attr.italic();
-	        String textAttribute = TextAttributeConverter.textAttributesToPreferenceData(color, bold, italic);
-	        store.setDefault(attr.key(), textAttribute);		    
-		}
-
-		store.setDefault(Constants.PREFERENCES_THEME, "light");
-		store.setDefault(Constants.PREFERENCES_COMPILER_NAME,"");
-		store.setDefault(Constants.PROPERTY_TEMPLATES, "");
-		store.setDefault(Constants.PREFERENCES_COMPILER_PARAMS, "");
-		store.setDefault(Constants.PREFERENCES_DEBUGGER_NAME, DEFAULT_DEBUGGER);
-		store.setDefault(Constants.PREFERENCES_DEBUGGER_PARAMS, "");
-        store.setDefault(Constants.PREFERENCES_C64U_HOST, "10.0.0.164");
-
-        // code formatter
-        store.setDefault(Constants.PREFERENCES_FORMATTER_INSTR_COL, 9);
-        store.setDefault(Constants.PREFERENCES_FORMATTER_EQUALS_COL, 0);
-        store.setDefault(Constants.PREFERENCES_FORMATTER_VAR_COL, 0);
-        store.setDefault(Constants.PREFERENCES_FORMATTER_ORIGIN_COL, 9);
-        
-        store.setDefault(Constants.PREFERENCES_FORMATTER_BRANCH_DIRECTIVE_COL, 1);
-        
-        store.setDefault(Constants.PREFERENCES_FORMATTER_LINE_COMMENT_COL, 1);
-        store.setDefault(Constants.PREFERENCES_FORMATTER_SUFFIX_COMMENT_COL, 0);
-        
-        store.setDefault(Constants.PREFERENCES_FORMATTER_COMMA_SEP, true);
-        store.setDefault(Constants.PREFERENCES_FORMATTER_EQUALS_SEP, true);
-	}
-
 }
