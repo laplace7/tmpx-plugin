@@ -18,7 +18,7 @@
  You should have received a copy of the GNU General Public License
  along with this program; if not, write to the Free Software
  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
-*/ 
+*/
 package at.laplace.tmpxplugin.ui.editor;
 
 import org.eclipse.jface.viewers.LabelProvider;
@@ -30,7 +30,6 @@ import at.laplace.tmpxplugin.Activator;
 import at.laplace.tmpxplugin.symbols.TreeObject;
 import at.laplace.tmpxplugin.symbols.TreeObjectType;
 
-
 /**
  * LabelProvider for the tree objects in the outlinepage.
  * 
@@ -39,107 +38,106 @@ import at.laplace.tmpxplugin.symbols.TreeObjectType;
  */
 public class ASMLabelProvider extends LabelProvider {
 
-  /** Refer to WorkbenchLabelProvider */
-  private WorkbenchLabelProvider fWorkbenchLabelProvider;
+    /** Refer to WorkbenchLabelProvider */
+    private WorkbenchLabelProvider fWorkbenchLabelProvider;
 
-  /** Default tree picture */
-  private static final Image DEFAULT_IMAGE;
+    /** Default tree picture */
+    private static final Image DEFAULT_IMAGE;
 
-  /** root procedure picture */
-  private static final Image BLOCK_ROOT_IMAGE;
+    /** root procedure picture */
+    private static final Image BLOCK_ROOT_IMAGE;
 
-  /** root macro picture */
-  private static final Image MACRO_ROOT_IMAGE;
+    /** root macro picture */
+    private static final Image MACRO_ROOT_IMAGE;
 
-  /** root label picture */
-  private static final Image LABEL_ROOT_IMAGE;
+    /** root label picture */
+    private static final Image LABEL_ROOT_IMAGE;
 
-  /** tree procedure picture */
-  private static final Image BLOCK_IMAGE;
+    /** tree procedure picture */
+    private static final Image BLOCK_IMAGE;
 
-  /** tree macro picture */
-  private static final Image MACRO_IMAGE;
+    /** tree macro picture */
+    private static final Image MACRO_IMAGE;
 
-  /** tree label picture */
-  private static final Image LABEL_IMAGE;
+    /** tree label picture */
+    private static final Image LABEL_IMAGE;
 
+    static {
+        String file = Activator.getFilePathFromPlugin("tree_default.gif");
+        DEFAULT_IMAGE = new Image(Display.getCurrent(), file);
 
-  static {
-    String file = Activator.getFilePathFromPlugin("tree_default.gif");
-    DEFAULT_IMAGE = new Image(Display.getCurrent(), file);
+        file = Activator.getFilePathFromPlugin("tree_root_block.gif");
+        BLOCK_ROOT_IMAGE = new Image(Display.getCurrent(), file);
 
-    file = Activator.getFilePathFromPlugin("tree_root_block.gif");
-    BLOCK_ROOT_IMAGE = new Image(Display.getCurrent(), file);
+        file = Activator.getFilePathFromPlugin("tree_root_macro.gif");
+        MACRO_ROOT_IMAGE = new Image(Display.getCurrent(), file);
 
-    file = Activator.getFilePathFromPlugin("tree_root_macro.gif");
-    MACRO_ROOT_IMAGE = new Image(Display.getCurrent(), file);
+        file = Activator.getFilePathFromPlugin("tree_root_label.gif");
+        LABEL_ROOT_IMAGE = new Image(Display.getCurrent(), file);
 
-    file = Activator.getFilePathFromPlugin("tree_root_label.gif");
-    LABEL_ROOT_IMAGE = new Image(Display.getCurrent(), file);
+        file = Activator.getFilePathFromPlugin("tree_block.gif");
+        BLOCK_IMAGE = new Image(Display.getCurrent(), file);
 
-    file = Activator.getFilePathFromPlugin("tree_block.gif");
-    BLOCK_IMAGE = new Image(Display.getCurrent(), file);
+        file = Activator.getFilePathFromPlugin("tree_macro.gif");
+        MACRO_IMAGE = new Image(Display.getCurrent(), file);
 
-    file = Activator.getFilePathFromPlugin("tree_macro.gif");
-    MACRO_IMAGE = new Image(Display.getCurrent(), file);
-
-    file = Activator.getFilePathFromPlugin("tree_label.gif");
-    LABEL_IMAGE = new Image(Display.getCurrent(), file);
-  }
-
-  /**
-   * Constructor for ASMLabelProvider.
-   * 
-   * Create a custom LabelProvider to use images.
-   */
-  public ASMLabelProvider() {
-    fWorkbenchLabelProvider = new WorkbenchLabelProvider();
-  }
-
-  /**
-   * {@inheritDoc}
-   */
-  public String getText(Object element) {
-    if (element instanceof TreeObject elem) {
-      return elem.toString();
+        file = Activator.getFilePathFromPlugin("tree_label.gif");
+        LABEL_IMAGE = new Image(Display.getCurrent(), file);
     }
 
-    return fWorkbenchLabelProvider.getText(element);
-  }
-
-  /**
-   * {@inheritDoc}
-   */
-  public Image getImage(Object element) {
-    if (element instanceof TreeObject elem) {
-      switch (elem.getType()) {
-      case TreeObjectType.ROOT_BLOCK:
-        return BLOCK_ROOT_IMAGE;
-      case TreeObjectType.ROOT_MACRO:
-        return MACRO_ROOT_IMAGE;
-      case TreeObjectType.ROOT_LABEL:
-        return LABEL_ROOT_IMAGE;
-      case TreeObjectType.BLOCK:
-        return BLOCK_IMAGE;
-      case TreeObjectType.MACRO:
-        return MACRO_IMAGE;
-      case TreeObjectType.LABEL:
-        return LABEL_IMAGE;
-      default:
-        return DEFAULT_IMAGE;
-      }
+    /**
+     * Constructor for ASMLabelProvider.
+     * 
+     * Create a custom LabelProvider to use images.
+     */
+    public ASMLabelProvider() {
+        fWorkbenchLabelProvider = new WorkbenchLabelProvider();
     }
 
-    return fWorkbenchLabelProvider.getImage(element);
-  }
+    /**
+     * {@inheritDoc}
+     */
+    public String getText(Object element) {
+        if (element instanceof TreeObject elem) {
+            return elem.toString();
+        }
 
-  /**
-   * {@inheritDoc}
-   */
-  public void dispose() {
-    if (fWorkbenchLabelProvider != null) {
-      fWorkbenchLabelProvider.dispose();
-      fWorkbenchLabelProvider = null;
+        return fWorkbenchLabelProvider.getText(element);
     }
-  }
+
+    /**
+     * {@inheritDoc}
+     */
+    public Image getImage(Object element) {
+        if (element instanceof TreeObject elem) {
+            switch (elem.getType()) {
+            case TreeObjectType.ROOT_BLOCK:
+                return BLOCK_ROOT_IMAGE;
+            case TreeObjectType.ROOT_MACRO:
+                return MACRO_ROOT_IMAGE;
+            case TreeObjectType.ROOT_LABEL:
+                return LABEL_ROOT_IMAGE;
+            case TreeObjectType.BLOCK:
+                return BLOCK_IMAGE;
+            case TreeObjectType.MACRO:
+                return MACRO_IMAGE;
+            case TreeObjectType.LABEL:
+                return LABEL_IMAGE;
+            default:
+                return DEFAULT_IMAGE;
+            }
+        }
+
+        return fWorkbenchLabelProvider.getImage(element);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public void dispose() {
+        if (fWorkbenchLabelProvider != null) {
+            fWorkbenchLabelProvider.dispose();
+            fWorkbenchLabelProvider = null;
+        }
+    }
 }

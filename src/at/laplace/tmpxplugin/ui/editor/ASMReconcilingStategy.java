@@ -113,9 +113,10 @@ public class ASMReconcilingStategy implements IReconcilingStrategy, IReconciling
       return;
     }
 
-    if (editor != null) {
-        editor.updateContentOutlinePage();
-    }
+    // TODO remove
+//    if (editor != null) {
+//        editor.updateContentOutlinePage();
+//    }
     
     final var detector = new PartitionDetector(document);    
     final var positions = detector.getPositions();

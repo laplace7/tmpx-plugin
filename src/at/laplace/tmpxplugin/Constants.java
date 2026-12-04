@@ -114,6 +114,10 @@ public class Constants {
 
     public static final String PREFERENCES_C64U_HOST = "preferences.c64u.host";
 
+    // Outline view preferences
+    public static final String PREFERENCES_OUTLINE_GROUPED = "preferences.outline.grouped";
+    public static final String PREFERENCES_OUTLINE_SORTED = "preferences.outline.sorted";
+    
     // Partition names.
 
     /**

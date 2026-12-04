@@ -18,15 +18,19 @@
  You should have received a copy of the GNU General Public License
  along with this program; if not, write to the Free Software
  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
- */ 
+ */
 package at.laplace.tmpxplugin.ui.editor;
 
-import java.util.ArrayList;
-
+import org.eclipse.jface.action.Action;
+import org.eclipse.jface.action.IAction;
+import org.eclipse.jface.action.IToolBarManager;
+import org.eclipse.jface.preference.IPreferenceStore;
+import org.eclipse.jface.text.DocumentEvent;
+import org.eclipse.jface.text.IDocument;
+import org.eclipse.jface.text.IDocumentListener;
 import org.eclipse.jface.text.ITextSelection;
 import org.eclipse.jface.text.Position;
 import org.eclipse.jface.text.TextSelection;
-import org.eclipse.jface.viewers.IContentProvider;
 import org.eclipse.jface.viewers.ISelection;
 import org.eclipse.jface.viewers.IStructuredSelection;
 import org.eclipse.jface.viewers.ITreeContentProvider;
@@ -34,14 +38,22 @@ import org.eclipse.jface.viewers.SelectionChangedEvent;
 import org.eclipse.jface.viewers.StructuredSelection;
 import org.eclipse.jface.viewers.TreeViewer;
 import org.eclipse.jface.viewers.Viewer;
+import org.eclipse.jface.viewers.ViewerComparator;
 import org.eclipse.swt.widgets.Composite;
-import org.eclipse.swt.widgets.Control;
 import org.eclipse.ui.IEditorInput;
+import org.eclipse.ui.ISelectionListener;
+import org.eclipse.ui.ISharedImages;
+import org.eclipse.ui.IWorkbenchPart;
+import org.eclipse.ui.PlatformUI;
+import org.eclipse.ui.texteditor.IDocumentProvider;
 import org.eclipse.ui.views.contentoutline.ContentOutlinePage;
 
+import at.laplace.tmpxplugin.Activator;
+import at.laplace.tmpxplugin.Constants;
 import at.laplace.tmpxplugin.symbols.SymbolTree;
+import at.laplace.tmpxplugin.symbols.SymbolTree.GroupTreeObject;
 import at.laplace.tmpxplugin.symbols.TreeObject;
-
+import at.laplace.tmpxplugin.symbols.TreeObjectType;
 
 /**
  * Outlinepage for the ASM-Editor.
@@ -49,230 +61,387 @@ import at.laplace.tmpxplugin.symbols.TreeObject;
  * @author Andy Reek
  * @since 13.02.2006
  */
-public class ASMContentOutlinePage extends ContentOutlinePage {
+public class ASMContentOutlinePage extends ContentOutlinePage
+        implements IDocumentListener {
 
-	private IEditorInput input;
-	private ASMEditor editor;
-	private ContentProvider contentProvider;
+    private IEditorInput input;
+    private IDocument document;
+    private ASMEditor editor;
+    private ContentProvider contentProvider;
+    private final ViewerComparator alphabeticalComparator = new OutlineSortComparator();
+    private boolean grouped = true;
+    private boolean sortAlphabetically = true;
+    private Action toggleGroupAction;
+    private Action toggleSortAction;
+    private boolean ignoreOwnSelection = false;
 
-	/**
-	 * The constructor.
-	 * 
-	 * @param editor An ASM-Editor.
-	 */
-	public ASMContentOutlinePage(ASMEditor editor) {
-		this.editor = editor;
-		contentProvider = new ContentProvider();
-	}
-	
-	/**
-	 * Sets the input for the outlinepage.
-	 * 
-	 * @param input The new input.
-	 */
-	public void setInput(IEditorInput input) {
-		this.input = input;
-
-		final TreeViewer viewer = getTreeViewer();
-
-		if ((viewer != null) && (viewer.getContentProvider() != null)) {
-			editor.getSite().getShell().getDisplay().asyncExec(new Runnable() {
-				public void run() {
-					Control control = viewer.getControl();
-					control.setRedraw(false);
-
-					ITextSelection textselect = (ITextSelection) editor.getSelectionProvider().getSelection();
-
-					TreeObject treeobj = getSelectedTreeObject(viewer);
-					viewer.setInput(ASMContentOutlinePage.this.input);
-					viewer.refresh();
-					viewer.expandAll();
-					selectTreeObject(viewer, treeobj);
-
-					editor.getSelectionProvider().setSelection(textselect);
-
-					control.setRedraw(true);
-				}
-			});
-		}
-	}
-
-	/**
-	 * Returns the selected element in the tree viewer.
-	 * 
-	 * @param viewer The tree viewer.
-	 * 
-	 * @return The selected element.
-	 */
-    private TreeObject getSelectedTreeObject(TreeViewer viewer) {
-        ISelection selection = viewer.getSelection();
-
-        if (!selection.isEmpty()
-                && selection instanceof IStructuredSelection structSel
-                && structSel.getFirstElement() instanceof TreeObject tree) {
-            return tree;
-        }
-
-        return null;
+    /**
+     * The constructor.
+     * 
+     * @param editor
+     *            An ASM-Editor.
+     */
+    public ASMContentOutlinePage(ASMEditor editor) {
+        this.editor = editor;
+        contentProvider = new ContentProvider(grouped);
     }
 
-	/**
-	 * Select a given TreeObject in the given TreeViewer.
-	 * 
-	 * @param viewer The given TreeViewer.
-	 * @param treeobj The given TreeObject.
-	 */
-	private void selectTreeObject(TreeViewer viewer, TreeObject treeobj) {
-		if (treeobj == null) {
-			return;
-		}
+    public void setInput(IEditorInput newInput) {
+        if (this.input == newInput) {
+            return;
+        }
+        detachDocumentListener();
+        this.input = newInput;
+        this.document = resolveDocument(newInput);
+        attachDocumentListener();
 
-		IContentProvider icp = viewer.getContentProvider();
-		if (icp instanceof ContentProvider) {
-			ContentProvider cp = (ContentProvider) icp;
-			TreeObject fto = cp.findEqualTreeObject(treeobj);
+        syncActionStates(input);
 
-			if (fto != null) {
-				ArrayList<Object> newSelection = new ArrayList<Object>();
-				newSelection.add(fto);
-				viewer.setSelection(new StructuredSelection(newSelection));
-			}
-		}
-	}
+        refreshViewerInput();
+    }
 
-	/**
-	 * {@inheritDoc}
-	 */
-	public void createControl(Composite parent) {
-		super.createControl(parent);
+    @Override
+    public void createControl(Composite parent) {
+        super.createControl(parent);
 
-		TreeViewer viewer = getTreeViewer();
-		viewer.setContentProvider(this.contentProvider);
-		viewer.setLabelProvider(new ASMLabelProvider());
-		viewer.addSelectionChangedListener(this);
-		viewer.setAutoExpandLevel(TreeViewer.ALL_LEVELS);
+        getSite().getWorkbenchWindow().getSelectionService()
+                .addPostSelectionListener(editorSelectionListener);
 
-		if (input != null) {
-			viewer.setInput(input);
-		}
-	}
+        IPreferenceStore store = Activator.getDefault().getPreferenceStore();
+        grouped = store.getBoolean(Constants.PREFERENCES_OUTLINE_GROUPED);
+        sortAlphabetically = store
+                .getBoolean(Constants.PREFERENCES_OUTLINE_SORTED);
 
-	/**
-	 * {@inheritDoc}
-	 */
-	public void selectionChanged(SelectionChangedEvent event) {
-		super.selectionChanged(event);
+        TreeViewer viewer = getTreeViewer();
+        contentProvider.grouped = this.grouped;
+        viewer.setContentProvider(this.contentProvider);
+        viewer.setLabelProvider(new ASMLabelProvider());
+        viewer.addSelectionChangedListener(this);
+        viewer.setAutoExpandLevel(TreeViewer.ALL_LEVELS);
+        applySortMode(viewer);
 
-		ISelection selection = event.getSelection();
+        toggleGroupAction = new Action("Group", IAction.AS_CHECK_BOX) {
+            public void run() {
+                setGrouped(isChecked());
+            };
+        };
+        toggleGroupAction.setChecked(grouped);
+        toggleGroupAction.setToolTipText("Toggle grouping");
+        toggleGroupAction
+                .setImageDescriptor(PlatformUI.getWorkbench().getSharedImages()
+                        .getImageDescriptor(ISharedImages.IMG_OBJ_FOLDER));
 
-		if (selection.isEmpty()) {
-			editor.resetHighlightRange();
-		} else {
-			if (selection instanceof IStructuredSelection) {
-				Object object = ((IStructuredSelection) selection).getFirstElement();
+        toggleSortAction = new Action("Sort Alphabetically",
+                IAction.AS_CHECK_BOX) {
+            @Override
+            public void run() {
+                sortAlphabetically = isChecked();
+                IPreferenceStore store = Activator.getDefault()
+                        .getPreferenceStore();
+                store.setValue(Constants.PREFERENCES_OUTLINE_SORTED,
+                        sortAlphabetically);
+                applySortMode(getTreeViewer());
+            }
+        };
+        toggleSortAction.setChecked(sortAlphabetically);
+        toggleSortAction.setToolTipText("Sort outline entries alphabetically");
+        toggleSortAction
+                .setImageDescriptor(PlatformUI.getWorkbench().getSharedImages()
+                        .getImageDescriptor(ISharedImages.IMG_ELCL_SYNCED));
 
-				if (object instanceof TreeObject) {
-					try {
-						Position position = (Position) ((TreeObject) object).getData();
+        IToolBarManager toolBarManager = getSite().getActionBars()
+                .getToolBarManager();
+        toolBarManager.add(toggleGroupAction);
+        toolBarManager.add(toggleSortAction);
+        toolBarManager.update(false);
 
-						if (position != null) {
-							editor.setHighlightRange(position.offset, 0, true);
-							editor.getSelectionProvider().setSelection(new TextSelection(position.offset, position.length));
-						}
-					} catch (IllegalArgumentException x) {
-						editor.resetHighlightRange();
-					}
-				}
-			}
-		}
-	}
+        refreshViewerInput();
+    }
 
-	/**
-	 * The ContentProvider for the TreeViewer in ContentOutlinePage.
-	 * 
-	 * @author Andy Reek
-	 * @since 08.09.2006
-	 */
-	private class ContentProvider implements ITreeContentProvider {
+    @Override
+    public void dispose() {
+        getSite().getWorkbenchWindow().getSelectionService()
+                .removePostSelectionListener(editorSelectionListener);
+        super.dispose();
+    }
 
-		private IEditorInput input;
+    private void refreshViewerInput() {
+        TreeViewer viewer = getTreeViewer();
+        if (viewer == null || viewer.getControl().isDisposed()) {
+            return;
+        }
+        Object model = parseModel(document);
+        if (model != null) {
+            viewer.setInput(model);
+        }
+    }
 
-		/**
-		 * {@inheritDoc}
-		 */
-		public Object[] getChildren(Object parentElement) {
-			if (parentElement instanceof TreeObject tree) {
-				return tree.getChildren();
-			}
+    private IDocument resolveDocument(IEditorInput editorInput) {
+        if (editor == null || editorInput == null) {
+            return null;
+        }
+        IDocumentProvider provider = editor.getDocumentProvider();
+        return provider != null ? provider.getDocument(editorInput) : null;
+    }
 
-			return null;
-		}
+    private Object parseModel(IDocument doc) {
+        if (doc == null) {
+            return null;
+        }
+        return editor.getSymbolTree();
+    }
 
-		/**
-		 * {@inheritDoc}
-		 */
-		public Object getParent(Object element) {
-			if (element instanceof TreeObject tree) {
-				return tree.getParent();
-			}
+    private void attachDocumentListener() {
+        if (document != null) {
+            document.addDocumentListener(this);
+        }
+    }
 
-			return null;
-		}
+    private void detachDocumentListener() {
+        if (document != null) {
+            document.removeDocumentListener(this);
+        }
+    }
 
-		/**
-		 * {@inheritDoc}
-		 */
-		public boolean hasChildren(Object element) {
-			if (element instanceof TreeObject tree) {
-				return tree.getChildren().length > 0;
-			}
+    @Override
+    public void documentAboutToBeChanged(DocumentEvent event) {
+    }
 
-			return false;
-		}
+    @Override
+    public void documentChanged(DocumentEvent event) {
+        refreshViewerInput();
+    }
 
-		/**
-		 * {@inheritDoc}
-		 */
-		public Object[] getElements(Object inputElement) {
-			if (inputElement == input) {
-			    return getTree().getRoot().getChildren();
-			}
+    private final ISelectionListener editorSelectionListener = new ISelectionListener() {
+        @Override
+        public void selectionChanged(IWorkbenchPart part,
+                ISelection selection) {
+            if (part != editor
+                    || !(selection instanceof ITextSelection textSelection)) {
+                return;
+            }
+            try {
+                ignoreOwnSelection = true;
+                selectNearestOutlineItem(textSelection.getOffset());
+            } finally {
+                ignoreOwnSelection = false;
+            }
+        }
+    };
 
-			return null;
-		}
+    private void selectNearestOutlineItem(int caretOffset) {
+        TreeViewer viewer = getTreeViewer();
+        if (viewer == null || viewer.getControl().isDisposed()) {
+            return;
+        }
 
-		/**
-		 * {@inheritDoc}
-		 */
-		public void dispose() {
-			input = null;
-		}
+        var bestMatch = findNearestEntry(caretOffset);
+        if (bestMatch == null) {
+            return;
+        }
 
-		/**
-		 * {@inheritDoc}
-		 */
-		public void inputChanged(Viewer viewer, Object oldInput, Object newInput) {
-			if (oldInput instanceof IEditorInput) {
-				input = null;
-			}
+        // TODO
+        // if (grouped && bestMatch.group() != null) {
+        // viewer.expandToLevel(bestMatch, 0);
+        // }
 
-			if (newInput instanceof IEditorInput editorInput) {
-				input = editorInput;
-				// update handled by getTree()
-				// 
-	            // IDocument document = editor.getDocumentProvider().getDocument(editor.getEditorInput());
-				// tree.parse(document);
-			}
-		}
-		
-		public TreeObject findEqualTreeObject(TreeObject treeobj) {
-		    return getTree().findEqualTreeObject(treeobj);
-		}
-		
-		SymbolTree getTree() {
-		    return editor.getSymbolTree();
-		}
+        viewer.setSelection(new StructuredSelection(bestMatch), true);
+    }
 
-	}
+    private TreeObject findNearestEntry(int caretOffset) {
+        return editor.getSymbolTree().findNearest(caretOffset);
+    }
+
+    private void syncActionStates(IEditorInput currentInput) {
+        IPreferenceStore store = Activator.getDefault().getPreferenceStore();
+        grouped = store.getBoolean(Constants.PREFERENCES_OUTLINE_GROUPED);
+        sortAlphabetically = store
+                .getBoolean(Constants.PREFERENCES_OUTLINE_SORTED);
+
+        contentProvider.grouped = grouped;
+        applySortMode(getTreeViewer());
+
+        boolean hasInput = currentInput != null;
+        if (toggleGroupAction != null) {
+            toggleGroupAction.setChecked(grouped);
+            toggleGroupAction.setEnabled(hasInput);
+        }
+        if (toggleSortAction != null) {
+            toggleSortAction.setChecked(sortAlphabetically);
+            toggleSortAction.setEnabled(hasInput);
+        }
+    }
+
+    private void applySortMode(TreeViewer viewer) {
+        if (viewer != null && !viewer.getControl().isDisposed()) {
+            viewer.setComparator(
+                    sortAlphabetically ? alphabeticalComparator : null);
+            if (grouped) {
+                viewer.expandAll();
+            }
+        }
+    }
+
+    private void setGrouped(boolean grouped) {
+        this.grouped = grouped;
+        contentProvider.grouped = grouped;
+        IPreferenceStore store = Activator.getDefault().getPreferenceStore();
+        store.setValue(Constants.PREFERENCES_OUTLINE_GROUPED, grouped);
+
+        TreeViewer viewer = getTreeViewer();
+        if (viewer == null || viewer.getControl().isDisposed()) {
+            return;
+        }
+
+        viewer.refresh();
+        if (grouped) {
+            viewer.expandAll();
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public void selectionChanged(SelectionChangedEvent event) {
+        super.selectionChanged(event);
+        
+        if (ignoreOwnSelection) {
+            return;
+        }
+        
+        ISelection selection = event.getSelection();
+
+        if (selection.isEmpty()) {
+            editor.resetHighlightRange();
+        } else {
+            if (selection instanceof IStructuredSelection) {
+                Object object = ((IStructuredSelection) selection)
+                        .getFirstElement();
+
+                if (object instanceof TreeObject tree) {
+                    try {
+                        Position position = tree.getPosition();
+
+                        if (position != null) {
+                            editor.setHighlightRange(position.offset, 0, true);
+                            editor.getSelectionProvider().setSelection(
+                                    new TextSelection(position.offset,
+                                            position.length));
+                        }
+                    } catch (IllegalArgumentException x) {
+                        editor.resetHighlightRange();
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * The ContentProvider for the TreeViewer in ContentOutlinePage.
+     * 
+     * @author Andy Reek
+     * @since 08.09.2006
+     */
+    private static class ContentProvider implements ITreeContentProvider {
+
+        private static TreeObjectType[] GROUPS = new TreeObjectType[] {
+                TreeObjectType.CONST, TreeObjectType.LABEL,
+                TreeObjectType.MACRO, TreeObjectType.BLOCK };
+
+        private SymbolTree input;
+
+        private boolean grouped;
+
+        public ContentProvider(boolean grouped) {
+            this.grouped = grouped;
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        public Object[] getChildren(Object parentElement) {
+            if (parentElement instanceof TreeObject tree) {
+                return tree.getChildren();
+            }
+
+            return null;
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        public Object getParent(Object element) {
+            if (element instanceof TreeObject tree) {
+                return tree.getParent();
+            }
+
+            return null;
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        public boolean hasChildren(Object element) {
+            if (element instanceof TreeObject tree) {
+                return tree.getChildren().length > 0;
+            }
+
+            return false;
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        public Object[] getElements(Object inputElement) {
+            if (inputElement != input) {
+                return null;
+            }
+            if (grouped) {
+                return input.getGroups(GROUPS);
+            }
+            return input.getRoot().getChildren();
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        public void dispose() {
+            input = null;
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        public void inputChanged(Viewer viewer, Object oldInput,
+                Object newInput) {
+            if (oldInput instanceof SymbolTree) {
+                input = null;
+            }
+
+            if (newInput instanceof SymbolTree tree) {
+                input = tree;
+            }
+        }
+
+    }
+
+    public static class OutlineSortComparator extends ViewerComparator {
+
+        @Override
+        public int compare(Viewer viewer, Object e1, Object e2) {
+            if (e1 instanceof GroupTreeObject g1
+                    && e2 instanceof GroupTreeObject g2) {
+                return g1.getOrder() - g2.getOrder();
+            }
+
+            String label1 = getLabel(e1);
+            String label2 = getLabel(e2);
+            return label1.compareToIgnoreCase(label2);
+        }
+
+        private String getLabel(Object element) {
+            return element != null ? element.toString() : "";
+        }
+    }
 
 }

@@ -12,10 +12,7 @@ import org.eclipse.jface.text.formatter.IFormattingStrategy;
 import at.laplace.tmpxplugin.Activator;
 import at.laplace.tmpxplugin.Constants;
 import at.laplace.tmpxplugin.Directives;
-import at.laplace.tmpxplugin.scanner.StringScanner;
-import at.laplace.tmpxplugin.scanner.TmpScanner;
-import at.laplace.tmpxplugin.scanner.Token;
-import at.laplace.tmpxplugin.scanner.TokenRingBufferFactory;
+import at.laplace.tmpxplugin.scanner.Parser;
 import at.laplace.tmpxplugin.scanner.TokenType;
 
 public class ASMContentFormatter implements IContentFormatter {
@@ -83,11 +80,8 @@ public class ASMContentFormatter implements IContentFormatter {
         return null;
     }
 
-    private static class LineFormatter {
+    private static class LineFormatter extends Parser {
 
-        final StringScanner scanner;
-        final TokenRingBufferFactory tokenRingBuffer;
-        final TmpScanner<Token> tokenizer;
         final StringBuilder builder;
 
         private int instructionColumn = 8;
@@ -103,18 +97,11 @@ public class ASMContentFormatter implements IContentFormatter {
         private String separatorAfterComma = " ";
         private String separatorAfterEquals = " ";
         
-        // current token
-        private Token t;
-        // look ahead token
-        private Token la;
         int column;
         String separator;
 
         public LineFormatter(StringBuilder builder) {
             setPreferences();
-            scanner = new StringScanner();
-            tokenRingBuffer = new TokenRingBufferFactory(2);
-            tokenizer = new TmpScanner<Token>(tokenRingBuffer);
             this.builder = builder;
         }
         
@@ -136,32 +123,12 @@ public class ASMContentFormatter implements IContentFormatter {
 
         }
 
-        private void init(String line) {
-            scanner.setLine(line);
-            la = evaluate();
-            next(); // read look ahead token
-            
+        protected void init(String line) {
+            super.init(line);
             column = 1;
             separator = "";
         }
 
-        private Token evaluate() {
-            var token = tokenizer.evaluate(scanner);
-            if (token.type != TokenType.WHITESPACE) {
-                return token;
-            }
-            tokenRingBuffer.drop();
-            return tokenizer.evaluate(scanner);
-        }
-
-        private void next() {
-            t = la;
-            if (t.type != TokenType.EOS) {
-                la = evaluate();
-            } else {
-                la = null;
-            }
-        }
 
         private void append(String text, String nextSeparator) {
             builder.append(separator);

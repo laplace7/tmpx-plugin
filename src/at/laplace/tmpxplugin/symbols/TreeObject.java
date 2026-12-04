@@ -18,11 +18,13 @@
  You should have received a copy of the GNU General Public License
  along with this program; if not, write to the Free Software
  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
-*/ 
+*/
 package at.laplace.tmpxplugin.symbols;
 
 import java.util.ArrayList;
+import java.util.List;
 
+import org.eclipse.jface.text.Position;
 
 /**
  * An default TreeObject.
@@ -32,175 +34,185 @@ import java.util.ArrayList;
  */
 public class TreeObject {
 
-  private Object parent = null;
+    // WARNING:
+    // Do not override equals-method, we need identity for
+    // selection of a TreeObject object in outline view
+    // to work correctly!
 
-  private Object data = null;
+    private TreeObject parent = null;
 
-  private ArrayList<TreeObject> children = new ArrayList<TreeObject>();
+    private Position position = null;
 
-  private String name;
+    private ArrayList<TreeObject> children = new ArrayList<TreeObject>();
 
-  private TreeObjectType type = TreeObjectType.NULL;
+    private String name;
 
-  /**
-   * Construct an TreeObject with a given name.
-   * 
-   * @param name The name.
-   */
-  public TreeObject(String name) {
-    this.name = name;
-  }
+    private TreeObjectType type = TreeObjectType.NULL;
 
-  /**
-   * Construct an TreeObject with a given name.
-   * 
-   * @param name The name.
-   * @param type A type of a TreeObject.
-   */
-  public TreeObject(String name, TreeObjectType type) {
-    this.name = name;
-    this.type = type;
-  }
+    /**
+     * Construct an TreeObject with a given name.
+     * 
+     * @param name
+     *            The name.
+     */
+    public TreeObject(String name) {
+        this.name = name;
+    }
 
-  /**
-   * Returns the parent object of the TreeObject.
-   * 
-   * @return The parent.
-   */
-  public Object getParent() {
-    return parent;
-  }
+    /**
+     * Construct an TreeObject with a given name.
+     * 
+     * @param name
+     *            The name.
+     * @param type
+     *            A type of a TreeObject.
+     */
+    public TreeObject(String name, TreeObjectType type) {
+        this.name = name;
+        this.type = type;
+    }
 
-  /**
-   * Set a new parent.
-   * 
-   * @param parent The new parent.
-   */
-  public void setParent(Object parent) {
-    this.parent = parent;
-  }
+    /**
+     * Returns the parent object of the TreeObject.
+     * 
+     * @return The parent.
+     */
+    public Object getParent() {
+        return parent;
+    }
 
-  /**
-   * Get all Children of the TreeObject.
-   * 
-   * @return The children.
-   */
-  public TreeObject[] getChildren() {
-    return children.toArray(new TreeObject[0]);
-  }
+    /**
+     * Set a new parent.
+     * 
+     * @param parent
+     *            The new parent.
+     */
+    public void setParent(TreeObject parent) {
+        this.parent = parent;
+    }
 
-  /**
-   * Set new Children.
-   * 
-   * @param children The new children.
-   */
-  public void setChildren(Object[] children) {
-    this.children.clear();
+    /**
+     * Get all Children of the TreeObject.
+     * 
+     * @return The children.
+     */
+    public TreeObject[] getChildren() {
+        return children.toArray(new TreeObject[0]);
+    }
 
-    if (children != null) {
-      for (Object child : children) {
-        if (child instanceof TreeObject tree) {
-          this.children.add(tree);
+    public List<TreeObject> getChildrenList() {
+        return children;
+    }
+
+    /**
+     * Set new Children.
+     * 
+     * @param children
+     *            The new children.
+     */
+    public void setChildren(Object[] children) {
+        this.children.clear();
+
+        if (children != null) {
+            for (Object child : children) {
+                if (child instanceof TreeObject tree) {
+                    this.children.add(tree);
+                }
+            }
         }
-      }
-    }
-  }
-
-  /**
-   * Gets a child at the given position.
-   * 
-   * @param position The position.
-   * 
-   * @return The child or null if not available.
-   */
-  public Object getChild(int position) {
-    return children.get(position);
-  }
-
-  /**
-   * Adds a new Child.
-   * 
-   * @param child The new child.
-   */
-  public void addChild(Object child) {
-    if (child instanceof TreeObject tree) {
-      children.add(tree);
-    }
-  }
-
-  /**
-   * Removes a given child.
-   * 
-   * @param child The child to be removed.
-   */
-  public void removeChild(Object child) {
-    children.remove(child);
-  }
-
-  /**
-   * Removes a child a t the given position.
-   * 
-   * @param position The position.
-   */
-  public void removeChild(int position) {
-    children.remove(position);
-  }
-
-  public String getName() {
-    return name;
-  }
-  
-  /**
-   * Gets the data from the child.
-   * 
-   * @return The data.
-   */
-  public Object getData() {
-    return data;
-  }
-
-  /**
-   * Sets data of the TreeObejct.
-   * 
-   * @param data The data.
-   */
-  public void setData(Object data) {
-    this.data = data;
-  }
-
-  /**
-   * {@inheritDoc}
-   */
-  public String toString() {
-    return name;
-  }
-
-  /**
-   * Gets the type of the TreeObject
-   * 
-   * @return The type
-   */
-  public TreeObjectType getType() {
-    return type;
-  }
-
-  /**
-   * Sets a new type.
-   * 
-   * @param type The new type.
-   */
-  public void setType(TreeObjectType type) {
-    this.type = type;
-  }
-
-  /**
-   * {@inheritDoc}
-   */
-  public boolean equals(Object treeobj) {
-    if (!(treeobj instanceof TreeObject)) {
-      return false;
     }
 
-    return this.name.equalsIgnoreCase(treeobj.toString());
-  }
+    /**
+     * Gets a child at the given position.
+     * 
+     * @param position
+     *            The position.
+     * 
+     * @return The child or null if not available.
+     */
+    public Object getChild(int position) {
+        return children.get(position);
+    }
+
+    /**
+     * Adds a new Child.
+     * 
+     * @param child
+     *            The new child.
+     */
+    public void addChild(Object child) {
+        if (child instanceof TreeObject tree) {
+            children.add(tree);
+        }
+    }
+
+    /**
+     * Removes a given child.
+     * 
+     * @param child
+     *            The child to be removed.
+     */
+    public void removeChild(Object child) {
+        children.remove(child);
+    }
+
+    /**
+     * Removes a child a t the given position.
+     * 
+     * @param position
+     *            The position.
+     */
+    public void removeChild(int position) {
+        children.remove(position);
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    /**
+     * Gets the position from the child.
+     * 
+     * @return The position.
+     */
+    public Position getPosition() {
+        return position;
+    }
+
+    /**
+     * Sets position of the TreeObejct.
+     * 
+     * @param position
+     *            The data.
+     */
+    public void setPosition(Position position) {
+        this.position = position;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public String toString() {
+        return name;
+    }
+
+    /**
+     * Gets the type of the TreeObject
+     * 
+     * @return The type
+     */
+    public TreeObjectType getType() {
+        return type;
+    }
+
+    /**
+     * Sets a new type.
+     * 
+     * @param type
+     *            The new type.
+     */
+    public void setType(TreeObjectType type) {
+        this.type = type;
+    }
+
 }

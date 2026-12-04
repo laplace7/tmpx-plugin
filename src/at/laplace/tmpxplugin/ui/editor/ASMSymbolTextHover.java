@@ -39,9 +39,10 @@ public class ASMSymbolTextHover implements ITextHover {
         }
 
         var word = wordAndRegion.word();
-        var symbol = editor.getSymbolTree().findSymbol(word);
-        if (symbol != null && symbol.getType() == TreeObjectType.CONST) {
-            return symbol.toString();
+        int offset = wordAndRegion.region().getOffset();
+        var symbol = editor.getSymbolTree().findSymbol(word, offset);
+        if (symbol != null) {
+            return "%s%s%n%nFile: This file.".formatted(getName(symbol.getType()), symbol.toString());
         }
 
         var project = ASMUtils.getProjectFromDocument(textViewer.getDocument());
@@ -63,6 +64,16 @@ public class ASMSymbolTextHover implements ITextHover {
 
         return String.format("%s = %s%n%nFile: %s", target.name(),
                 target.data(), target.file());
+    }
+    
+    private static String getName(TreeObjectType type) {
+        return switch(type) {
+        case BLOCK -> "Block: ";
+        case CONST -> "Define: ";
+        case LABEL -> "Label: ";
+        case MACRO -> "Macro: ";
+        default -> "";
+        };
     }
 
 }

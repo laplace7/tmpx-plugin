@@ -49,6 +49,9 @@ public class PreferencesInitializer extends AbstractPreferenceInitializer {
         store.setDefault(Constants.PREFERENCES_FORMATTER_COMMA_SEP, true);
         store.setDefault(Constants.PREFERENCES_FORMATTER_EQUALS_SEP, true);
 
+        store.setDefault(Constants.PREFERENCES_OUTLINE_GROUPED, true);
+        store.setDefault(Constants.PREFERENCES_OUTLINE_SORTED, true);
+
     }
 
 }

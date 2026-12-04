@@ -54,7 +54,7 @@ public class ASMHyperlinkDetector extends AbstractHyperlinkDetector {
         var wordRegion = wordAndRegion.region();
 
         var tree = editor.getSymbolTree();
-        var symbolPosition = tree.findSymbolPosition(wordAndRegion.word());
+        var symbolPosition = tree.findSymbolPosition(wordAndRegion.word(), wordAndRegion.region().getOffset());
         if (symbolPosition != null) {
             return new LocalLink(editor, word, wordRegion, symbolPosition);
         }

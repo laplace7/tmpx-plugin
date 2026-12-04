@@ -50,6 +50,7 @@ import at.laplace.tmpxplugin.Activator;
 import at.laplace.tmpxplugin.symbols.SymbolKind;
 import at.laplace.tmpxplugin.symbols.SymbolTable;
 import at.laplace.tmpxplugin.symbols.SymbolTree;
+import at.laplace.tmpxplugin.symbols.TreeObjectType;
 import at.laplace.tmpxplugin.ui.editor.PrefixExtractor.Prefix;
 import at.laplace.tmpxplugin.ui.editor.PrefixExtractor.PrefixType;
 
@@ -151,13 +152,13 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
         /* Add things from outline, which is constantly updated */
         if (prefixType.type() != PrefixType.DIRECTIVE && outline != null) {
             addToProposalList(region, proposalList, offset, smprefix,
-                    outline.getLabels(), null, labelImage);
+                    outline.getChildren(TreeObjectType.LABEL), null, labelImage);
         }
 
         if (prefixType.type() == PrefixType.UNKNOWN) {
             if (outline != null) {
                 List<String> macros = new ArrayList<String>();
-                List<String> tempMacros = outline.getMacros();
+                List<String> tempMacros = outline.getChildren(TreeObjectType.MACRO);
                 for (String m : tempMacros) {
                     macros.add(m); // TODO prefix "#" required?
                 }
@@ -170,12 +171,12 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
 
             if (outline != null) {
                 addToProposalList(region, proposalList, offset, smprefix,
-                        outline.getConsts(), null, defaultImage);
+                        outline.getChildren(TreeObjectType.CONST), null, defaultImage);
             }
 
             if (outline != null) {
                 addToProposalList(region, proposalList, offset, smprefix,
-                        outline.getBlocks(), null, procedureImage);
+                        outline.getChildren(TreeObjectType.BLOCK), null, procedureImage);
             }
 
             addToProposalList(region, proposalList, offset, smprefix,
