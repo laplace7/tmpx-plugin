@@ -8,10 +8,10 @@ public class PrefixExtractor {
         while (i > 0) {
             char ch = line.charAt(i - 1);
 
-            if (ch <= ' ' || ch == '<' || ch == '>' || ch == '#'
-                    || ch == '!' || ch == '(' || ch == '[' || ch == '\t'
-                    || ch == '&' || ch == '|' || ch == '+' || ch == '-'
-                    || ch == '*' || ch == '/' || ch == '^') {
+            if (ch <= ' ' || ch == '<' || ch == '>' || ch == '#' || ch == '!'
+                    || ch == '(' || ch == '[' || ch == '\t' || ch == '&'
+                    || ch == '|' || ch == '+' || ch == '-' || ch == '*'
+                    || ch == '/' || ch == '^') {
                 break;
             }
 
@@ -30,13 +30,11 @@ public class PrefixExtractor {
         }
 
         var prefix = line.substring(i, offset);
-        return new Prefix(prefix, type);        
+        return new Prefix(prefix, type);
     }
-    
+
     public enum PrefixType {
-        DIRECTIVE,
-        LABEL,
-        UNKNOWN 
+        DIRECTIVE, LABEL, UNKNOWN
     }
 
     public record Prefix(String prefix, PrefixType type) {

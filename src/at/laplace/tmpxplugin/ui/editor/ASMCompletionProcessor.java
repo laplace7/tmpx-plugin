@@ -147,18 +147,19 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
         int offset = region.getOffset();
         String smprefix = prefixType.prefix().toLowerCase();
 
-        SymbolTree outline = editor != null ? editor.getSymbolTree()
-                : null;
+        SymbolTree outline = editor != null ? editor.getSymbolTree() : null;
         /* Add things from outline, which is constantly updated */
         if (prefixType.type() != PrefixType.DIRECTIVE && outline != null) {
             addToProposalList(region, proposalList, offset, smprefix,
-                    outline.getChildren(TreeObjectType.LABEL), null, labelImage);
+                    outline.getChildren(TreeObjectType.LABEL), null,
+                    labelImage);
         }
 
         if (prefixType.type() == PrefixType.UNKNOWN) {
             if (outline != null) {
                 List<String> macros = new ArrayList<String>();
-                List<String> tempMacros = outline.getChildren(TreeObjectType.MACRO);
+                List<String> tempMacros = outline
+                        .getChildren(TreeObjectType.MACRO);
                 for (String m : tempMacros) {
                     macros.add(m); // TODO prefix "#" required?
                 }
@@ -171,12 +172,14 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
 
             if (outline != null) {
                 addToProposalList(region, proposalList, offset, smprefix,
-                        outline.getChildren(TreeObjectType.CONST), null, defaultImage);
+                        outline.getChildren(TreeObjectType.CONST), null,
+                        defaultImage);
             }
 
             if (outline != null) {
                 addToProposalList(region, proposalList, offset, smprefix,
-                        outline.getChildren(TreeObjectType.BLOCK), null, procedureImage);
+                        outline.getChildren(TreeObjectType.BLOCK), null,
+                        procedureImage);
             }
 
             addToProposalList(region, proposalList, offset, smprefix,
@@ -205,7 +208,7 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
     protected void addDependencyItems(Region region,
             ArrayList<ICompletionProposal> proposalList, int offset,
             String smprefix, Prefix prefixType, IFile currentFile) {
-        
+
         var project = currentFile.getProject();
         if (project == null) {
             return;
@@ -215,7 +218,8 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
         if (prefixType.type() == PrefixType.LABEL) {
             symbolKinds = new SymbolKind[] { SymbolKind.LABEL };
         } else {
-            symbolKinds = new SymbolKind[] { SymbolKind.LABEL, SymbolKind.MACRO, SymbolKind.CONST, SymbolKind.BLOCK };
+            symbolKinds = new SymbolKind[] { SymbolKind.LABEL, SymbolKind.MACRO,
+                    SymbolKind.CONST, SymbolKind.BLOCK };
         }
         SymbolTable.lookup(project, symbolKinds, (file, kind, symbols) -> {
             if (currentFile.equals(file)) {
@@ -228,18 +232,22 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
             addToProposalList(region, proposalList, offset, smprefix, labels,
                     source, image);
             return true;
-        });        
+        });
     }
-    
+
     public Image imageForSymbolKind(SymbolKind kind) {
         switch (kind) {
-        case BLOCK: return procedureImage; 
-        case LABEL: return labelImage;
-        case MACRO: return macroImage;
-        default: return defaultImage;
+        case BLOCK:
+            return procedureImage;
+        case LABEL:
+            return labelImage;
+        case MACRO:
+            return macroImage;
+        default:
+            return defaultImage;
         }
     }
-    
+
     protected void addToProposalList(Region region,
             ArrayList<ICompletionProposal> proposalList, int offset,
             String smprefix, Collection<String> labels, String source,
