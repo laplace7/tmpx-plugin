@@ -79,6 +79,7 @@ public class ASMEditor extends TextEditor {
 
     public ASMEditor() {
         super();
+        setSourceViewerConfiguration(new ASMSourceViewerConfiguration(this));
         documentListener = new DocumentListener();
         symbolTree = new SymbolTree();
         symbolTreeDirty = true;
@@ -95,14 +96,6 @@ public class ASMEditor extends TextEditor {
         }
 
         return contextTypeRegistry;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    protected void initializeEditor() {
-        super.initializeEditor();
-        setSourceViewerConfiguration(new ASMSourceViewerConfiguration(this));
     }
 
     @Override
