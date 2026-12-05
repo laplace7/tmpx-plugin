@@ -14,6 +14,14 @@
               <contentTypeBinding contentTypeId="at.laplace.tmpxplugin.asm.contenttype" />
             </editor>
    </extension>
+   
+    <extension
+          point="org.eclipse.core.runtime.preferences">
+       <initializer
+             class="at.laplace.tmpxplugin.PreferencesInitializer">
+       </initializer>
+    </extension>   
+   
    <extension
          point="org.eclipse.ui.preferencePages">
       <page
@@ -141,6 +149,10 @@
             id="at.laplace.tmpxplugin.openDeclaration"
             name="Open Declaration">
       </command>
+      <command
+             id="org.eclipse.ui.edit.text.format"
+             name="Format">
+      </command>
    </extension>
    <extension
          point="org.eclipse.ui.bindings">
@@ -170,6 +182,12 @@
              schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
              sequence="F3">
        </key>
+       <key
+             commandId="org.eclipse.ui.edit.text.format"
+             contextId="at.laplace.tmpxplugin.editorScope"
+             schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
+             sequence="M1+M2+F">
+       </key>
    </extension>
    <extension
          point="org.eclipse.ui.handlers">
@@ -185,6 +203,15 @@
             </with>
          </activeWhen>
       </handler>
+       <handler
+             class="at.laplace.tmpxplugin.ui.editor.FormatCodeHandler"
+             commandId="org.eclipse.ui.edit.text.format">
+          <activeWhen>
+             <with variable="activeEditorId">
+                <equals value="at.laplace.tmpxplugin.AsmEditor"/>
+             </with>
+          </activeWhen>
+       </handler>
    </extension>
    <extension
          point="org.eclipse.ui.menus">
@@ -200,6 +227,15 @@
             </visibleWhen>
          </command>
       </menuContribution>
+       <menuContribution
+             locationURI="popup:#TextEditorContext?after=group.edit">
+          <command
+                commandId="org.eclipse.ui.edit.text.format"
+                label="Format"
+                style="push">
+             <visibleWhen checkEnabled="true"/>
+          </command>
+       </menuContribution>
    </extension>
    <extension
          point="org.eclipse.debug.ui.launchShortcuts">
@@ -411,50 +447,5 @@ main
       </template>
    </extension>
 
-<extension point="org.eclipse.ui.commands">
-   <command
-         id="org.eclipse.ui.edit.text.format"
-         name="Format">
-   </command>
-</extension>
-
-<extension point="org.eclipse.ui.handlers">
-   <handler
-         class="at.laplace.tmpxplugin.ui.editor.FormatCodeHandler"
-         commandId="org.eclipse.ui.edit.text.format">
-      <activeWhen>
-         <with variable="activeEditorId">
-            <equals value="at.laplace.tmpxplugin.AsmEditor"/>
-         </with>
-      </activeWhen>
-   </handler>
-</extension>
-
-<extension point="org.eclipse.ui.bindings">
-   <key
-         commandId="org.eclipse.ui.edit.text.format"
-         contextId="at.laplace.tmpxplugin.editorScope"
-         schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
-         sequence="M1+M2+F">
-   </key>
-</extension>
-
-<extension point="org.eclipse.ui.menus">
-   <menuContribution
-         locationURI="popup:#TextEditorContext?after=group.edit">
-      <command
-            commandId="org.eclipse.ui.edit.text.format"
-            label="Format"
-            style="push">
-         <visibleWhen checkEnabled="true"/>
-      </command>
-   </menuContribution>
-</extension>
-<extension
-      point="org.eclipse.core.runtime.preferences">
-   <initializer
-         class="at.laplace.tmpxplugin.PreferencesInitializer">
-   </initializer>
-</extension>   
    
 </plugin>
