@@ -178,7 +178,7 @@
       	    sequence="M3+F11"/>
        <key
              commandId="at.laplace.tmpxplugin.openDeclaration"
-             contextId="org.eclipse.ui.contexts.window"
+             contextId="at.laplace.tmpxplugin.editorScope"
              schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
              sequence="F3">
        </key>
