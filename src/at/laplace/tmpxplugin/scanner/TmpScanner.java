@@ -364,6 +364,11 @@ public class TmpScanner<T> {
     }
     
     private boolean isInstruction(String word) {
+        if (word.indexOf('@') != -1) {
+            // Treat word containing macro argument as instruction
+            // Example from documentation: b@1
+            return true;
+        }
         return ASMInstructionSet.getInstructions().containsKey(word);
     }
     
