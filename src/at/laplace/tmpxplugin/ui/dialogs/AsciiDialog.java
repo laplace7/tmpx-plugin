@@ -149,29 +149,37 @@ public class AsciiDialog extends Dialog {
         Image img = new Image(Display.getCurrent(), charmap);
         ImageData id = img.getImageData();
         img.dispose();
-        int c;
+        int column;
 
         for (int i = 0; i < MAX_CHARS; i++) {
             // Create the row in the table by creating
             // a TableItem and setting text for each
             // column
-            c = 0;
+            column = 0;
 
             TableItem item = new TableItem(table, SWT.NONE);
 
+            int pos;
             if ((i < 33) || (i > 254)) {
-                img = new Image(Display.getCurrent(), getAsciiPicture(id, 255));
+                pos = 255;
             } else {
-                img = new Image(Display.getCurrent(), getAsciiPicture(id, i));
+                pos = i;
+            }
+            var key = "%s.%d".formatted(AsciiDialog.class.getSimpleName(), pos);
+            var imageRegistry = Activator.getDefault().getImageRegistry();
+            img = imageRegistry.get(key);
+            if (img == null) {
+                img = new Image(Display.getCurrent(), getAsciiPicture(id, pos));
+                imageRegistry.put(key, img);
             }
 
-            item.setImage(c++, img);
-            item.setText(c++, Integer.toString(i));
-            item.setText(c++,
+            item.setImage(column++, img);
+            item.setText(column++, Integer.toString(i));
+            item.setText(column++,
                     fillZero(Integer.toHexString(i).toUpperCase(), 2));
-            item.setText(c++, Integer.toOctalString(i));
-            item.setText(c++, fillZero(Integer.toBinaryString(i), 8));
-            item.setText(c++, i < CHAR_NAMES.length ? CHAR_NAMES[i] : "");
+            item.setText(column++, Integer.toOctalString(i));
+            item.setText(column++, fillZero(Integer.toBinaryString(i), 8));
+            item.setText(column++, i < CHAR_NAMES.length ? CHAR_NAMES[i] : "");
         }
 
         // Now that we've set the text into the columns,
