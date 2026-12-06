@@ -2,6 +2,9 @@ package at.laplace.tmpxplugin.scanner;
 
 public class Parser {
     
+    protected static final boolean SKIP_WHITESPACE_TOKEN = true;
+    protected static final boolean KEEP_WHITESPACE_TOKEN = false;
+    
     final StringScanner scanner;
     final TokenRingBufferFactory tokenRingBuffer;
     final TmpScanner<Token> tokenizer;
@@ -18,14 +21,19 @@ public class Parser {
     }
     
     protected void init(String line) {
+        init(line, SKIP_WHITESPACE_TOKEN);
+    }
+    
+    protected void init(String line, boolean skipWhitespace) {
         scanner.setLine(line);
-        la = evaluate(true);
-        next(); // read look ahead token
+        la = evaluate(skipWhitespace);
+        next(skipWhitespace); // read look ahead token
     }
 
     private Token evaluate(boolean skipWhitespace) {
         var token = tokenizer.evaluate(scanner);
         token.column = tokenizer.getTokenColumn();
+        token.logicalColumn = tokenizer.getTokenLogicalColumn();
         
         if (!skipWhitespace || token.type != TokenType.WHITESPACE) {
             return token;
@@ -34,11 +42,12 @@ public class Parser {
         
         token = tokenizer.evaluate(scanner);
         token.column = tokenizer.getTokenColumn();
+        token.logicalColumn = tokenizer.getTokenLogicalColumn();
         return token;
     }
 
     protected void next() {
-        next(true);
+        next(SKIP_WHITESPACE_TOKEN);
     }
     
     protected void next(boolean skipWhitespace) {

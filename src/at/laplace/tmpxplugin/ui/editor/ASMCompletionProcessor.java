@@ -65,9 +65,11 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
     private static Image labelImage;
     private static Image macroImage;
     private static Image defaultImage;
-    private static Image procedureImage;
+    private static Image blockImage;
     private static List<String> directives;
     private static List<String> instructions;
+
+    private PrefixExtractor extractor;
 
     static {
         labelImage = new Image(Display.getCurrent(),
@@ -76,15 +78,25 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
                 Activator.getFilePathFromPlugin("tree_macro.gif"));
         defaultImage = new Image(Display.getCurrent(),
                 Activator.getFilePathFromPlugin("tree_default.gif"));
-        procedureImage = new Image(Display.getCurrent(),
+        blockImage = new Image(Display.getCurrent(),
                 Activator.getFilePathFromPlugin("tree_block.gif"));
+
         directives = new ArrayList<String>();
-        for (String key : ASMInstructionSet.getDirectives().keySet()) {
-            directives.add(key.substring(1) + " ");
+        for (var directive : ASMInstructionSet.getDirectives().values()) {
+            var name = directive.name().substring(1);
+            if (directive.hasArguments()) {
+                name += " ";
+            }
+            directives.add(name);
         }
+
         instructions = new ArrayList<String>();
-        for (String key : ASMInstructionSet.getInstructions().keySet()) {
-            instructions.add(key + " ");
+        for (var instruction : ASMInstructionSet.getInstructions().values()) {
+            var name = instruction.name();
+            if (instruction.hasArguments()) {
+                name += " ";
+            }
+            instructions.add(name);
         }
     }
 
@@ -97,6 +109,7 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
         this.editor = editor;
         templateStore = Activator.getTemplateStore();
         contextType = ASMTemplateContextType.DEFAULT;
+        extractor = new PrefixExtractor();
     }
 
     /**
@@ -112,16 +125,12 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
         if (selection.getOffset() != offset) {
             selectionOffset = selection.getOffset();
         }
-
-        Prefix prefixType = getPrefix(viewer, selectionOffset);
-
-        String prefix = prefixType.prefix();
-
-        Region region = new Region(selectionOffset - prefix.length(),
-                prefix.length() + selection.getLength());
+        
+        Prefix prefix = getPrefix(viewer, selectionOffset);
+        Region region = new Region(prefix.offset(), prefix.getLength());
 
         ICompletionProposal[] keyWordsProposals = computeWordProposals(viewer,
-                region, prefixType, offset);
+                region, prefix);
 
         return keyWordsProposals;
     }
@@ -133,65 +142,57 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
      *            The viewer.
      * @param region
      *            The region.
-     * @param prefixType
+     * @param prefix
      *            The prefix.
-     * @param cursorOffset
-     *            The offset of the cursor.
      * 
      * @return A list of the word proposal.
      */
     private ICompletionProposal[] computeWordProposals(ITextViewer viewer,
-            Region region, Prefix prefixType, int cursorOffset) {
+            Region region, Prefix prefix) {
         ArrayList<ICompletionProposal> proposalList = new ArrayList<ICompletionProposal>();
 
         int offset = region.getOffset();
-        String smprefix = prefixType.prefix().toLowerCase();
+        String smprefix = prefix.prefix().toLowerCase();
 
-        SymbolTree outline = editor != null ? editor.getSymbolTree() : null;
-        /* Add things from outline, which is constantly updated */
-        if (prefixType.type() != PrefixType.DIRECTIVE && outline != null) {
+        SymbolTree localSymbols = editor != null ? editor.getSymbolTree()
+                : null;
+
+        if (prefix.hasType(PrefixType.LABEL) && localSymbols != null) {
             addToProposalList(region, proposalList, offset, smprefix,
-                    outline.getChildren(TreeObjectType.LABEL), null,
+                    localSymbols.getChildren(TreeObjectType.CONST), null,
+                    defaultImage);
+
+            addToProposalList(region, proposalList, offset, smprefix,
+                    localSymbols.getChildren(TreeObjectType.BLOCK), null,
+                    blockImage);
+
+            addToProposalList(region, proposalList, offset, smprefix,
+                    localSymbols.getChildren(TreeObjectType.LABEL), null,
                     labelImage);
         }
 
-        if (prefixType.type() == PrefixType.UNKNOWN) {
-            if (outline != null) {
-                List<String> macros = new ArrayList<String>();
-                List<String> tempMacros = outline
-                        .getChildren(TreeObjectType.MACRO);
-                for (String m : tempMacros) {
-                    macros.add(m); // TODO prefix "#" required?
-                }
-                addToProposalList(region, proposalList, offset, smprefix,
-                        macros, null, macroImage);
-            }
+        if (prefix.hasType(PrefixType.MACRO_CALL) && localSymbols != null) {
+            addToProposalList(region, proposalList, offset, smprefix,
+                    localSymbols.getChildren(TreeObjectType.MACRO), null,
+                    macroImage);
+        }
 
+        if (prefix.hasType(PrefixType.INSTRUCTION)) {
             addToProposalList(region, proposalList, offset, smprefix,
                     instructions, null, defaultImage);
+        }
 
-            if (outline != null) {
-                addToProposalList(region, proposalList, offset, smprefix,
-                        outline.getChildren(TreeObjectType.CONST), null,
-                        defaultImage);
-            }
-
-            if (outline != null) {
-                addToProposalList(region, proposalList, offset, smprefix,
-                        outline.getChildren(TreeObjectType.BLOCK), null,
-                        procedureImage);
-            }
-
-            addToProposalList(region, proposalList, offset, smprefix,
-                    ASMInstructionSet.getBlocks().keySet(), null, defaultImage);
-
+        if (prefix.hasType(PrefixType.LABEL)
+                || prefix.hasType(PrefixType.MACRO_CALL)) {
             var input = editor.getEditorInput();
             var file = input.getAdapter(IFile.class);
             if (file != null) {
                 addDependencyItems(region, proposalList, offset, smprefix,
-                        prefixType, file);
+                        prefix, file);
             }
-        } else if (prefixType.type() == PrefixType.DIRECTIVE) {
+        }
+
+        if (prefix.hasType(PrefixType.DIRECTIVE)) {
             addToProposalList(region, proposalList, offset, smprefix,
                     directives, null, defaultImage);
         }
@@ -202,7 +203,8 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
             return null;
         }
 
-        return proposalList.toArray(new ICompletionProposal[0]);
+        return proposalList
+                .toArray(new ICompletionProposal[proposalList.size()]);
     }
 
     protected void addDependencyItems(Region region,
@@ -215,11 +217,16 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
         }
 
         SymbolKind[] symbolKinds;
-        if (prefixType.type() == PrefixType.LABEL) {
-            symbolKinds = new SymbolKind[] { SymbolKind.LABEL };
+        if (prefixType.hasType(PrefixType.LABEL)) {
+            symbolKinds = new SymbolKind[] { 
+                    SymbolKind.CONST, 
+                    SymbolKind.BLOCK,
+                    SymbolKind.LABEL };
+        } else if (prefixType.hasType(PrefixType.MACRO_CALL)) {
+            symbolKinds = new SymbolKind[] { SymbolKind.MACRO };
         } else {
-            symbolKinds = new SymbolKind[] { SymbolKind.LABEL, SymbolKind.MACRO,
-                    SymbolKind.CONST, SymbolKind.BLOCK };
+            symbolKinds = new SymbolKind[] { SymbolKind.CONST, SymbolKind.BLOCK,
+                    SymbolKind.LABEL, SymbolKind.MACRO };
         }
         SymbolTable.lookup(project, symbolKinds, (file, kind, symbols) -> {
             if (currentFile.equals(file)) {
@@ -238,7 +245,7 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
     public Image imageForSymbolKind(SymbolKind kind) {
         switch (kind) {
         case BLOCK:
-            return procedureImage;
+            return blockImage;
         case LABEL:
             return labelImage;
         case MACRO:
@@ -259,12 +266,7 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
         for (String label : labels) {
 
             if (label.toLowerCase().startsWith(smprefix)) {
-
-                int cursorpos = label.indexOf('(') + 1;
-                if (cursorpos == 0 || label.indexOf(')') == cursorpos) {
-                    cursorpos = label.length();
-                }
-
+                int cursorpos = label.length();
                 var displayString = source == null ? label
                         : "%s [%s]".formatted(label, source);
                 proposalList.add(new CompletionProposal(label, offset,
@@ -345,9 +347,11 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
             var region = document.getLineInformationOfOffset(offset);
             var line = document.get(region.getOffset(), region.getLength());
             offset = offset - region.getOffset();
-            return PrefixExtractor.extract(line, offset);
+            var prefix = extractor.extract(line, offset);
+            var lineOffset = region.getOffset();
+            return new Prefix(lineOffset + prefix.offset(), prefix.prefix(), prefix.mask());
         } catch (BadLocationException e) {
-            return new Prefix("", PrefixType.UNKNOWN);
+            return new Prefix(offset, "", PrefixType.UNKNOWN);
         }
     }
 

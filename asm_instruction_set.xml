@@ -26,171 +26,171 @@
 <sets>
   
 <!-- standard 6502 op codes --> 
-<instruction command="adc" description="ADC (ADd with Carry) - Affects Flags: S V Z C" />
-<instruction command="adc.z" description="ADC (ADd with Carry) - Affects Flags: S V Z C" />
-<instruction command="adc.zp" description="ADC (ADd with Carry) - Affects Flags: S V Z C" />
-<instruction command="and" description="AND (bitwise AND with accumulator) - Affects Flags: S Z" />
-<instruction command="and.z" description="AND (bitwise AND with accumulator) - Affects Flags: S Z" />
-<instruction command="and.zp" description="AND (bitwise AND with accumulator) - Affects Flags: S Z" />
-<instruction command="asl" description="ASL (Arithmetic Shift Left) - Affects Flags: S Z C" />
-<instruction command="asl.z" description="ASL (Arithmetic Shift Left) - Affects Flags: S Z C" />
-<instruction command="asl.zp" description="ASL (Arithmetic Shift Left) - Affects Flags: S Z C" />
-<instruction kind="branch" command="bcc" description="BCC (Branch on Carry Clear) - Affect Flags: none" />
-<instruction kind="branch" command="bcs" description="BCS (Branch on Carry Set) - Affect Flags: none" />
-<instruction kind="branch" command="beq" description="BEQ (Branch on EQual) - Affect Flags: none" />
-<instruction command="bit" description="BIT (test BITs) - Affects Flags: N V Z " />
-<instruction command="bit.z" description="BIT (test BITs) - Affects Flags: N V Z " />
-<instruction command="bit.zp" description="BIT (test BITs) - Affects Flags: N V Z " />
-<instruction kind="branch" command="bmi" description="BMI (Branch on MInus) - Affect Flags: none" />
-<instruction kind="branch" command="bne" description="BNE (Branch on Not Equal) - Affect Flags: none" />
-<instruction kind="branch" command="bpl" description="BPL (Branch on PLus) - Affect Flags: none" />
-<instruction command="brk" description="BRK (BReaK) - Affects Flags: B" />
-<instruction kind="branch" command="bvc" description="BVC (Branch on oVerflow Clear) - Affect Flags: none" />
-<instruction kind="branch" command="bvs" description="BVS (Branch on oVerflow Set) - Affect Flags: none" />
-<instruction command="clc" description="CLC (CLear Carry)" />
-<instruction command="cld" description="CLD (CLear Decimal)" />
-<instruction command="cli" description="CLI (CLear Interrupt)" />
-<instruction command="clv" description="CLV (CLear oVerflow)" />
-<instruction command="cmp" description="CMP (CoMPare accumulator) - Affects Flags: S Z C" />
-<instruction command="cmp.z" description="CMP (CoMPare accumulator) - Affects Flags: S Z C" />
-<instruction command="cmp.zp" description="CMP (CoMPare accumulator) - Affects Flags: S Z C" />
-<instruction command="cpx" description="CPX (ComPare X register) - Affects Flags: S Z C" />
-<instruction command="cpx.z" description="CPX (ComPare X register) - Affects Flags: S Z C" />
-<instruction command="cpx.zp" description="CPX (ComPare X register) - Affects Flags: S Z C" />
-<instruction command="cpy" description="CPY (ComPare Y register) - Affects Flags: S Z C" />
-<instruction command="cpy.z" description="CPY (ComPare Y register) - Affects Flags: S Z C" />
-<instruction command="cpy.zp" description="CPY (ComPare Y register) - Affects Flags: S Z C" />
-<instruction command="dec" description="DEC (DECrement memory) - Affects Flags: S Z" />
-<instruction command="dec.z" description="DEC (DECrement memory) - Affects Flags: S Z" />
-<instruction command="dec.zp" description="DEC (DECrement memory) - Affects Flags: S Z" />
-<instruction command="dex" description="DEX (DEcrement X) - Affect Flags: S Z" />
-<instruction command="dey" description="DEY (DEcrement Y) - Affect Flags: S Z" />
-<instruction command="eor" description="EOR (bitwise Exclusive OR) - Affects Flags: S Z" />
-<instruction command="eor.z" description="EOR (bitwise Exclusive OR) - Affects Flags: S Z" />
-<instruction command="eor.zp" description="EOR (bitwise Exclusive OR) - Affects Flags: S Z" />
-<instruction command="inc" description="INC (INCrement memory) - Affects Flags: S Z" />
-<instruction command="inc.z" description="INC (INCrement memory) - Affects Flags: S Z" />
-<instruction command="inc.zp" description="INC (INCrement memory) - Affects Flags: S Z" />
-<instruction command="inx" description="INX (INcrement X) - Affect Flags: S Z" />
-<instruction command="iny" description="INY (INcrement Y) - Affect Flags: S Z" />
-<instruction kind="branch" command="jmp" description="JMP (JuMP) - Affects Flags: none" />
-<instruction kind="branch" command="jsr" description="JSR (Jump to SubRoutine) - Affects Flags: none" />
-<instruction command="lda" description="LDA (LoaD Accumulator) - Affects Flags: S Z" />
-<instruction command="lda.z" description="LDA (LoaD Accumulator) - Affects Flags: S Z" />
-<instruction command="lda.zp" description="LDA (LoaD Accumulator) - Affects Flags: S Z" />
-<instruction command="ldx" description="LDX (LoaD X register) - Affects Flags: S Z" />
-<instruction command="ldx.z" description="LDX (LoaD X register) - Affects Flags: S Z" />
-<instruction command="ldx.zp" description="LDX (LoaD X register) - Affects Flags: S Z" />
-<instruction command="ldy" description="LDY (LoaD Y register) - Affects Flags: S Z" />
-<instruction command="ldy.z" description="LDY (LoaD Y register) - Affects Flags: S Z" />
-<instruction command="ldy.zp" description="LDY (LoaD Y register) - Affects Flags: S Z" />
-<instruction command="lsr" description="LSR (Logical Shift Right) - Affects Flags: S Z C" />
-<instruction command="lsr.z" description="LSR (Logical Shift Right) - Affects Flags: S Z C" />
-<instruction command="lsr.zp" description="LSR (Logical Shift Right) - Affects Flags: S Z C" />
-<instruction command="nop" description="NOP (No OPeration) - Affects Flags: none" />
-<instruction command="ora" description="ORA (bitwise OR with Accumulator) - Affects Flags: S Z" />
-<instruction command="ora.z" description="ORA (bitwise OR with Accumulator) - Affects Flags: S Z" />
-<instruction command="ora.zp" description="ORA (bitwise OR with Accumulator) - Affects Flags: S Z" />
-<instruction command="pha" description="PHA (PusH Accumulator)" />
-<instruction command="php" description="PHP (PusH Processor status)" />                                                                         
-<instruction command="pla" description="PLA (PuLl Accumulator)" />
-<instruction command="plp" description="PLP (PuLl Processor status)" />
-<instruction command="rol" description="ROL (ROtate Left) - Affects Flags: S Z C" />
-<instruction command="rol.z" description="ROL (ROtate Left) - Affects Flags: S Z C" />
-<instruction command="rol.zp" description="ROL (ROtate Left) - Affects Flags: S Z C" />
-<instruction command="ror" description="ROR (ROtate Right) - Affects Flags: S Z     C" />
-<instruction command="ror.z" description="ROR (ROtate Right) - Affects Flags: S Z   C" />
-<instruction command="ror.zp" description="ROR (ROtate Right) - Affects Flags: S Z  C" />
-<instruction command="rti" description="RTI (ReTurn from Interrupt) - Affects Flags: all" />
-<instruction command="rts" description="RTS (ReTurn from Subroutine) - Affects Flags: none" />
-<instruction command="sbc" description="SBC (SuBtract with Carry) - Affects Flags: S V Z C" />
-<instruction command="sbc.z" description="SBC (SuBtract with Carry) - Affects Flags: S V Z C" />
-<instruction command="sbc.zp" description="SBC (SuBtract with Carry) - Affects Flags: S V Z C" />
-<instruction command="sec" description="SEC (SEt Carry)" />
-<instruction command="sed" description="SED (SEt Decimal)" />
-<instruction command="sei" description="SEI (SEt Interrupt)" />
-<instruction command="sta" description="STA (STore Accumulator) - Affects Flags: none" />
-<instruction command="sta.z" description="STA (STore Accumulator) - Affects Flags: none" />
-<instruction command="sta.zp" description="STA (STore Accumulator) - Affects Flags: none" />
-<instruction command="stx" description="STX (STore X register) - Affects Flags: none" />
-<instruction command="stx.z" description="STX (STore X register) - Affects Flags: none" />
-<instruction command="stx.zp" description="STX (STore X register) - Affects Flags: none" />
-<instruction command="sty" description="STY (STore Y register) - Affects Flags: none" />
-<instruction command="sty.z" description="STY (STore Y register) - Affects Flags: none" />
-<instruction command="sty.zp" description="STY (STore Y register) - Affects Flags: none" />
-<instruction command="tax" description="TAX (Transfer A to X)" />
-<instruction command="tay" description="TAY (Transfer A to Y)" />
-<instruction command="tsx" description="TSX (Transfer Stack ptr to X)" />
-<instruction command="txa" description="TXA (Transfer X to A)" />
-<instruction command="txs" description="TXS (Transfer X to Stack ptr)" />
-<instruction command="tya" description="TYA (Transfer Y to A)" />
+<instruction name="adc" args="true" description="ADC (ADd with Carry) - Affects Flags: S V Z C" />
+<instruction name="adc.z" args="true" description="ADC (ADd with Carry) - Affects Flags: S V Z C" />
+<instruction name="adc.zp" args="true" description="ADC (ADd with Carry) - Affects Flags: S V Z C" />
+<instruction name="and" args="true" description="AND (bitwise AND with accumulator) - Affects Flags: S Z" />
+<instruction name="and.z" args="true" description="AND (bitwise AND with accumulator) - Affects Flags: S Z" />
+<instruction name="and.zp" args="true" description="AND (bitwise AND with accumulator) - Affects Flags: S Z" />
+<instruction name="asl" args="true" description="ASL (Arithmetic Shift Left) - Affects Flags: S Z C" />
+<instruction name="asl.z" args="true" description="ASL (Arithmetic Shift Left) - Affects Flags: S Z C" />
+<instruction name="asl.zp" args="true" description="ASL (Arithmetic Shift Left) - Affects Flags: S Z C" />
+<instruction kind="branch" name="bcc" args="true" description="BCC (Branch on Carry Clear) - Affect Flags: none" />
+<instruction kind="branch" name="bcs" args="true" description="BCS (Branch on Carry Set) - Affect Flags: none" />
+<instruction kind="branch" name="beq" args="true" description="BEQ (Branch on EQual) - Affect Flags: none" />
+<instruction name="bit" args="true" description="BIT (test BITs) - Affects Flags: N V Z " />
+<instruction name="bit.z" args="true" description="BIT (test BITs) - Affects Flags: N V Z " />
+<instruction name="bit.zp" args="true" description="BIT (test BITs) - Affects Flags: N V Z " />
+<instruction kind="branch" name="bmi" args="true" description="BMI (Branch on MInus) - Affect Flags: none" />
+<instruction kind="branch" name="bne" args="true" description="BNE (Branch on Not Equal) - Affect Flags: none" />
+<instruction kind="branch" name="bpl" args="true" description="BPL (Branch on PLus) - Affect Flags: none" />
+<instruction name="brk" description="BRK (BReaK) - Affects Flags: B" />
+<instruction kind="branch" name="bvc" args="true" description="BVC (Branch on oVerflow Clear) - Affect Flags: none" />
+<instruction kind="branch" name="bvs" args="true" description="BVS (Branch on oVerflow Set) - Affect Flags: none" />
+<instruction name="clc" description="CLC (CLear Carry)" />
+<instruction name="cld" description="CLD (CLear Decimal)" />
+<instruction name="cli" description="CLI (CLear Interrupt)" />
+<instruction name="clv" description="CLV (CLear oVerflow)" />
+<instruction name="cmp" args="true" description="CMP (CoMPare accumulator) - Affects Flags: S Z C" />
+<instruction name="cmp.z" args="true" description="CMP (CoMPare accumulator) - Affects Flags: S Z C" />
+<instruction name="cmp.zp" args="true" description="CMP (CoMPare accumulator) - Affects Flags: S Z C" />
+<instruction name="cpx" args="true" description="CPX (ComPare X register) - Affects Flags: S Z C" />
+<instruction name="cpx.z" args="true" description="CPX (ComPare X register) - Affects Flags: S Z C" />
+<instruction name="cpx.zp" args="true" description="CPX (ComPare X register) - Affects Flags: S Z C" />
+<instruction name="cpy" args="true" description="CPY (ComPare Y register) - Affects Flags: S Z C" />
+<instruction name="cpy.z" args="true" description="CPY (ComPare Y register) - Affects Flags: S Z C" />
+<instruction name="cpy.zp" args="true" description="CPY (ComPare Y register) - Affects Flags: S Z C" />
+<instruction name="dec" args="true" description="DEC (DECrement memory) - Affects Flags: S Z" />
+<instruction name="dec.z" args="true" description="DEC (DECrement memory) - Affects Flags: S Z" />
+<instruction name="dec.zp" args="true" description="DEC (DECrement memory) - Affects Flags: S Z" />
+<instruction name="dex" description="DEX (DEcrement X) - Affect Flags: S Z" />
+<instruction name="dey" description="DEY (DEcrement Y) - Affect Flags: S Z" />
+<instruction name="eor" args="true" description="EOR (bitwise Exclusive OR) - Affects Flags: S Z" />
+<instruction name="eor.z" args="true" description="EOR (bitwise Exclusive OR) - Affects Flags: S Z" />
+<instruction name="eor.zp" args="true" description="EOR (bitwise Exclusive OR) - Affects Flags: S Z" />
+<instruction name="inc" args="true" description="INC (INCrement memory) - Affects Flags: S Z" />
+<instruction name="inc.z" args="true" description="INC (INCrement memory) - Affects Flags: S Z" />
+<instruction name="inc.zp" args="true" description="INC (INCrement memory) - Affects Flags: S Z" />
+<instruction name="inx" description="INX (INcrement X) - Affect Flags: S Z" />
+<instruction name="iny" description="INY (INcrement Y) - Affect Flags: S Z" />
+<instruction kind="branch" name="jmp" args="true" description="JMP (JuMP) - Affects Flags: none" />
+<instruction kind="branch" name="jsr" args="true" description="JSR (Jump to SubRoutine) - Affects Flags: none" />
+<instruction name="lda" args="true" description="LDA (LoaD Accumulator) - Affects Flags: S Z" />
+<instruction name="lda.z" args="true" description="LDA (LoaD Accumulator) - Affects Flags: S Z" />
+<instruction name="lda.zp" args="true" description="LDA (LoaD Accumulator) - Affects Flags: S Z" />
+<instruction name="ldx" args="true" description="LDX (LoaD X register) - Affects Flags: S Z" />
+<instruction name="ldx.z" args="true" description="LDX (LoaD X register) - Affects Flags: S Z" />
+<instruction name="ldx.zp" args="true" description="LDX (LoaD X register) - Affects Flags: S Z" />
+<instruction name="ldy" args="true" description="LDY (LoaD Y register) - Affects Flags: S Z" />
+<instruction name="ldy.z" args="true" description="LDY (LoaD Y register) - Affects Flags: S Z" />
+<instruction name="ldy.zp" args="true" description="LDY (LoaD Y register) - Affects Flags: S Z" />
+<instruction name="lsr" description="LSR (Logical Shift Right) - Affects Flags: S Z C" />
+<instruction name="lsr.z" args="true" description="LSR (Logical Shift Right) - Affects Flags: S Z C" />
+<instruction name="lsr.zp" args="true" description="LSR (Logical Shift Right) - Affects Flags: S Z C" />
+<instruction name="nop" description="NOP (No OPeration) - Affects Flags: none" />
+<instruction name="ora" args="true" description="ORA (bitwise OR with Accumulator) - Affects Flags: S Z" />
+<instruction name="ora.z" args="true" description="ORA (bitwise OR with Accumulator) - Affects Flags: S Z" />
+<instruction name="ora.zp" args="true" description="ORA (bitwise OR with Accumulator) - Affects Flags: S Z" />
+<instruction name="pha" description="PHA (PusH Accumulator)" />
+<instruction name="php" description="PHP (PusH Processor status)" />                                                                         
+<instruction name="pla" description="PLA (PuLl Accumulator)" />
+<instruction name="plp" description="PLP (PuLl Processor status)" />
+<instruction name="rol" args="true" description="ROL (ROtate Left) - Affects Flags: S Z C" />
+<instruction name="rol.z" args="true" description="ROL (ROtate Left) - Affects Flags: S Z C" />
+<instruction name="rol.zp" args="true" description="ROL (ROtate Left) - Affects Flags: S Z C" />
+<instruction name="ror" args="true" description="ROR (ROtate Right) - Affects Flags: S Z     C" />
+<instruction name="ror.z" args="true" description="ROR (ROtate Right) - Affects Flags: S Z   C" />
+<instruction name="ror.zp" args="true" description="ROR (ROtate Right) - Affects Flags: S Z  C" />
+<instruction name="rti" description="RTI (ReTurn from Interrupt) - Affects Flags: all" />
+<instruction kind="branch" name="rts" description="RTS (ReTurn from Subroutine) - Affects Flags: none" />
+<instruction name="sbc" args="true" description="SBC (SuBtract with Carry) - Affects Flags: S V Z C" />
+<instruction name="sbc.z" args="true" description="SBC (SuBtract with Carry) - Affects Flags: S V Z C" />
+<instruction name="sbc.zp" args="true" description="SBC (SuBtract with Carry) - Affects Flags: S V Z C" />
+<instruction name="sec" description="SEC (SEt Carry)" />
+<instruction name="sed" description="SED (SEt Decimal)" />
+<instruction name="sei" description="SEI (SEt Interrupt)" />
+<instruction name="sta" args="true" description="STA (STore Accumulator) - Affects Flags: none" />
+<instruction name="sta.z" args="true" description="STA (STore Accumulator) - Affects Flags: none" />
+<instruction name="sta.zp" args="true" description="STA (STore Accumulator) - Affects Flags: none" />
+<instruction name="stx" args="true" description="STX (STore X register) - Affects Flags: none" />
+<instruction name="stx.z" args="true" description="STX (STore X register) - Affects Flags: none" />
+<instruction name="stx.zp" args="true" description="STX (STore X register) - Affects Flags: none" />
+<instruction name="sty" args="true" description="STY (STore Y register) - Affects Flags: none" />
+<instruction name="sty.z" args="true" description="STY (STore Y register) - Affects Flags: none" />
+<instruction name="sty.zp" args="true" description="STY (STore Y register) - Affects Flags: none" />
+<instruction name="tax" description="TAX (Transfer A to X)" />
+<instruction name="tay" description="TAY (Transfer A to Y)" />
+<instruction name="tsx" description="TSX (Transfer Stack ptr to X)" />
+<instruction name="txa" description="TXA (Transfer X to A)" />
+<instruction name="txs" description="TXS (Transfer X to Stack ptr)" />
+<instruction name="tya" description="TYA (Transfer Y to A)" />
 
-<instruction command="ahx" description="Illegal opcode" />
-<instruction command="alr" description="Illegal opcode" />
-<instruction command="anc" description="Illegal opcode" />
-<instruction command="anc2" description="Illegal opcode" />
-<instruction command="arr" description="Illegal opcode" />
-<instruction command="axs" description="Illegal opcode" />
-<instruction command="dcp" description="Illegal opcode" />
-<instruction command="isc" description="Illegal opcode" />
-<instruction command="las" description="Illegal opcode" />
-<instruction command="lax" description="Illegal opcode" />
-<instruction command="rra" description="Illegal opcode" />
-<instruction command="sax" description="Illegal opcode" />
-<instruction command="shx" description="Illegal opcode" />
-<instruction command="shy" description="Illegal opcode" />
-<instruction command="slo" description="Illegal opcode" />
-<instruction command="sre" description="Illegal opcode" />
-<instruction command="tas" description="Illegal opcode" />
-<instruction command="xaa" description="Illegal opcode" />
+<instruction name="ahx" args="true" description="Illegal opcode" />
+<instruction name="alr" args="true" description="Illegal opcode" />
+<instruction name="anc" args="true" description="Illegal opcode" />
+<instruction name="anc2" args="true" description="Illegal opcode" />
+<instruction name="arr" args="true" description="Illegal opcode" />
+<instruction name="axs" args="true" description="Illegal opcode" />
+<instruction name="dcp" args="true" description="Illegal opcode" />
+<instruction name="isc" args="true" description="Illegal opcode" />
+<instruction name="las" args="true" description="Illegal opcode" />
+<instruction name="lax" args="true" description="Illegal opcode" />
+<instruction name="rra" args="true" description="Illegal opcode" />
+<instruction name="sax" args="true" description="Illegal opcode" />
+<instruction name="shx" args="true" description="Illegal opcode" />
+<instruction name="shy" args="true" description="Illegal opcode" />
+<instruction name="slo" args="true" description="Illegal opcode" />
+<instruction name="sre" args="true" description="Illegal opcode" />
+<instruction name="tas" args="true" description="Illegal opcode" />
+<instruction name="xaa" args="true" description="Illegal opcode" />
 
-<instruction kind="branch" command="bra" description="DTV opcode" />
-<instruction command="sac" description="DTV opcode" />
-<instruction command="sir" description="DTV opcode" />   
+<instruction kind="branch" name="bra" args="true" description="DTV opcode" />
+<instruction name="sac" args="true" description="DTV opcode" />
+<instruction name="sir" args="true" description="DTV opcode" />   
   
-<directive field=".byte" description="takes a list of byte values which can be decimal, hex, binary or character constants and produces a table of bytes." />
-<directive field=".word" description="takes a list of word values which can be decimal or hex and produces a table of bytes where the words are arranged in low-byte hi-byte order." />
-<directive field=".rta" description="takes a list of word values which can be decimal or hex and produces a table of bytes where the words are decremented by 1 and set in low-byte hi-byte order; this is useful for doing stack manipulation with e.g. return addresses." />
-<directive field=".text" description="takes a quoted string and converts it into a span of bytes. Characters are converted from ASCII to PETSCII, including any bastest token conversion." />
-<directive field=".null" description="as .text, but the span of bytes is terminated with a null (0) byte." />
-<directive field=".shift" description="as .text, but the last byte has its high-bit set to 1." />
-<directive field=".screen" description="as .text, but the characters are converted into screencodes." />
-<directive field=".repeat" description="produce 1 or more copies of a sequence of 1 or more values." />
+<directive name=".byte" args="true" description="takes a list of byte values which can be decimal, hex, binary or character constants and produces a table of bytes." />
+<directive name=".word" args="true" description="takes a list of word values which can be decimal or hex and produces a table of bytes where the words are arranged in low-byte hi-byte order." />
+<directive name=".rta" args="true" description="takes a list of word values which can be decimal or hex and produces a table of bytes where the words are decremented by 1 and set in low-byte hi-byte order; this is useful for doing stack manipulation with e.g. return addresses." />
+<directive name=".text" args="true" description="takes a quoted string and converts it into a span of bytes. Characters are converted from ASCII to PETSCII, including any bastest token conversion." />
+<directive name=".null" args="true" description="as .text, but the span of bytes is terminated with a null (0) byte." />
+<directive name=".shift" args="true" description="as .text, but the last byte has its high-bit set to 1." />
+<directive name=".screen" args="true" description="as .text, but the characters are converted into screencodes." />
+<directive name=".repeat" args="true" description="produce 1 or more copies of a sequence of 1 or more values." />
 
-<directive kind="branch" field=".if" description="tests value or expression for inequality with zero (same as .ifne)," />
-<directive kind="branch" field=".ifne" description="tests value or expression for inequality with zero (same as .if)." />
-<directive kind="branch" field=".ifeq" description="tests value or expression for equality with zero." />
-<directive kind="branch" field=".ifpl" description="tests value or expression for positive (the condition passes if the evaluated expression is from $0 - $7fff and fails if the evaluated expression is from $8000-$ffff)." />
-<directive kind="branch" field=".ifmi" description="tests value or expression for negative (the condition passes if the evaluated expression is from $8000 - $ffff and fails if the evaluated expression is from $0-$7fff)." />
-<directive kind="branch" field=".endif" description="marks the end of the code block that is assembled when the conditional test is met." />
+<directive kind="branch" name=".if" args="true" description="tests value or expression for inequality with zero (same as .ifne)," />
+<directive kind="branch" name=".ifne" args="true" description="tests value or expression for inequality with zero (same as .if)." />
+<directive kind="branch" name=".ifeq" args="true" description="tests value or expression for equality with zero." />
+<directive kind="branch" name=".ifpl" args="true" description="tests value or expression for positive (the condition passes if the evaluated expression is from $0 - $7fff and fails if the evaluated expression is from $8000-$ffff)." />
+<directive kind="branch" name=".ifmi" args="true" description="tests value or expression for negative (the condition passes if the evaluated expression is from $8000 - $ffff and fails if the evaluated expression is from $0-$7fff)." />
+<directive kind="branch" name=".endif" description="marks the end of the code block that is assembled when the conditional test is met." />
 
-<directive kind="branch" field=".ifdef" description="tests whether a label has been defined, condition passes if it has." />
-<directive kind="branch" field=".ifndef" description="tests whether a label has been defined, condition passes if it has not." />
+<directive kind="branch" name=".ifdef" args="true" description="tests whether a label has been defined, condition passes if it has." />
+<directive kind="branch" name=".ifndef" args="true" description="tests whether a label has been defined, condition passes if it has not." />
 
-<directive kind="block" field=".block" description="starts a code block" />
-<directive kind="block" field=".bend" description="ends a code block" />
+<directive kind="block" name=".block" description="starts a code block" />
+<directive kind="block" name=".bend" description="ends a code block" />
 
-<directive field=".var" description="defines a variable identified by the label preceeding '.var', which is set to the value of the expression following the '.var'." />
+<directive name=".var" args="true" description="defines a variable identified by the label preceeding '.var', which is set to the value of the expression following the '.var'." />
 
-<directive kind="branch" field=".lbl" description="identifies a label that can be referenced by a .goto" />
-<directive kind="branch" field=".goto" description="causes assembler to goto the label referenced and continue assembling from that point on." />
+<directive kind="branch" name=".lbl" args="true" description="identifies a label that can be referenced by a .goto" />
+<directive kind="branch" name=".goto" args="true" description="causes assembler to goto the label referenced and continue assembling from that point on." />
 
-<directive kind="block" field=".macro" description="starts a macro definition that will implicitly treat the expanded code block as though it were enclosed by .block/.bend. around the macro" />
-<directive kind="block" field=".segment" description="starts a macro definition but without any implied block" />
-<directive kind="block" field=".endm" description="ends a macro definition" />
+<directive kind="block" name=".macro" description="starts a macro definition that will implicitly treat the expanded code block as though it were enclosed by .block/.bend. around the macro" />
+<directive kind="block" name=".segment" description="starts a macro definition but without any implied block" />
+<directive kind="block" name=".endm" description="ends a macro definition" />
 
-<directive field=".include" description="load and assemble the specified file" />
-<directive field=".binary" description="load and output bytes from the specified file, optionally skipping bytes at the start of the file" />
-<directive field=".offs" description="change the location that code is assembled to; code will be assembled forward in memory the the value of the expression following .offs" />
+<directive name=".include" args="true" description="load and assemble the specified file" />
+<directive name=".binary" args="true" description="load and output bytes from the specified file, optionally skipping bytes at the start of the file" />
+<directive name=".offs" args="true" description="change the location that code is assembled to; code will be assembled forward in memory the the value of the expression following .offs" />
 
-<directive field=".pron" description="turn on printing" />
-<directive field=".proff" description="turn off printing" />
-<directive field=".hidemac" description="show unexpanded calls" />
-<directive field=".showmac" description="show expanded calls" />
+<directive name=".pron" description="turn on printing" />
+<directive name=".proff" description="turn off printing" />
+<directive name=".hidemac" description="show unexpanded calls" />
+<directive name=".showmac" description="show expanded calls" />
 
-<directive field=".eor" description="followed by some value, with which all code after the .eor is eor'd with." />
-<directive field=".end" description="terminate assembling" />
-<directive field=".bounce" description="try '.bounce 2,256,0,255,1,0,0,100,100,0,0' for a good time." />
+<directive name=".eor" description="followed by some value, with which all code after the .eor is eor'd with." />
+<directive kind="branch" name=".end" args="true" description="terminate assembling" />
+<directive name=".bounce" description="try '.bounce 2,256,0,255,1,0,0,100,100,0,0' for a good time." />
   
 </sets>
 

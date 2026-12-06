@@ -21,7 +21,6 @@
 */
 package at.laplace.tmpxplugin.ui.editor;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -45,16 +44,26 @@ import at.laplace.tmpxplugin.Messages;
  */
 public final class ASMInstructionSet {
 
-    private static final Map<String, String> instructionMap = new TreeMap<>();
-    private static final Map<String, String> directiveMap = new TreeMap<>();
-    private static final Map<String, String> blockMap = new TreeMap<>();
-    // shared by all entries
-    private static final Map<String, String> kindMap = new HashMap<>();
+    private static final String FILE_NAME = "asm_instruction_set.xml";
 
+    private static final String DIRECTIVE_ELEMENT = "directive";
+    private static final String INSTRUCTION_ELEMENT = "instruction";
+
+    private static final String NAME_ATTR = "name";
+    private static final String ARGS_ATTR = "args";
+    private static final String DESCRIPTION_ATTR = "description";
+    private static final String KIND_ATTR = "kind";
+
+    private static final Map<String, Instruction> instructionMap = new TreeMap<>();
+    private static final Map<String, Instruction> directiveMap = new TreeMap<>();
+
+    public record Instruction(String name, boolean hasArguments, String kind, String description) {
+    }
+    
     static {
         loadXMLData();
     }
-    
+
     /**
      * Must not be instantiated.
      */
@@ -62,49 +71,46 @@ public final class ASMInstructionSet {
         // Must not be instantiated.
     }
 
-    public static Map<String, String> getInstructions() {
+    public static Map<String, Instruction> getInstructions() {
         return instructionMap;
     }
 
-    public static Map<String, String> getDirectives() {
+    public static Map<String, Instruction> getDirectives() {
         return directiveMap;
     }
-
-    public static Map<String, String> getBlocks() {
-        return blockMap;
+    
+    public static Instruction getInstruction(String name) {
+        return instructionMap.get(name);
     }
     
-    public static Map<String, String> getKind() {
-        return kindMap;
+    public static Instruction getDirective(String name) {
+        return instructionMap.get(name);
     }
 
     /**
      * Loads the instructions.
      */
     private static void loadXMLData() {
-        try (var stream = Activator.class.getClassLoader().getResourceAsStream("asm_instruction_set.xml")){
+        try (var stream = ASMInstructionSet.class.getClassLoader()
+                .getResourceAsStream(FILE_NAME)) {
             SAXParser parser = SAXParserFactory.newInstance().newSAXParser();
             parser.parse(stream, new DefaultHandler() {
                 public void startElement(String uri, String localName,
                         String qName, Attributes attributes)
                         throws SAXException {
-                    String key = null;
-                    var kind = attributes.getValue("kind");
-                    if (qName.equals("instruction")) {
-                        key = attributes.getValue("command");
-                        instructionMap.put(key,
-                                attributes.getValue("description"));
-                    } else if (qName.equals("directive")) {
-                        key = attributes.getValue("field");
-                        directiveMap.put(key,
-                                attributes.getValue("description"));
-                    } else if (qName.equals("block")) {
-                        key = attributes.getValue("field");
-                        blockMap.put(key,
-                                attributes.getValue("description"));
+                    
+                    var key = attributes.getValue(NAME_ATTR);
+                    var description = attributes.getValue(DESCRIPTION_ATTR); 
+                    var kind = attributes.getValue(KIND_ATTR);
+                    var hasArguments = Boolean.valueOf(attributes.getValue(ARGS_ATTR));
+                    Map<String, Instruction> map = null;
+                    if (qName.equals(INSTRUCTION_ELEMENT)) {
+                        map = instructionMap;
+                    } else if (qName.equals(DIRECTIVE_ELEMENT)) {
+                        map = directiveMap;
                     }
-                    if (key != null && kind != null) {
-                        kindMap.put(key, kind);
+                    if (key != null) {
+                        map.put(key, new Instruction(key, hasArguments, kind, description));
                     }
                 }
             });

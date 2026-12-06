@@ -187,7 +187,9 @@ public class SymbolTree {
     public List<String> getChildren(TreeObjectType type) {
         List<String> list = new ArrayList<String>();
         for (TreeObject child : root.getChildren()) {
-            list.add(child.getName());
+            if (child.getType() == type) {
+                list.add(child.getName());
+            }
         }
         return list;
     }
@@ -298,11 +300,11 @@ public class SymbolTree {
             if (label == null) {
                 return;
             }
-            next(false);
+            next(KEEP_WHITESPACE_TOKEN);
             builder.setLength(0);
             while (t.type != TokenType.EOS && t.type != TokenType.COMMENT) {
                 builder.append(t.text);
-                next(false);
+                next(KEEP_WHITESPACE_TOKEN);
             }
             var value = builder.toString().stripTrailing();
             var displayName = "%s %s %s".formatted(label.name, operator, value);

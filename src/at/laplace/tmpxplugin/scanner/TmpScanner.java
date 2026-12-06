@@ -32,13 +32,13 @@ public class TmpScanner<T> {
     private final ITokenFactory<T> factory;
     private final StringBuilder builder;
     private boolean verbose;
-    private int startColumn;
-    private ICharacterScanner scanner;
+    private int startColumn;    
     // Two Issue: 
     // - dot is the or-operator, or can be the start of a directive (.if).
     // - hash (#) can start a macro expansion (#macro), or are can be the prefix of an argument (lda #10)
-    // 
-    private boolean allowArguments;
+    private LogicalColumn logicalColumn;
+    private LogicalColumn tokenLogicalColumn;
+    private ICharacterScanner scanner;
     
     public TmpScanner(ITokenFactory<T> factory) {
         this.factory = factory;
@@ -58,6 +58,10 @@ public class TmpScanner<T> {
         return startColumn;
     }
     
+    public LogicalColumn getTokenLogicalColumn() {
+        return tokenLogicalColumn;
+    }
+    
     private T token(T token) {
         if (verbose) {
             Activator.getConsole().println("[%d] Token: '%s'".formatted(startColumn,  builder.toString()));
@@ -65,13 +69,24 @@ public class TmpScanner<T> {
         return token;
     }
     
-    public T evaluate(ICharacterScanner scanner) {
+    private void init(ICharacterScanner scanner) {
         this.scanner = scanner;
         reset();
         startColumn = scanner.getColumn();
         if (startColumn == 0) {
-            allowArguments = false;
+            logicalColumn = LogicalColumn.LABEL;
         }
+        tokenLogicalColumn = logicalColumn;
+        
+    }
+    
+    public T evaluate(ICharacterScanner scanner) {
+        init(scanner);
+        startColumn = scanner.getColumn();
+        if (startColumn == 0) {
+            logicalColumn = LogicalColumn.LABEL;
+        }
+        tokenLogicalColumn = logicalColumn;
         if (verbose) {
             Activator.getConsole().println("[%d] evaluate".formatted(startColumn));
         }
@@ -92,7 +107,7 @@ public class TmpScanner<T> {
             return scanComment();
         }
         
-        if (!allowArguments) {
+        if (logicalColumn != LogicalColumn.PARAMETERS) {
             // first try to detect macro-call, instructions and directives
             if (c == '#') {
                 return scanMacroCall();
@@ -135,12 +150,7 @@ public class TmpScanner<T> {
     }
         
     public T scanSymbolFile(ICharacterScanner scanner) {
-        this.scanner = scanner;
-        reset();
-        startColumn = scanner.getColumn();
-        if (startColumn == 0) {
-            allowArguments = false;
-        }
+        init(scanner);
         if (verbose) {
             Activator.getConsole().println("[%d] evaluate".formatted(startColumn));
         }
@@ -297,7 +307,8 @@ public class TmpScanner<T> {
     }
     
     T scanMacroCall() {
-        allowArguments = true;
+        logicalColumn = LogicalColumn.PARAMETERS;
+        tokenLogicalColumn = LogicalColumn.COMMAND;
         int c = read();
         while (isWordPart(c)) {
             append(c);
@@ -317,7 +328,17 @@ public class TmpScanner<T> {
         
         var word = builder.toString();
         if (isInstruction(word) || isDirective(word)) {
-            allowArguments = true;
+            logicalColumn = LogicalColumn.PARAMETERS;
+            tokenLogicalColumn = LogicalColumn.COMMAND;
+        } else if (logicalColumn == LogicalColumn.LABEL) {
+            // first label detected
+            // next 'command' is expected
+            logicalColumn = LogicalColumn.COMMAND;
+        } else if (logicalColumn == LogicalColumn.COMMAND) {
+            // second label detected
+            // next parameters are expected
+            logicalColumn = LogicalColumn.PARAMETERS;
+            tokenLogicalColumn = LogicalColumn.COMMAND;
         }
         return token(getTokenForWord(word));
     }
@@ -353,12 +374,25 @@ public class TmpScanner<T> {
     }
     
     T getTokenForWord(String word) {
-        var kind = ASMInstructionSet.getKind().get(word);        
         if (isInstruction(word)) {
+            var i = ASMInstructionSet.getInstruction(word);
+            var kind = i != null ? i.kind() : null;
             return factory.instruction(kind);
         }
         if (isDirective(word)) {
+            var i = ASMInstructionSet.getDirective(word);
+            var kind = i != null ? i.kind() : null;
             return factory.directive(kind);
+        }
+        // unknown or incomplete instruction or directive?
+        if (tokenLogicalColumn == LogicalColumn.LABEL && word.startsWith(".")) {
+            return factory.directive(null);            
+        }
+        if (tokenLogicalColumn == LogicalColumn.COMMAND) {
+            if (word.startsWith(".")) {
+                return factory.directive(null);
+            }
+            return factory.instruction(null);            
         }
         return factory.label();
     }

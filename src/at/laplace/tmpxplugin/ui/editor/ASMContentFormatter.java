@@ -163,6 +163,11 @@ public class ASMContentFormatter implements IContentFormatter {
             return c != ' ';
         }
 
+        static String getDirectiveKind(String name) {
+            var i = ASMInstructionSet.getDirective(name);
+            return i != null ? i.kind() : null;
+        }
+        
         public void format(String line) {
             init(line);
 
@@ -184,7 +189,7 @@ public class ASMContentFormatter implements IContentFormatter {
             if (t.type == TokenType.INSTRUCTION || t.type == TokenType.DIRECTIVE
                     || t.type == TokenType.MACRO_CALL) {
                 int column = instructionColumn;
-                if (t.type == TokenType.DIRECTIVE && "branch".equals(ASMInstructionSet.getKind().get(t.text))) {
+                if (t.type == TokenType.DIRECTIVE && "branch".equals(getDirectiveKind(t.text))) {
                     column = branchDirectiveColumn;
                 } else if (t.type == TokenType.DIRECTIVE && Directives.VAR.equals(t.text)) {
                     column = varDirectiveColumn;
