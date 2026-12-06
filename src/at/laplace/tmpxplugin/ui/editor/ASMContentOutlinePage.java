@@ -240,11 +240,6 @@ public class ASMContentOutlinePage extends ContentOutlinePage
             return;
         }
 
-        // TODO
-        // if (grouped && bestMatch.group() != null) {
-        // viewer.expandToLevel(bestMatch, 0);
-        // }
-
         viewer.setSelection(new StructuredSelection(bestMatch), true);
     }
 
@@ -276,9 +271,7 @@ public class ASMContentOutlinePage extends ContentOutlinePage
         if (viewer != null && !viewer.getControl().isDisposed()) {
             viewer.setComparator(
                     sortAlphabetically ? alphabeticalComparator : null);
-            if (grouped) {
-                viewer.expandAll();
-            }
+            viewer.expandAll();
         }
     }
 
@@ -294,9 +287,7 @@ public class ASMContentOutlinePage extends ContentOutlinePage
         }
 
         viewer.refresh();
-        if (grouped) {
-            viewer.expandAll();
-        }
+        viewer.expandAll();
     }
 
     /**
