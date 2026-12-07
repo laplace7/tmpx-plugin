@@ -41,7 +41,7 @@ Eclipse plug-in for cross-assembling binaries for the Commodore 64 with Turbo Ma
 * C64 Ultimate for running on hardware.
 
 ## Installation
-Either download the ZIP file from [GitHub Downloads](https://github.com/laplace7/tmpx-plugin/downloads), or clone the repository from GitHub, build it, and export it in Eclipse. Place the resulting JAR into the `dropins` directory of your Eclipse installation.
+Either download the ZIP file from [GitHub Downloads](https://github.com/laplace7/tmpx-plugin/releases), or clone the repository from GitHub, build it, and export it in Eclipse. Place the resulting JAR into the `dropins` directory of your Eclipse installation.
 
 ## Usage
 Install the plug-in (see above) and create a new TMP Assembler project.
