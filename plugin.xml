@@ -291,6 +291,16 @@ main
                 style="push">
              <visibleWhen checkEnabled="true"/>
           </command>
+          <command
+                commandId="at.laplace.tmpxplugin.toggle.comment"
+                label="%command.toggleComment.name"
+                style="push">
+          </command>
+          <command
+                commandId="at.laplace.tmpxplugin.trigger.build"
+                label="%command.triggerBuild.name"
+                style="push">
+          </command>
        </menuContribution>
    </extension>
    <extension
