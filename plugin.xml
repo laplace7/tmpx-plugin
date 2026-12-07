@@ -176,25 +176,39 @@
       </actionSet>
    </extension>
    <extension
-         point="org.eclipse.ui.contexts">
-      <context
-            id="at.laplace.tmpxplugin.editorScope"
-            name="%context.scope"
-            parentId="org.eclipse.ui.textEditorScope">
-      </context>
-   </extension> 
-   <extension
-         point="org.eclipse.ui.editors">
-      <editor
-            class="at.laplace.tmpxplugin.ui.editor.ASMEditor"
-            contributorClass="org.eclipse.ui.editors.text.TextEditorActionContributor"
-            default="true"
-            extensions="asm, inc, s, sym"
-            icon="icons/16/asm.gif"
-            id="at.laplace.tmpxplugin.AsmEditor"
-            name="%editor.name">
-              <contentTypeBinding contentTypeId="at.laplace.tmpxplugin.asm.contenttype" />
-            </editor>
+         point="org.eclipse.ui.bindings">
+      <key
+            commandId="at.laplace.tmpxplugin.toggle.comment"
+            contextId="at.laplace.tmpxplugin.editorScope"
+            schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
+            sequence="M1+M2+C"/>
+      <key
+            commandId="at.laplace.tmpxplugin.toggle.comment"
+            contextId="at.laplace.tmpxplugin.editorScope"
+            schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
+            sequence="M1+7"/>
+      <key
+            commandId="at.laplace.tmpxplugin.toggle.comment"
+            contextId="at.laplace.tmpxplugin.editorScope"
+            schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
+            sequence="M1+/"/>
+       <key
+            commandId="at.laplace.tmpxplugin.trigger.build"
+            contextId="at.laplace.tmpxplugin.editorScope"
+            schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
+      	    sequence="M3+F11"/>
+       <key
+             commandId="at.laplace.tmpxplugin.openDeclaration"
+             contextId="at.laplace.tmpxplugin.editorScope"
+             schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
+             sequence="F3">
+       </key>
+       <key
+             commandId="at.laplace.tmpxplugin.edit.text.format"
+             contextId="at.laplace.tmpxplugin.editorScope"
+             schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
+             sequence="M1+M2+F">
+       </key>
    </extension>
    <extension
          point="org.eclipse.ui.commands">
@@ -214,6 +228,27 @@
              id="at.laplace.tmpxplugin.edit.text.format"
              name="%command.format.name">
       </command>
+   </extension>
+   <extension
+         point="org.eclipse.ui.contexts">
+      <context
+            id="at.laplace.tmpxplugin.editorScope"
+            name="%context.scope"
+            parentId="org.eclipse.ui.textEditorScope">
+      </context>
+   </extension> 
+   <extension
+         point="org.eclipse.ui.editors">
+      <editor
+            class="at.laplace.tmpxplugin.ui.editor.ASMEditor"
+            contributorClass="org.eclipse.ui.editors.text.TextEditorActionContributor"
+            default="true"
+            extensions="asm, inc, s, sym"
+            icon="icons/16/asm.gif"
+            id="at.laplace.tmpxplugin.AsmEditor"
+            name="%editor.name">
+              <contentTypeBinding contentTypeId="at.laplace.tmpxplugin.asm.contenttype" />
+            </editor>
    </extension>
    <extension
          point="org.eclipse.ui.editors.templates">
@@ -399,41 +434,6 @@ main
             id="at.laplace.tmpxplugin.preferences.codeFormatter"
             name="%preferences.codeFormatter.name">
       </page>
-   </extension>
-   <extension
-         point="org.eclipse.ui.bindings">
-      <key
-            commandId="at.laplace.tmpxplugin.toggle.comment"
-            contextId="at.laplace.tmpxplugin.editorScope"
-            schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
-            sequence="M1+M2+C"/>
-      <key
-            commandId="at.laplace.tmpxplugin.toggle.comment"
-            contextId="at.laplace.tmpxplugin.editorScope"
-            schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
-            sequence="M1+7"/>
-      <key
-            commandId="at.laplace.tmpxplugin.toggle.comment"
-            contextId="at.laplace.tmpxplugin.editorScope"
-            schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
-            sequence="M1+/"/>
-       <key
-            commandId="at.laplace.tmpxplugin.trigger.build"
-            contextId="at.laplace.tmpxplugin.editorScope"
-            schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
-      	    sequence="M3+F11"/>
-       <key
-             commandId="at.laplace.tmpxplugin.openDeclaration"
-             contextId="at.laplace.tmpxplugin.editorScope"
-             schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
-             sequence="F3">
-       </key>
-       <key
-             commandId="at.laplace.tmpxplugin.edit.text.format"
-             contextId="at.laplace.tmpxplugin.editorScope"
-             schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
-             sequence="M1+M2+F">
-       </key>
    </extension>
    <extension
          point="org.eclipse.ui.perspectives">
