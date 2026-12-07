@@ -2,6 +2,7 @@ package at.laplace.tmpxplugin.symbols;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 import org.eclipse.core.runtime.Status;
 import org.eclipse.jface.text.BadLocationException;
@@ -42,6 +43,29 @@ public class SymbolTree {
         ScopeTreeObject scopeObject;
     }
     
+    public List<String> getSymbolsInScope(int offset, Predicate<TreeObjectType> predicate) {
+        var symbols = new ArrayList<String>();
+        var object = findNearest(offset);
+        if (object == null) {
+            return symbols;
+        }
+        
+        if (object != root && !object.contains(offset)) {
+            object = object.getParent();
+        }
+        
+        while (object != null) {
+            for (var child : object.getChildrenList()) {
+                if (predicate.test(child.getType())) {
+                    symbols.add(child.getName());
+                }
+            }
+            object = object.getParent();
+        };
+            
+        return symbols;
+    }
+    
     public TreeObject findNearest(int offset) {
         final NearestClosure closure = new NearestClosure();
         var exactMatch = accept(root, (item) -> {
@@ -56,8 +80,8 @@ public class SymbolTree {
         });
         if (exactMatch != null) {
             return exactMatch;
-        }
-        return closure.scopeObject;
+        }        
+        return closure.scopeObject == null ? root : closure.scopeObject;
     }
     
     private static boolean contains(TreeObject object, int offset) {
@@ -183,16 +207,6 @@ public class SymbolTree {
             fillGroups(child, groups, types);
         }
     }
-    
-    public List<String> getChildren(TreeObjectType type) {
-        List<String> list = new ArrayList<String>();
-        for (TreeObject child : root.getChildren()) {
-            if (child.getType() == type) {
-                list.add(child.getName());
-            }
-        }
-        return list;
-    }
 
     /**
      * Parse the new input and build up the tree.
@@ -309,12 +323,14 @@ public class SymbolTree {
             var value = builder.toString().stripTrailing();
             var displayName = "%s %s %s".formatted(label.name, operator, value);
             var object = new TreeObject2(label.name, displayName, TreeObjectType.CONST);
+            object.setParent(scope.container);
             object.setPosition(new Position(label.offset, label.name.length()));
             scope.container.addChild(object);
         }
         
         private void appendMacro(Label label, Token token, int lineOffset) {
             var macro = new ScopeTreeObject(label != null ? label.name : "<Unnamed>", TreeObjectType.MACRO);
+            macro.setParent(scope.container);
             if (label == null) {
                 macro.setPosition(new Position(lineOffset + token.column, token.text.length()));
             } else {
@@ -330,6 +346,7 @@ public class SymbolTree {
         
         private void appendBlock(Label label, Token token, int lineOffset) {
             var block = new ScopeTreeObject(label != null ? label.name : "<Unnamed>", TreeObjectType.BLOCK);
+            block.setParent(scope.container);
             if (label == null) {
                 block.setPosition(new Position(lineOffset + token.column, token.text.length()));
             } else {
@@ -342,8 +359,9 @@ public class SymbolTree {
         public void appendPending() {
             for (var label : pendingLabels) {
                 var object = new TreeObject(label.name, TreeObjectType.LABEL);
+                object.setParent(scope.container);
                 object.setPosition(new Position(label.offset, label.name.length()));
-                scope.container.addChild(object);                
+                scope.container.addChild(object);
             }
             pendingLabels.clear();
         }
@@ -375,6 +393,11 @@ public class SymbolTree {
 
         public ScopeTreeObject(String name, TreeObjectType type) {
             super(name, type);
+        }
+        
+        @Override
+        public boolean contains(int offset) {
+            return getPosition().getOffset() <= offset && offset < endOffset;
         }
 
     }

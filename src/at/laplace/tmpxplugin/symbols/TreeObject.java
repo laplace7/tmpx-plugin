@@ -77,7 +77,7 @@ public class TreeObject {
      * 
      * @return The parent.
      */
-    public Object getParent() {
+    public TreeObject getParent() {
         return parent;
     }
 
@@ -91,6 +91,10 @@ public class TreeObject {
         this.parent = parent;
     }
 
+    public boolean contains(int offset) {
+        return false;
+    }
+    
     /**
      * Get all Children of the TreeObject.
      * 

@@ -160,21 +160,21 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
 
         if (prefix.hasType(PrefixType.LABEL) && localSymbols != null) {
             addToProposalList(region, proposalList, offset, smprefix,
-                    localSymbols.getChildren(TreeObjectType.CONST), null,
+                    localSymbols.getSymbolsInScope(offset, TreeObjectType.CONST::equals), null,
                     constImage);
 
             addToProposalList(region, proposalList, offset, smprefix,
-                    localSymbols.getChildren(TreeObjectType.BLOCK), null,
+                    localSymbols.getSymbolsInScope(offset, TreeObjectType.BLOCK::equals), null,
                     blockImage);
 
             addToProposalList(region, proposalList, offset, smprefix,
-                    localSymbols.getChildren(TreeObjectType.LABEL), null,
+                    localSymbols.getSymbolsInScope(offset, TreeObjectType.LABEL::equals), null,
                     labelImage);
         }
 
         if (prefix.hasType(PrefixType.MACRO_CALL) && localSymbols != null) {
             addToProposalList(region, proposalList, offset, smprefix,
-                    localSymbols.getChildren(TreeObjectType.MACRO), null,
+                    localSymbols.getSymbolsInScope(offset, TreeObjectType.MACRO::equals), null,
                     macroImage);
         }
 
