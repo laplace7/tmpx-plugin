@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Getting Started with Turbo Macro Pro (tmpx)</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #222;
+      margin: 20px;
+      max-width: 820px;
+    }
+    h1 {
+      font-size: 1.7em;
+      border-bottom: 1px solid #ccc;
+      padding-bottom: 6px;
+      margin-top: 0;
+    }
+    h2 {
+      font-size: 1.25em;
+      margin-top: 24px;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 4px;
+    }
+    ol, ul {
+      padding-left: 22px;
+    }
+    li {
+      margin-bottom: 6px;
+    }
+    code {
+      font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+      background-color: #f4f4f4;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-size: 0.95em;
+    }
+    .note {
+      background-color: #f0f6fc;
+      border-left: 4px solid #0969da;
+      padding: 10px 14px;
+      margin: 14px 0;
+    }
+    .ui {
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Getting Started</h1>
+  <p>
+    This guide walks you through configuring the <strong>tmpx-plugin</strong>, creating your first
+    Commodore 64 assembly project, building a <code>.prg</code> binary, and running or debugging it
+    in VICE or on a C64 Ultimate.
+  </p>
+
+  <h2>1. Prerequisites</h2>
+  <p>Before creating a project, make sure the following tools are available on your system:</p>
+  <ul>
+    <li><strong>Turbo Macro Pro (<code>tmpx</code>):</strong> Required to cross-assemble your source files into <code>.prg</code> binaries.</li>
+    <li><strong>VICE (optional):</strong> Required if you want to run or debug your programs in an emulator (e.g., <code>x64sc</code>).</li>
+    <li><strong>C64 Ultimate (optional):</strong> Required if you want to upload and run binaries directly on hardware over the network.</li>
+  </ul>
+
+  <h2>2. Configure Tool Paths</h2>
+  <ol>
+    <li>Open <span class="ui">Window &gt; Preferences &gt; Turbo Macro Pro</span> (on macOS: <span class="ui">Eclipse &gt; Settings...</span>).</li>
+    <li>Under <span class="ui">Assembler</span>, specify the path to your <code>tmpx</code> executable.</li>
+    <li>Under <span class="ui">VICE</span>, specify the path to your VICE executable (e.g., <code>x64sc</code> or <code>x64sc.exe</code>) and any optional command-line flags.</li>
+    <li>Under <span class="ui">C64 Ultimate</span>, enter the hostname or IP address of your C64 Ultimate.</li>
+    <li>Optionally adjust syntax highlighting presets (Light or Dark theme), code formatting rules, and code templates.</li>
+  </ol>
+
+  <h2>3. Create a New Project</h2>
+  <ol>
+    <li>Select <span class="ui">File &gt; New &gt; Project...</span> and choose the <span class="ui">Turbo Macro Pro Project</span> wizard.</li>
+    <li>Enter a project name and finish the wizard.</li>
+    <li>
+      Right-click the project in <span class="ui">Project Explorer</span>, select <span class="ui">Properties &gt; TMP Assembler</span>,
+      and verify the following settings:
+      <ul>
+        <li><strong>Main Assembler File:</strong> The entry-point file (e.g., <code>main.asm</code>) passed to <code>tmpx</code>.</li>
+        <li><strong>Working Directory:</strong> Base directory used when resolving <code>.include</code> paths.</li>
+        <li><strong>Output Folder:</strong> Target directory where the generated <code>.prg</code> and <code>.lst</code> files are written.</li>
+      </ul>
+    </li>
+  </ol>
+
+  <div class="note">
+    <strong>Existing Projects:</strong> To enable <code>tmpx</code> support on an existing Eclipse project,
+    open <span class="ui">Properties &gt; Project Natures</span> and add the <span class="ui">TMPx Project Nature</span>.
+  </div>
+
+  <h2>4. Write and Build Code</h2>
+  <p>
+    Create assembly files using the extensions <code>.asm</code>, <code>.inc</code>, <code>.sym</code>, or <code>.s</code>.
+    The editor provides syntax highlighting, code folding, content assist (<code>Ctrl+Space</code>),
+    navigation to declarations (<code>F3</code>), and an Outline view.
+  </p>
+  <p>
+    Whenever you save a source file in a TMP project, the builder automatically cross-assembles the
+    configured main assembler file. Any assembler errors or warnings appear directly in the editor and
+    in the <span class="ui">Problems</span> view.
+  </p>
+
+  <h2>5. Run and Debug</h2>
+
+  <h3>Run or Debug in VICE</h3>
+  <ol>
+    <li>In <span class="ui">Project Explorer</span>, right-click the compiled <code>.prg</code> file.</li>
+    <li>Select <span class="ui">Run As &gt; C64 Program in VICE</span> or <span class="ui">Debug As &gt; C64 Program in VICE</span>.</li>
+    <li>
+      Make sure the launch configuration's working directory points to your project's output folder so VICE
+      can load the generated <code>.lst</code> symbol file.
+    </li>
+  </ol>
+  <p>
+    In Debug mode, global labels are exported to VICE and any label starting with <code>breakpoint</code>
+    automatically triggers a breakpoint. Use <code>Ctrl+F11</code> (<code>Cmd+F11</code> on macOS) to re-run,
+    or <code>Shift+Ctrl+F11</code> (<code>Shift+Cmd+F11</code>) to re-launch in Debug mode.
+  </p>
+
+  <h3>Run on C64 Ultimate</h3>
+  <ol>
+    <li>In <span class="ui">Project Explorer</span>, right-click the compiled <code>.prg</code> file.</li>
+    <li>Select <span class="ui">Run As &gt; C64U Program</span> to transfer and execute the binary on your C64 Ultimate.</li>
+  </ol>
+
+</body>
+</html>

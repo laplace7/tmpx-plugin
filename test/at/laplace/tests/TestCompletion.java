@@ -1,0 +1,226 @@
+package at.laplace.tests;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
+
+import at.laplace.tmpxplugin.ui.editor.PrefixExtractor;
+import at.laplace.tmpxplugin.ui.editor.PrefixExtractor.Prefix;
+import at.laplace.tmpxplugin.ui.editor.PrefixExtractor.PrefixType;
+
+class TestCompletion {
+
+    private static PrefixType[] ANY = new PrefixType[] {
+            PrefixType.DIRECTIVE,
+            PrefixType.INSTRUCTION,
+            PrefixType.LABEL,
+            PrefixType.MACRO_CALL
+    };
+    
+    private static void assertPrefix(Prefix prefix, String text,
+            PrefixType... types) {
+        assertEquals(text, prefix.prefix(), "prefix");
+        int mask = 0;
+        for (var type : types) {
+            mask |= type.getMask();
+            assertTrue(prefix.hasType(type), "%s not in %s".formatted(type,
+                    PrefixType.stringForMask(prefix.mask())));
+        }
+        int actualMask = prefix.mask();
+        var missing = PrefixType.stringForMask(actualMask & ~mask);
+        assertEquals("[]", missing, "missing types");
+    }
+
+    private static Prefix extract(String text, int offset) {
+        var extractor = new PrefixExtractor();
+        return extractor.extract(text, offset);
+    }
+
+    @Test
+    void emptyLine() {
+        var prefix = extract("", 0);
+        assertPrefix(prefix, "", ANY);
+    }
+
+    @Test
+    void label() {
+        var prefix = extract("label1 .macro ; comment", 0);
+        // with look ahead we should expect only label
+        assertPrefix(prefix, "label1", PrefixType.INSTRUCTION, PrefixType.LABEL);
+    }
+
+    @Test
+    void directive1() {
+        // --------------------------v
+        var prefix = extract("label1 .macro ; comment", 7);
+        assertPrefix(prefix, "macro", PrefixType.DIRECTIVE);
+    }
+
+    @Test
+    void directive2() {
+        // ---------------------------v
+        var prefix = extract("label1 .macro ; comment", 8);
+        assertPrefix(prefix, "macro", PrefixType.DIRECTIVE);
+    }
+
+    @Test
+    void directive3() {
+        // ----------------------------v
+        var prefix = extract("label1 .macro ; comment", 9);
+        assertPrefix(prefix, "macro", PrefixType.DIRECTIVE);
+    }
+
+    @Test
+    void directive4() {
+        // ---------------------------v
+        var prefix = extract("label1 . ; comment", 8);
+        assertPrefix(prefix, "", PrefixType.DIRECTIVE);
+    }
+
+    @Test
+    void directive5() {
+        // --------------------------v
+        var prefix = extract("    .bl", 7);
+        assertPrefix(prefix, "bl", PrefixType.DIRECTIVE);
+    }
+
+    @Test
+    void instruction1() {
+        // ---------------------------v
+        var prefix = extract("label1 a ; comment", 8);
+        assertPrefix(prefix, "a", PrefixType.INSTRUCTION);
+    }
+
+    @Test
+    void instructionOrLabel1() {
+        // ---------------------v
+        var prefix = extract(" a", 2);
+        assertPrefix(prefix, "a", PrefixType.INSTRUCTION, PrefixType.LABEL);
+    }
+
+    @Test
+    void parameter1() {
+        // ---------------------v
+        var prefix = extract("*=", 2);
+        assertPrefix(prefix, "", ANY);
+    }
+
+    @Test
+    void parameter2() {
+        // -------------------------v
+        var prefix = extract("  lda ", 6);
+        assertPrefix(prefix, "", PrefixType.LABEL);
+    }
+
+    @Test
+    void unknown() {
+        // ---------------------- v
+        var prefix = extract("    ", 4);
+        assertPrefix(prefix, "", ANY);
+    }
+
+    @Test
+    void macroCall1() {
+        // -----------------------v
+        var prefix = extract("    #", 5);
+        assertPrefix(prefix, "", PrefixType.MACRO_CALL);
+
+    }
+
+    @Test
+    void macroCall2() {
+        // ------------------------v
+        var prefix = extract("    #c", 6);
+        assertPrefix(prefix, "c", PrefixType.MACRO_CALL);
+
+    }
+
+    @Test
+    void macroCall3() {
+        // -------------------------v
+        var prefix = extract("label #", 7);
+        assertPrefix(prefix, "", PrefixType.MACRO_CALL);
+
+    }
+
+    @Test
+    void macroCall4() {
+        // --------------------------v
+        var prefix = extract("label #c", 8);
+        assertPrefix(prefix, "c", PrefixType.MACRO_CALL);
+
+    }
+
+    @Test
+    void parameterAfterMacroCall1() {
+        // -------------------------------v
+        var prefix = extract("label #call ", 12);
+        assertPrefix(prefix, "", PrefixType.LABEL);
+
+    }
+
+    @Test
+    void labelAfterMacroCall2() {
+        // ---------------------------------v
+        var prefix = extract("label #call #p", 13);
+        assertPrefix(prefix, "p", PrefixType.LABEL);
+    }
+
+    @Test
+    void labelAfterMacroCall3() {
+        // -------------------------------v
+        var prefix = extract("label #call A,B", 12);
+        assertPrefix(prefix, "A", PrefixType.LABEL);
+    }
+
+    @Test
+    void labelAfterMacroCall4() {
+        // -------------------------------v
+        var prefix = extract("label #call A,B", 13);
+        assertPrefix(prefix, "A", PrefixType.LABEL);
+    }
+    
+    @Test
+    void labelAfterHash1() {
+        // ----------------------------v
+        var prefix = extract("    lda #", 9);
+        assertPrefix(prefix, "", PrefixType.LABEL);
+    }
+
+    @Test
+    void labelAfterHash2() {
+        // ----------------------------v
+        var prefix = extract("    lda #1", 9);
+        assertPrefix(prefix, "", PrefixType.LABEL);
+    }
+
+    @Test
+    void labelAfterInstruction1() {
+        // ---------------------------v
+        var prefix = extract("    jmp ", 8);
+        assertPrefix(prefix, "", PrefixType.LABEL);
+    }
+
+    @Test
+    void labelAfterInstruction2() {
+        // ----------------------------v
+        var prefix = extract("    jmp t", 8);
+        assertPrefix(prefix, "t", PrefixType.LABEL);
+    }
+
+    @Test
+    void labelAfterInstruction3() {
+        // ----------------------------v
+        var prefix = extract("    jmp te", 9);
+        assertPrefix(prefix, "te", PrefixType.LABEL);
+    }
+
+    @Test
+    void labelInArguments() {
+        // ----------------------------v
+        var prefix = extract("    #m 1,\n", 9);
+        assertPrefix(prefix, "", PrefixType.LABEL);
+    }
+
+}

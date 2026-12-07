@@ -1,74 +1,439 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?eclipse version="3.0"?>
-<plugin> 
+<plugin>
    <extension
-         point="org.eclipse.ui.editors">
-      <editor
-            class="org.lyllo.kickassplugin.editor.ASMEditor"
-            contributorClass="org.eclipse.ui.editors.text.TextEditorActionContributor"
-            default="true"
-            extensions="asm, inc, s, sym"
-            icon="icons/16/asm.gif"
-            id="KickAssPlugin.editor1"
-            name="%editor.name">
-              <contentTypeBinding contentTypeId="org.lyllo.kickassplugin.asm.contenttypeMod" />
-            </editor>
+         point="org.eclipse.debug.core.launchConfigurationTypes">
+      <launchConfigurationType
+            delegate="at.laplace.tmpxplugin.ui.launch.ASMLauncher"
+            id="at.laplace.tmpxplugin.launchEmulator"
+            modes="run, debug"
+            name="%launcher.emulator.config.name"
+            public="true"/>
+      <launchConfigurationType
+            delegate="at.laplace.tmpxplugin.ui.launch.C64ULauncher"
+            id="at.laplace.tmpxplugin.launchC64U"
+            modes="run"
+            name="%launcher.c64u.config.name"
+            public="true">
+      </launchConfigurationType>
    </extension>
    <extension
-         point="org.eclipse.ui.preferencePages">
-      <page
-            class="org.lyllo.kickassplugin.ui.PreferencesGeneral"
-            id="org.lyllo.kickassplugin.preferences.general"
-            name="%preferences.general.name"/>
-      <page
-            category="org.lyllo.kickassplugin.preferences.general"
-            class="org.lyllo.kickassplugin.ui.PreferencesCompiler"
-            id="org.lyllo.kickassplugin.preferences.compiler"
-            name="%preferences.compiler.name"/>
-      <page
-            category="org.lyllo.kickassplugin.preferences.general"
-            class="org.lyllo.kickassplugin.ui.PreferencesDebugger"
-            id="org.lyllo.kickassplugin.preferences.debugger"
-            name="%preferences.debugger.name"/>
-	   <page
-            category="org.lyllo.kickassplugin.preferences.general"
-            class="org.lyllo.kickassplugin.ui.PreferencesTemplates"
-            id="org.lyllo.kickassplugin.preferences.templates"
-            name="%preferences.templates.name"/>
+         point="org.eclipse.debug.ui.launchConfigurationTabGroups">
+      <launchConfigurationTabGroup
+            class="at.laplace.tmpxplugin.ui.launch.ASMLaunchTabGroup"
+            id="at.laplace.tmpxplugin.launchEmulatorTabGroup"
+            type="at.laplace.tmpxplugin.launchEmulator"/>
+      <launchConfigurationTabGroup
+            class="at.laplace.tmpxplugin.ui.launch.C64UTabGroup"
+            id="at.laplace.tmpxplugin.launch.launchC64UTabGroup"
+            type="at.laplace.tmpxplugin.launchC64U">
+      </launchConfigurationTabGroup>
+   </extension>
+   <extension
+         point="org.eclipse.debug.ui.launchConfigurationTypeImages">
+      <launchConfigurationTypeImage
+            configTypeID="at.laplace.tmpxplugin.launchEmulator"
+            icon="icons/16/launch.gif"
+            id="at.laplace.tmpxplugin.launch.image"/>
+      <launchConfigurationTypeImage
+            configTypeID="at.laplace.tmpxplugin.launchC64U"
+            icon="icons/16/launch.gif"
+            id="at.laplace.tmpxplugin.launch.image">
+      </launchConfigurationTypeImage>
+   </extension>
+   <extension
+         point="org.eclipse.debug.ui.launchShortcuts">
+      <shortcut
+            class="at.laplace.tmpxplugin.ui.launch.ASMLaunchShortcut"
+            icon="icons/16/launch.gif"
+            id="at.laplace.tmpxplugin.shortcut"
+            label="%launcher.emulator.name"
+            modes="run, debug">
+         <contextualLaunch>
+            <contextLabel
+                  label="%launcher.emulator.run.name"
+                  mode="run"/>
+            <contextLabel
+                  label="%launcher.emulator.debug.name"
+                  mode="debug"/>
+            <enablement>
+               <with variable="selection">
+                  <count value="1">
+                  </count>	
+                  <iterate>
+                     <or>
+                        <test property="org.eclipse.debug.ui.matchesPattern" value="*.(prg|asm|s)"/>
+                        <instanceof value="org.eclipse.core.resources.IFile"/>
+                     </or>
+                  </iterate>
+               </with>
+            </enablement>
+         </contextualLaunch>
+      </shortcut>
+      <shortcut
+            class="at.laplace.tmpxplugin.ui.launch.C64ULaunchShortcut"
+            icon="icons/16/launch.gif"
+            id="at.laplace.tmpxplugin.send.shortcut"
+            label="%launcher.c64u.name"
+            modes="run">
+         <contextualLaunch>
+            <contextLabel
+                  label="%launcher.c64u.run.name"
+                  mode="run">
+            </contextLabel>
+            <enablement>
+               <with
+                     variable="selection">
+                  <count
+                        value="1">
+                  </count>
+                  <iterate>
+                     <or>
+                        <test
+                              property="org.eclipse.debug.ui.matchesPattern"
+                              value="*.(prg|asm|s)">
+                        </test>
+                        <instanceof
+                              value="org.eclipse.core.resources.IFile">
+                        </instanceof>
+                     </or>
+                  </iterate>
+               </with>
+            </enablement>
+         </contextualLaunch>
+      </shortcut>
+   </extension>
+   
+    <extension
+          point="org.eclipse.core.runtime.preferences">
+       <initializer
+             class="at.laplace.tmpxplugin.PreferencesInitializer">
+       </initializer>
+    </extension>
+   <extension
+         point="org.eclipse.help.toc">
+      <toc
+            file="doc/toc.xml"
+            primary="true"/>
+   </extension>
+   <extension
+         id="at.laplace.tmpxplugin.asm.contentType"
+         point="org.eclipse.core.contenttype.contentTypes">
+      <content-type
+            id="at.laplace.tmpxplugin.asm.contenttype"
+            file-extensions="asm,inc,sym,s"
+            base-type="org.eclipse.core.runtime.text"
+            name="%contentType.asm.name"
+            priority="high">
+      </content-type>
    </extension>
    <extension
          id="nature"
-         name="Kick Assembler Nature"
+         name="%nature.name"
          point="org.eclipse.core.resources.natures">
       <runtime>
-         <run class="org.lyllo.kickassplugin.KickAssemblerNature"/>
+         <run
+               class="at.laplace.tmpxplugin.TmpNature">
+         </run>
       </runtime>
    </extension>
    <extension
-         point="org.eclipse.ui.ide.projectNatureImages">
-      <image
-            icon="icons/8/asm.gif"
-            id="org.lyllo.kickassplugin.nature.image"
-            natureId="org.lyllo.kickassplugin.nature"/>
-   </extension>
-   <extension
          id="builder"
-         name="Kick Assembler Builder"
+         name="%builder.name"
          point="org.eclipse.core.resources.builders">
       <builder
             hasNature="false"
             isConfigurable="false">
-         <run class="org.lyllo.kickassplugin.KickAssemblerBuilder"/>
+         <run class="at.laplace.tmpxplugin.TmpBuilder"/>
       </builder>
+   </extension>
+   <extension
+         id="marker"
+         name="%problem.name"
+         point="org.eclipse.core.resources.markers">
+      <super
+            type="org.eclipse.core.resources.problemmarker">
+      </super>
+      <persistent
+            value="true">
+      </persistent>
+   </extension>
+   <extension
+         point="org.eclipse.ui.actionSets">
+      <actionSet
+            id="at.laplace.tmpxplugin.actionSet.helper"
+            label="%actionset.label"
+            visible="true">
+         <action
+               class="at.laplace.tmpxplugin.ui.actions.AsciiAction"
+               disabledIcon="icons/16/ascii_on.gif"
+               hoverIcon="icons/16/ascii_on.gif"
+               icon="icons/16/ascii_on.gif"
+               id="at.laplace.tmpxplugin.ascii.wizard.RunWizardAction"
+               label="%action.openAsciiDialog.label"
+               toolbarPath="toolbar.asm"
+               tooltip="%action.openAsciiDialog.tooltip" />
+      </actionSet>
+   </extension>
+   <extension
+         point="org.eclipse.ui.bindings">
+      <key
+            commandId="at.laplace.tmpxplugin.toggle.comment"
+            contextId="at.laplace.tmpxplugin.editorScope"
+            schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
+            sequence="M1+M2+C"/>
+      <key
+            commandId="at.laplace.tmpxplugin.toggle.comment"
+            contextId="at.laplace.tmpxplugin.editorScope"
+            schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
+            sequence="M1+7"/>
+      <key
+            commandId="at.laplace.tmpxplugin.toggle.comment"
+            contextId="at.laplace.tmpxplugin.editorScope"
+            schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
+            sequence="M1+/"/>
+       <key
+            commandId="at.laplace.tmpxplugin.trigger.build"
+            contextId="at.laplace.tmpxplugin.editorScope"
+            schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
+      	    sequence="M3+F11"/>
+       <key
+             commandId="at.laplace.tmpxplugin.openDeclaration"
+             contextId="at.laplace.tmpxplugin.editorScope"
+             schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
+             sequence="F3">
+       </key>
+       <key
+             commandId="at.laplace.tmpxplugin.edit.text.format"
+             contextId="at.laplace.tmpxplugin.editorScope"
+             schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
+             sequence="M1+M2+F">
+       </key>
+   </extension>
+   <extension
+         point="org.eclipse.ui.commands">
+      <command
+            categoryId="org.eclipse.ui.category.edit"
+            id="at.laplace.tmpxplugin.toggle.comment"
+            name="%command.toggleComment.name"/>
+      <command
+            categoryId="org.eclipse.ui.category.edit"
+            id="at.laplace.tmpxplugin.trigger.build"
+            name="%command.triggerBuild.name"/>
+      <command
+            id="at.laplace.tmpxplugin.openDeclaration"
+            name="%command.openDeclaration.name">
+      </command>
+      <command
+             id="at.laplace.tmpxplugin.edit.text.format"
+             name="%command.format.name">
+      </command>
+   </extension>
+   <extension
+         point="org.eclipse.ui.contexts">
+      <context
+            id="at.laplace.tmpxplugin.editorScope"
+            name="%context.scope"
+            parentId="org.eclipse.ui.textEditorScope">
+      </context>
+   </extension> 
+   <extension
+         point="org.eclipse.ui.editors">
+      <editor
+            class="at.laplace.tmpxplugin.ui.editor.ASMEditor"
+            contributorClass="org.eclipse.ui.editors.text.TextEditorActionContributor"
+            default="true"
+            extensions="asm, inc, s, sym"
+            icon="icons/16/asm.gif"
+            id="at.laplace.tmpxplugin.AsmEditor"
+            name="%editor.name">
+              <contentTypeBinding contentTypeId="at.laplace.tmpxplugin.asm.contenttype" />
+            </editor>
+   </extension>
+   <extension
+         point="org.eclipse.ui.editors.templates">
+      <contextTypeRegistry
+            id="at.laplace.tmpxplugin.templateRegistry">
+      </contextTypeRegistry>
+      <contextType
+            class="at.laplace.tmpxplugin.ui.editor.ASMTemplateContextType"
+            id="at.laplace.tmpxplugin.templateType"
+            name="%templates.name"
+            registryId="at.laplace.tmpxplugin.templateRegistry">
+      </contextType>
+      <template
+            autoinsert="false"
+            contextTypeId="at.laplace.tmpxplugin.templateType"
+            description="%template.basicUpstart.description"
+            id="tmpx-plugin.template.basic.upstart"
+            name="%template.basicUpstart.name">
+         <pattern>
+            *= $$0801
+    ; SYS2061
+    .byte $$0b,$$08,$$ea,$$07,$$9e
+    .byte $$32,$$30,$$36,$$31,0,0,0
+${cursor}
+         </pattern>
+      </template>
+      <template
+            autoinsert="false"
+            contextTypeId="at.laplace.tmpxplugin.templateType"
+            description="Empty Code Block"
+            id="tmpx-plugin.template.block"
+            name="Block">
+         <pattern>
+            ${block}	.block
+		${cursor}
+		rts
+		.bend
+         </pattern>
+      </template>
+      <template
+            autoinsert="false"
+            contextTypeId="at.laplace.tmpxplugin.templateType"
+            description="Empty Macro"
+            id="tmpx-plugin.template.macro"
+            name="Macro">
+         <pattern>
+            ${macro}	.macro
+		${cursor}
+		.endm
+         </pattern>
+      </template>
+   </extension>
+   <extension
+         point="org.eclipse.ui.handlers">
+      <handler
+            class="at.laplace.tmpxplugin.ui.editor.OpenDeclarationHandler"
+            commandId="at.laplace.tmpxplugin.openDeclaration">
+         <activeWhen>
+            <with
+                  variable="activeEditorId">
+               <equals
+                     value="at.laplace.tmpxplugin.AsmEditor">
+               </equals>
+            </with>
+         </activeWhen>
+      </handler>
+       <handler
+             class="at.laplace.tmpxplugin.ui.editor.FormatCodeHandler"
+             commandId="at.laplace.tmpxplugin.edit.text.format">
+          <activeWhen>
+             <with variable="activeEditorId">
+                <equals value="at.laplace.tmpxplugin.AsmEditor"/>
+             </with>
+          </activeWhen>
+       </handler>
+   </extension>
+   <extension
+         point="org.eclipse.ui.menus">
+      <menuContribution
+            allPopups="false"
+            locationURI="popup:#TextEditorContext?after=group.open">
+         <command
+               commandId="at.laplace.tmpxplugin.openDeclaration"
+               label="%command.openDeclaration.name"
+               style="push">
+            <visibleWhen
+                  checkEnabled="true">
+            </visibleWhen>
+         </command>
+      </menuContribution>
+       <menuContribution
+             locationURI="popup:#TextEditorContext?after=group.edit">
+          <command
+                commandId="at.laplace.tmpxplugin.edit.text.format"
+                label="%command.format.name"
+                style="push">
+             <visibleWhen checkEnabled="true"/>
+          </command>
+          <command
+                commandId="at.laplace.tmpxplugin.toggle.comment"
+                label="%command.toggleComment.name"
+                style="push">
+          </command>
+          <command
+                commandId="at.laplace.tmpxplugin.trigger.build"
+                label="%command.triggerBuild.name"
+                style="push">
+          </command>
+       </menuContribution>
+   </extension>
+   <extension
+         point="org.eclipse.ui.navigator.navigatorContent">
+      <commonWizard
+            menuGroupId="new"
+            type="new"
+            wizardId="at.laplace.tmpxplugin.wizardNewProject">
+         <enablement>
+            <with variable="activeWorkbenchWindow.activePerspective">
+               <equals value="at.laplace.tmpxplugin.perspective" />
+            </with>
+         </enablement>
+      </commonWizard>
+      <commonWizard
+            menuGroupId="new"
+            type="new"
+            wizardId="at.laplace.tmpxplugin.wizardNewFile">
+        <enablement>
+            <or>
+               <with
+                     variable="activeWorkbenchWindow.activePerspective">
+                  <equals
+                        value="at.laplace.tmpxplugin.perspective">
+                  </equals>
+               </with>
+                <with variable="selection">
+                    <count value="1" />
+                    <iterate ifEmpty="false">
+                       <adapt type="org.eclipse.core.resources.IResource">
+                          <test
+                                property="org.eclipse.core.resources.projectNature"
+                                value="at.laplace.tmpxplugin.nature" />
+                       </adapt>
+                    </iterate>
+                 </with>
+            </or>
+        </enablement>
+      </commonWizard>
+   </extension>
+   <extension
+         point="org.eclipse.ui.navigator.viewer">
+      <viewerActionBinding
+            viewerId="at.laplace.tmpxplugin.navigator">
+         <includes>
+            <actionExtension
+                  pattern="org.eclipse.ui.navigator.resources.*">
+            </actionExtension>
+         </includes>
+      </viewerActionBinding>
+      <viewerContentBinding
+            viewerId="at.laplace.tmpxplugin.navigator">
+         <includes>
+            <contentExtension
+                  pattern="org.eclipse.ui.navigator.resourceContent">
+            </contentExtension>
+            <contentExtension
+                  pattern="org.eclipse.ui.navigator.resources.filters.*">
+            </contentExtension>
+            <contentExtension
+                  pattern="org.eclipse.ui.navigator.resources.linkHelper">
+            </contentExtension>
+            <contentExtension
+                  pattern="org.eclipse.ui.navigator.resources.workingSets">
+            </contentExtension>
+         </includes>
+      </viewerContentBinding>
    </extension>
    <extension
    		 point="org.eclipse.ui.newWizards">
       <wizard
-            category="org.lyllo.kickassplugin.new.category"
-            class="org.lyllo.kickassplugin.ui.WizardNewProject"
+            category="at.laplace.tmpxplugin.new.category"
+            class="at.laplace.tmpxplugin.ui.wizard.WizardNewProject"
+            finalPerspective="at.laplace.tmpxplugin.perspective"
             hasPages="true"
             icon="icons/16/new_asm_project.gif"
-            id="org.lyllo.kickassplugin.new.project"
+            id="at.laplace.tmpxplugin.wizardNewProject"
             name="%new.project.name"
             project="true">
          <description>
@@ -77,11 +442,12 @@
       </wizard>
       <wizard
             canFinishEarly="true"
-            category="org.lyllo.kickassplugin.new.category"
-            class="org.lyllo.kickassplugin.ui.WizardNewFile"
+            category="at.laplace.tmpxplugin.new.category"
+            class="at.laplace.tmpxplugin.ui.wizard.WizardNewFile"
+            finalPerspective="at.laplace.tmpxplugin.perspective"
             hasPages="true"
             icon="icons/16/new_asm_file.gif"
-            id="org.lyllo.kickassplugin.new.file"
+            id="at.laplace.tmpxplugin.wizardNewFile"
             name="%new.file.name"
             project="false">
          <description>
@@ -89,171 +455,85 @@
          </description>
       </wizard>
       <category
-            id="org.lyllo.kickassplugin.new.category"
+            id="at.laplace.tmpxplugin.new.category"
             name="%new.category"/>
+   </extension>   
+   
+   <extension
+         point="org.eclipse.ui.preferencePages">
+      <page
+            class="at.laplace.tmpxplugin.ui.preferences.PreferencesGeneral"
+            id="at.laplace.tmpxplugin.preferences.general"
+            name="%preferences.general.name"/>
+      <page
+            category="at.laplace.tmpxplugin.preferences.general"
+            class="at.laplace.tmpxplugin.ui.preferences.PreferencesCompiler"
+            id="at.laplace.tmpxplugin.preferences.compiler"
+            name="%preferences.compiler.name"/>
+      <page
+            category="at.laplace.tmpxplugin.preferences.general"
+            class="at.laplace.tmpxplugin.ui.preferences.PreferencesC64U"
+            id="at.laplace.tmpxplugin.preferences.c64u"
+            name="%preferences.c64u.name">
+      </page>
+      <page
+            category="at.laplace.tmpxplugin.preferences.general"
+            class="at.laplace.tmpxplugin.ui.preferences.PreferencesTemplates"
+            id="at.laplace.tmpxplugin.preferences.templates"
+            name="%preferences.templates.name">
+      </page>
+      <page
+            category="at.laplace.tmpxplugin.preferences.general"
+            class="at.laplace.tmpxplugin.ui.preferences.PreferencesDebugger"
+            id="at.laplace.tmpxplugin.preferences.debugger"
+            name="%preferences.debugger.name"/>
+      <page
+            category="at.laplace.tmpxplugin.preferences.general"
+            class="at.laplace.tmpxplugin.ui.preferences.PreferencesCodeFormatter"
+            id="at.laplace.tmpxplugin.preferences.codeFormatter"
+            name="%preferences.codeFormatter.name">
+      </page>
    </extension>
    <extension
-         point="org.eclipse.ui.actionSets">
-      <actionSet
-            id="org.lyllo.kickassplugin.actionSet.helper"
-            label="%actionset.asmhelper"
-            visible="true">
-         <action
-               class="org.lyllo.kickassplugin.ui.AsciiAction"
-               disabledIcon="icons/16/ascii_on.gif"
-               hoverIcon="icons/16/ascii_on.gif"
-               icon="icons/16/ascii_on.gif"
-               id="org.lyllo.kickassplugin.ascii.wizard.RunWizardAction"
-               label="%ascii.dialog.action.name"
-               toolbarPath="toolbar.asm"
-               tooltip="%ascii.dialog.action.tooltip" />
-      </actionSet>
+         point="org.eclipse.ui.perspectives">
+      <perspective
+            class="at.laplace.tmpxplugin.ui.perspectives.TmpPerspective"
+            icon="icons/16/perspective.gif"
+            id="at.laplace.tmpxplugin.perspective"
+            name="%perspective.name">
+      </perspective>
    </extension>
    <extension
-         point="org.eclipse.ui.commands">
-      <command
-            categoryId="org.eclipse.ui.category.edit"
-            id="org.lyllo.kickassplugin.toggle.comment"
-            name="%command.toggle.comment.name"/>
-      <command
-            categoryId="org.eclipse.ui.category.edit"
-            id="org.lyllo.kickassplugin.trigger.build"
-            name="Trigger Build"/>
-   </extension>
-   <extension
-         point="org.eclipse.ui.bindings">
-      <key
-            commandId="org.lyllo.kickassplugin.toggle.comment"
-            contextId="org.lyllo.kickassplugin.editorScope"
-            schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
-            sequence="M1+M2+C"/>
-      <key
-            commandId="org.lyllo.kickassplugin.toggle.comment"
-            contextId="org.lyllo.kickassplugin.editorScope"
-            schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
-            sequence="M1+7"/>
-      <key
-            commandId="org.lyllo.kickassplugin.toggle.comment"
-            contextId="org.lyllo.kickassplugin.editorScope"
-            schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
-            sequence="M1+/"/>
-       <key
-            commandId="org.lyllo.kickassplugin.trigger.build"
-            contextId="org.lyllo.kickassplugin.editorScope"
-            schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
-      	    sequence="M3+F11"/>
-   </extension>
-   <extension
-         point="org.eclipse.ui.contexts">
-      <context
-            id="org.lyllo.kickassplugin.editorScope"
-            name="%context.scope"
-            parentId="org.eclipse.ui.textEditorScope"/>
-   </extension>
-   <extension
-         point="org.eclipse.debug.ui.launchShortcuts">
-      <shortcut
-            class="org.lyllo.kickassplugin.launch.ASMLaunchShortcut"
-            icon="icons/16/launch.gif"
-            id="org.lyllo.kickassplugin.shortcut"
-            label="%launcher.name"
-            modes="run, debug">
-         <contextualLaunch>
-            <contextLabel
-                  label="%launcher.run.name"
-                  mode="run"/>
-            <contextLabel
-                  label="%launcher.debug.name"
-                  mode="debug"/>
-            <enablement>
-               <with variable="selection">
-                  <count value="1">
-                  </count>	
-                  <iterate>
-                     <or>
-                        <test property="org.eclipse.debug.ui.matchesPattern" value="*.prg"/>
-                        <instanceof value="org.eclipse.core.resources.IFile"/>
-                     </or>
-                  </iterate>
-               </with>
-            </enablement>
-         </contextualLaunch>
-      </shortcut>
-   </extension>
-   <extension
-         point="org.eclipse.debug.core.launchConfigurationTypes">
-      <launchConfigurationType
-            delegate="org.lyllo.kickassplugin.launch.ASMLauncher"
-            id="org.lyllo.kickassplugin.launch"
-            modes="run, debug"
-            name="%launcher.config.name"
-            public="true"/>
-   </extension>
-   <extension
-         point="org.eclipse.debug.ui.launchConfigurationTabGroups">
-      <launchConfigurationTabGroup
-            class="org.lyllo.kickassplugin.launch.ASMLaunchTabGroup"
-            id="org.lyllo.kickassplugin.launch.tabs"
-            type="org.lyllo.kickassplugin.launch"/>
-   </extension>
-   <extension
-         point="org.eclipse.debug.ui.launchConfigurationTypeImages">
-      <launchConfigurationTypeImage
-            configTypeID="org.lyllo.kickassplugin.launch"
-            icon="icons/16/launch.gif"
-            id="org.lyllo.kickassplugin.launch.image"/>
-   </extension>
-   <extension
-         point="org.eclipse.help.toc">
-      <toc
-            file="doc/toc.xml"
-            primary="true"/>
-   </extension>
-   <extension
-         point="org.eclipse.ui.popupMenus">
-      <objectContribution
-            id="org.lyllo.kickassplugin.contribution1"
-            objectClass="org.eclipse.core.resources.IProject">
-         <menu
-               id="org.lyllo.kickassplugin.menu1"
-               label="Build Path"
-               path="edit">
-            <separator
-                  name="group1">
-            </separator>
-         </menu>
-         <action
-               class="org.lyllo.kickassplugin.popup.actions.BuildpathAction"
-               enablesFor="1"
-               id="org.lyllo.kickassplugin.newAction"
-               label="Configure Build Path"
-               menubarPath="org.lyllo.kickassplugin.menu1/group1">
-         </action>
-         <enablement>
-	     <or>
-	         <instanceof value="com.acme.navigator.ContainerObject"/>
-	         <instanceof value="com.acme.navigator.RootObject"/>
-	         <adapt type="org.eclipse.core.resources.IResource">
-	             <test
-	                   property="org.eclipse.core.resources.projectNature"
-	                   value="org.lyllo.kickassplugin.nature">
-	             </test>
-	         </adapt>
-	     </or>
-	 </enablement>
-	      </objectContribution>
-   </extension>
-   <extension
-         point="org.eclipse.core.runtime.preferences" name="preferences">
-         <scope name="project" class="org.eclipse.core.internal.resources.ProjectPreferences"/>
+         point="org.eclipse.ui.perspectiveExtensions">
+      <perspectiveExtension
+            targetID="at.laplace.tmpxplugin.perspective">
+         <newWizardShortcut
+               id="at.laplace.tmpxplugin.wizardNewProject">
+         </newWizardShortcut>
+         <newWizardShortcut
+               id="at.laplace.tmpxplugin.wizardNewFile">
+         </newWizardShortcut>
+         <showInPart
+               id="org.eclipse.ui.navigator.ProjectExplorer">
+         </showInPart>
+      </perspectiveExtension>
+      <perspectiveExtension
+            targetID="org.eclipse.ui.resourcePerspective">
+         <view
+               id="at.laplace.tmpxplugin.navigator"
+               ratio="0.5"
+               relationship="stack"
+               relative="org.eclipse.ui.navigator.ProjectExplorer">
+         </view>
+      </perspectiveExtension>
    </extension>
    <extension
          point="org.eclipse.ui.propertyPages">
          <page
-            name="Build Path"
+            name="TMP Assembler"
             nameFilter="*"
-            class="org.lyllo.kickassplugin.ui.BuildPathPropertyPage"
-            id="org.lyllo.kickassplugin.buildPathPropertyPage">
+            class="at.laplace.tmpxplugin.ui.properties.BuildPropertyPage"
+            id="at.laplace.tmpxplugin.buildPathPropertyPage">
       		 <enabledWhen>
       		 <and>
              <instanceof
@@ -262,7 +542,7 @@
               <adapt type="org.eclipse.core.resources.IResource">
 	             <test
 	                   property="org.eclipse.core.resources.projectNature"
-	                   value="org.lyllo.kickassplugin.nature">
+	                   value="at.laplace.tmpxplugin.nature">
 	             </test>
 	         </adapt>
 	         </and>
@@ -270,14 +550,14 @@
       	</page>
    </extension>
    <extension
-         id="org.lyllo.kickassplugin.asm.contentType"
-         point="org.eclipse.core.contenttype.contentTypes">
-      <content-type
-            id="org.lyllo.kickassplugin.asm.contenttypeMod"
-            file-extensions="asm,inc,sym,s"
-            base-type="org.eclipse.core.runtime.text"
-            name="KickAssembler File"
-            priority="high">
-      </content-type>
+         point="org.eclipse.ui.views">
+      <view
+            class="org.eclipse.ui.navigator.CommonNavigator"
+            icon="icons/16/navigator.gif"
+            id="at.laplace.tmpxplugin.navigator"
+            name="%navigator.name">
+      </view>
    </extension>
+
+   
 </plugin>

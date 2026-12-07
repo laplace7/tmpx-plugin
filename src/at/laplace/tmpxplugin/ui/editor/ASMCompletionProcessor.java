@@ -1,0 +1,396 @@
+/*
+ Kick Assembler plugin - An Eclipse plugin for convenient Kick Assembling
+ Copyright (c) 2012 - P-a Backstrom <pa.backstrom@gmail.com>
+
+ Based on ASMPlugin - http://sourceforge.net/projects/asmplugin/
+ Copyright (c) 2006 - Andy Reek, D. Mitte
+
+ This program is free software; you can redistribute it and/or
+ modify it under the terms of the GNU General Public License
+ as published by the Free Software Foundation; either version 2
+ of the License, or (at your option) any later version.
+
+ This program is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ GNU General Public License for more details.
+
+ You should have received a copy of the GNU General Public License
+ along with this program; if not, write to the Free Software
+ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+ */
+package at.laplace.tmpxplugin.ui.editor;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+
+import org.eclipse.core.resources.IFile;
+import org.eclipse.jface.text.BadLocationException;
+import org.eclipse.jface.text.IDocument;
+import org.eclipse.jface.text.IRegion;
+import org.eclipse.jface.text.ITextSelection;
+import org.eclipse.jface.text.ITextViewer;
+import org.eclipse.jface.text.Region;
+import org.eclipse.jface.text.contentassist.CompletionProposal;
+import org.eclipse.jface.text.contentassist.ICompletionProposal;
+import org.eclipse.jface.text.contentassist.IContentAssistProcessor;
+import org.eclipse.jface.text.contentassist.IContextInformation;
+import org.eclipse.jface.text.contentassist.IContextInformationValidator;
+import org.eclipse.jface.text.templates.DocumentTemplateContext;
+import org.eclipse.jface.text.templates.Template;
+import org.eclipse.jface.text.templates.TemplateContextType;
+import org.eclipse.jface.text.templates.TemplateProposal;
+import org.eclipse.jface.text.templates.persistence.TemplateStore;
+import org.eclipse.swt.graphics.Image;
+import org.eclipse.swt.graphics.Point;
+import org.eclipse.swt.widgets.Display;
+
+import at.laplace.tmpxplugin.Activator;
+import at.laplace.tmpxplugin.Icons;
+import at.laplace.tmpxplugin.symbols.SymbolKind;
+import at.laplace.tmpxplugin.symbols.SymbolTable;
+import at.laplace.tmpxplugin.symbols.SymbolTree;
+import at.laplace.tmpxplugin.symbols.TreeObjectType;
+import at.laplace.tmpxplugin.ui.editor.PrefixExtractor.Prefix;
+import at.laplace.tmpxplugin.ui.editor.PrefixExtractor.PrefixType;
+
+/**
+ * Class for content assist. Create the content assist list.
+ * 
+ * @author Daniel Mitte
+ * @since 13.02.2006
+ */
+public class ASMCompletionProcessor implements IContentAssistProcessor {
+
+    private static Image constImage;
+    private static Image labelImage;
+    private static Image macroImage;
+    private static Image blockImage;
+    private static List<String> directives;
+    private static List<String> instructions;
+
+    private PrefixExtractor extractor;
+
+    static {
+        constImage = new Image(Display.getCurrent(),
+                Activator.getFilePathFromPlugin(Icons.TREE_CONST_ITEM));
+        labelImage = new Image(Display.getCurrent(),
+                Activator.getFilePathFromPlugin(Icons.TREE_LABEL_ITEM));
+        macroImage = new Image(Display.getCurrent(),
+                Activator.getFilePathFromPlugin(Icons.TREE_MACRO_ITEM));
+        blockImage = new Image(Display.getCurrent(),
+                Activator.getFilePathFromPlugin(Icons.TREE_BLOCK_ITEM));
+
+        directives = new ArrayList<String>();
+        for (var directive : ASMInstructionSet.getDirectives().values()) {
+            var name = directive.name().substring(1);
+            if (directive.hasArguments()) {
+                name += " ";
+            }
+            directives.add(name);
+        }
+
+        instructions = new ArrayList<String>();
+        for (var instruction : ASMInstructionSet.getInstructions().values()) {
+            var name = instruction.name();
+            if (instruction.hasArguments()) {
+                name += " ";
+            }
+            instructions.add(name);
+        }
+    }
+
+    private final ASMEditor editor;
+
+    private final TemplateStore templateStore;
+    private final TemplateContextType contextType;
+
+    public ASMCompletionProcessor(ASMEditor editor) {
+        this.editor = editor;
+        templateStore = Activator.getTemplateStore();
+        contextType = ASMTemplateContextType.DEFAULT;
+        extractor = new PrefixExtractor();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public ICompletionProposal[] computeCompletionProposals(ITextViewer viewer,
+            int offset) {
+        ITextSelection selection = (ITextSelection) viewer
+                .getSelectionProvider().getSelection();
+
+        int selectionOffset = offset;
+
+        if (selection.getOffset() != offset) {
+            selectionOffset = selection.getOffset();
+        }
+        
+        Prefix prefix = getPrefix(viewer, selectionOffset);
+        Region region = new Region(prefix.offset(), prefix.getLength());
+
+        ICompletionProposal[] keyWordsProposals = computeWordProposals(viewer,
+                region, prefix);
+
+        return keyWordsProposals;
+    }
+
+    /**
+     * Computes the word proposals.
+     * 
+     * @param viewer
+     *            The viewer.
+     * @param region
+     *            The region.
+     * @param prefix
+     *            The prefix.
+     * 
+     * @return A list of the word proposal.
+     */
+    private ICompletionProposal[] computeWordProposals(ITextViewer viewer,
+            Region region, Prefix prefix) {
+        ArrayList<ICompletionProposal> proposalList = new ArrayList<ICompletionProposal>();
+
+        int offset = region.getOffset();
+        String smprefix = prefix.prefix().toLowerCase();
+
+        SymbolTree localSymbols = editor != null ? editor.getSymbolTree()
+                : null;
+
+        if (prefix.hasType(PrefixType.LABEL) && localSymbols != null) {
+            addToProposalList(region, proposalList, offset, smprefix,
+                    localSymbols.getSymbolsInScope(offset, TreeObjectType.CONST::equals), null,
+                    constImage);
+
+            addToProposalList(region, proposalList, offset, smprefix,
+                    localSymbols.getSymbolsInScope(offset, TreeObjectType.BLOCK::equals), null,
+                    blockImage);
+
+            addToProposalList(region, proposalList, offset, smprefix,
+                    localSymbols.getSymbolsInScope(offset, TreeObjectType.LABEL::equals), null,
+                    labelImage);
+        }
+
+        if (prefix.hasType(PrefixType.MACRO_CALL) && localSymbols != null) {
+            addToProposalList(region, proposalList, offset, smprefix,
+                    localSymbols.getSymbolsInScope(offset, TreeObjectType.MACRO::equals), null,
+                    macroImage);
+        }
+
+        if (prefix.hasType(PrefixType.INSTRUCTION)) {
+            addToProposalList(region, proposalList, offset, smprefix,
+                    instructions, null, null);
+        }
+
+        if (prefix.hasType(PrefixType.LABEL)
+                || prefix.hasType(PrefixType.MACRO_CALL)) {
+            var input = editor.getEditorInput();
+            var file = input.getAdapter(IFile.class);
+            if (file != null) {
+                addDependencyItems(region, proposalList, offset, smprefix,
+                        prefix, file);
+            }
+        }
+
+        if (prefix.hasType(PrefixType.DIRECTIVE)) {
+            addToProposalList(region, proposalList, offset, smprefix,
+                    directives, null, null);
+        }
+
+        addTemplateProposals(viewer, offset, proposalList);
+
+        if (proposalList.isEmpty()) {
+            return null;
+        }
+
+        return proposalList
+                .toArray(new ICompletionProposal[proposalList.size()]);
+    }
+
+    protected void addDependencyItems(Region region,
+            ArrayList<ICompletionProposal> proposalList, int offset,
+            String smprefix, Prefix prefixType, IFile currentFile) {
+
+        var project = currentFile.getProject();
+        if (project == null) {
+            return;
+        }
+
+        SymbolKind[] symbolKinds;
+        if (prefixType.hasType(PrefixType.LABEL)) {
+            symbolKinds = new SymbolKind[] { 
+                    SymbolKind.CONST, 
+                    SymbolKind.BLOCK,
+                    SymbolKind.LABEL };
+        } else if (prefixType.hasType(PrefixType.MACRO_CALL)) {
+            symbolKinds = new SymbolKind[] { SymbolKind.MACRO };
+        } else {
+            symbolKinds = new SymbolKind[] { SymbolKind.CONST, SymbolKind.BLOCK,
+                    SymbolKind.LABEL, SymbolKind.MACRO };
+        }
+        SymbolTable.lookup(project, symbolKinds, (file, kind, symbols) -> {
+            if (currentFile.equals(file)) {
+                return true;
+            }
+            List<String> labels = new ArrayList<String>(symbols.size());
+            symbols.forEach(s -> labels.add(s.name()));
+            var source = file.getName();
+            var image = imageForSymbolKind(kind);
+            addToProposalList(region, proposalList, offset, smprefix, labels,
+                    source, image);
+            return true;
+        });
+    }
+
+    public Image imageForSymbolKind(SymbolKind kind) {
+        switch (kind) {
+        case BLOCK:
+            return blockImage;
+        case CONST:
+            return constImage;
+        case LABEL:
+            return labelImage;
+        case MACRO:
+            return macroImage;
+        default:
+            return null;
+        }
+    }
+
+    protected void addToProposalList(Region region,
+            ArrayList<ICompletionProposal> proposalList, int offset,
+            String smprefix, Collection<String> labels, String source,
+            Image image) {
+
+        if (labels == null)
+            return;
+
+        for (String label : labels) {
+
+            if (label.toLowerCase().startsWith(smprefix)) {
+                int cursorpos = label.length();
+                var displayString = source == null ? label
+                        : "%s [%s]".formatted(label, source);
+                proposalList.add(new CompletionProposal(label, offset,
+                        region.getLength(), cursorpos, image, displayString,
+                        null, null));
+            }
+        }
+    }
+
+    public void addTemplateProposals(ITextViewer viewer, int offset,
+            List<ICompletionProposal> proposals) {
+        IDocument document = viewer.getDocument();
+        IRegion region = getReplaceRegion(document, offset);
+
+        var context = new DocumentTemplateContext(contextType, document,
+                region.getOffset(), region.getLength());
+        context.setVariable("selection", getSelectedText(viewer));
+
+        for (Template template : templateStore
+                .getTemplates(contextType.getId())) {
+            if (template.matches(context.getKey(), contextType.getId())) {
+                Image image = null;
+                int relevance = getRelevance(template, context.getKey());
+                proposals.add(new TemplateProposal(template, context, region,
+                        image, relevance));
+            }
+        }
+    }
+
+    private IRegion getReplaceRegion(IDocument document, int offset) {
+        int start = offset;
+        try {
+            while (start > 0 && isPrefixChar(document.getChar(start - 1))) {
+                start--;
+            }
+        } catch (BadLocationException e) {
+            start = offset;
+        }
+        return new Region(start, offset - start);
+    }
+
+    private boolean isPrefixChar(char c) {
+        return Character.isJavaIdentifierPart(c) || c == '.' || c == '_';
+    }
+
+    private String getSelectedText(ITextViewer viewer) {
+        Point sel = viewer.getSelectedRange();
+        if (sel != null && sel.y > 0) {
+            try {
+                return viewer.getDocument().get(sel.x, sel.y);
+            } catch (BadLocationException e) {
+                return "";
+            }
+        }
+        return "";
+    }
+
+    private int getRelevance(Template template, String prefix) {
+        if (!prefix.isEmpty() && template.getName().startsWith(prefix)) {
+            return 100;
+        }
+        return 50;
+    }
+
+    /**
+     * Returns the prefix.
+     * 
+     * @param viewer
+     *            The viewer.
+     * @param offset
+     *            The offset.
+     * 
+     * @return The prefix.
+     */
+    private Prefix getPrefix(ITextViewer viewer, int offset) {
+        try {
+            IDocument document = viewer.getDocument();
+            var region = document.getLineInformationOfOffset(offset);
+            var line = document.get(region.getOffset(), region.getLength());
+            offset = offset - region.getOffset();
+            var prefix = extractor.extract(line, offset);
+            var lineOffset = region.getOffset();
+            return new Prefix(lineOffset + prefix.offset(), prefix.prefix(), prefix.mask());
+        } catch (BadLocationException e) {
+            return new Prefix(offset, "", PrefixType.UNKNOWN);
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public IContextInformation[] computeContextInformation(ITextViewer viewer,
+            int offset) {
+        return null;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public char[] getCompletionProposalAutoActivationCharacters() {
+        return null;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public char[] getContextInformationAutoActivationCharacters() {
+        return null;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public String getErrorMessage() {
+        return null;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public IContextInformationValidator getContextInformationValidator() {
+        return null;
+    }
+}
