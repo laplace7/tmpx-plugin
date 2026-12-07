@@ -31,6 +31,7 @@ public class TmpPerspective implements IPerspectiveFactory {
         IFolderLayout topLeft = factory.createFolder("topLeft", // NON-NLS-1
                 IPageLayout.LEFT, 0.25f, factory.getEditorArea());
         topLeft.addView(IPageLayout.ID_PROJECT_EXPLORER);
+        topLeft.addPlaceholder(Constants.NAVIGATOR_ID);
 
         IFolderLayout topRight = factory.createFolder("topRight", // NON-NLS-1
                 IPageLayout.RIGHT, 0.75f, factory.getEditorArea());

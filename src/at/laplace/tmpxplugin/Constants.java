@@ -44,6 +44,8 @@ public class Constants {
     public static final String TEMPLATE_REGISTRY_ID = "at.laplace.tmpxplugin.templateRegistry";
     public static final String TEMPLATE_TYPE_ID = "at.laplace.tmpxplugin.templateType";
     public static final String CONTEXT_ID = "at.laplace.tmpxplugin.editorScope";
+    public static final String NAVIGATOR_ID = "at.laplace.tmpxplugin.navigator";
+    
     
     public static final String TRIGGER_BUILD_ACTION_ID = "trigger.build";
     public static final String TRIGGER_BUILD_ACTION_DEF_ID = "at.laplace.tmpxplugin.trigger.build";

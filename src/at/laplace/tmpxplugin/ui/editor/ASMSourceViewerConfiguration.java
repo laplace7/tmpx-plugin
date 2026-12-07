@@ -100,7 +100,7 @@ public class ASMSourceViewerConfiguration extends SourceViewerConfiguration {
   public IPresentationReconciler getPresentationReconciler(ISourceViewer sourceViewer) {
     PresentationReconciler reconciler = new PresentationReconciler();
 
-    asmcodescanner = new ASMCodeScanner(editor);
+    asmcodescanner = new ASMCodeScanner(sourceViewer);
     DefaultDamagerRepairer dr = new DefaultDamagerRepairer(asmcodescanner);
     reconciler.setDamager(dr, IDocument.DEFAULT_CONTENT_TYPE);
     reconciler.setRepairer(dr, IDocument.DEFAULT_CONTENT_TYPE);

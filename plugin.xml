@@ -272,11 +272,32 @@
     ; SYS2061
     .byte $$0b,$$08,$$ea,$$07,$$9e
     .byte $$32,$$30,$$36,$$31,0,0,0
-
-main
-    .block
-    rts
-    .bend
+${cursor}
+         </pattern>
+      </template>
+      <template
+            autoinsert="false"
+            contextTypeId="at.laplace.tmpxplugin.templateType"
+            description="Empty Code Block"
+            id="tmpx-plugin.template.block"
+            name="Block">
+         <pattern>
+            ${block}	.block
+		${cursor}
+		rts
+		.bend
+         </pattern>
+      </template>
+      <template
+            autoinsert="false"
+            contextTypeId="at.laplace.tmpxplugin.templateType"
+            description="Empty Macro"
+            id="tmpx-plugin.template.macro"
+            name="Macro">
+         <pattern>
+            ${macro}	.macro
+		${cursor}
+		.endm
          </pattern>
       </template>
    </extension>
@@ -337,6 +358,44 @@ main
                 style="push">
           </command>
        </menuContribution>
+   </extension>
+   <extension
+         point="org.eclipse.ui.navigator.navigatorContent">
+      <commonWizard
+            menuGroupId="new"
+            type="new"
+            wizardId="at.laplace.tmpxplugin.wizardNewProject">
+         <enablement>
+            <with variable="activeWorkbenchWindow.activePerspective">
+               <equals value="at.laplace.tmpxplugin.perspective" />
+            </with>
+         </enablement>
+      </commonWizard>
+      <commonWizard
+            menuGroupId="new"
+            type="new"
+            wizardId="at.laplace.tmpxplugin.wizardNewFile">
+        <enablement>
+            <or>
+               <with
+                     variable="activeWorkbenchWindow.activePerspective">
+                  <equals
+                        value="at.laplace.tmpxplugin.perspective">
+                  </equals>
+               </with>
+                <with variable="selection">
+                    <count value="1" />
+                    <iterate ifEmpty="false">
+                       <adapt type="org.eclipse.core.resources.IResource">
+                          <test
+                                property="org.eclipse.core.resources.projectNature"
+                                value="at.laplace.tmpxplugin.nature" />
+                       </adapt>
+                    </iterate>
+                 </with>
+            </or>
+        </enablement>
+      </commonWizard>
    </extension>
    <extension
          point="org.eclipse.ui.navigator.viewer">
@@ -439,7 +498,7 @@ main
          point="org.eclipse.ui.perspectives">
       <perspective
             class="at.laplace.tmpxplugin.ui.perspectives.TmpPerspective"
-            icon="icons/16/asm.gif"
+            icon="icons/16/perspective.gif"
             id="at.laplace.tmpxplugin.perspective"
             name="%perspective.name">
       </perspective>
@@ -494,7 +553,7 @@ main
          point="org.eclipse.ui.views">
       <view
             class="org.eclipse.ui.navigator.CommonNavigator"
-            icon="icons/16/asm.gif"
+            icon="icons/16/navigator.gif"
             id="at.laplace.tmpxplugin.navigator"
             name="%navigator.name">
       </view>

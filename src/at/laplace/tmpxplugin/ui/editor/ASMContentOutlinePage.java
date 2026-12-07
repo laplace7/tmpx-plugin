@@ -25,6 +25,7 @@ import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.IAction;
 import org.eclipse.jface.action.IToolBarManager;
 import org.eclipse.jface.preference.IPreferenceStore;
+import org.eclipse.jface.resource.ImageDescriptor;
 import org.eclipse.jface.text.DocumentEvent;
 import org.eclipse.jface.text.IDocument;
 import org.eclipse.jface.text.IDocumentListener;
@@ -39,17 +40,18 @@ import org.eclipse.jface.viewers.StructuredSelection;
 import org.eclipse.jface.viewers.TreeViewer;
 import org.eclipse.jface.viewers.Viewer;
 import org.eclipse.jface.viewers.ViewerComparator;
+import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.widgets.Composite;
+import org.eclipse.swt.widgets.Display;
 import org.eclipse.ui.IEditorInput;
 import org.eclipse.ui.ISelectionListener;
-import org.eclipse.ui.ISharedImages;
 import org.eclipse.ui.IWorkbenchPart;
-import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.texteditor.IDocumentProvider;
 import org.eclipse.ui.views.contentoutline.ContentOutlinePage;
 
 import at.laplace.tmpxplugin.Activator;
 import at.laplace.tmpxplugin.Constants;
+import at.laplace.tmpxplugin.Icons;
 import at.laplace.tmpxplugin.symbols.SymbolTree;
 import at.laplace.tmpxplugin.symbols.SymbolTree.GroupTreeObject;
 import at.laplace.tmpxplugin.symbols.TreeObject;
@@ -64,6 +66,17 @@ import at.laplace.tmpxplugin.symbols.TreeObjectType;
 public class ASMContentOutlinePage extends ContentOutlinePage
         implements IDocumentListener {
 
+    private static final Image ALPHA_SORT_IMAGE;
+    private static final Image GROUPED_IMAGE;
+    
+    static {
+        String file = Activator.getFilePathFromPlugin(Icons.VIEW_ALPHA_SORT);
+        ALPHA_SORT_IMAGE = new Image(Display.getCurrent(), file);
+        
+        file = Activator.getFilePathFromPlugin(Icons.VIEW_GROUPED);
+        GROUPED_IMAGE = new Image(Display.getCurrent(), file);
+    }
+    
     private IEditorInput input;
     private IDocument document;
     private ASMEditor editor;
@@ -127,9 +140,7 @@ public class ASMContentOutlinePage extends ContentOutlinePage
         };
         toggleGroupAction.setChecked(grouped);
         toggleGroupAction.setToolTipText("Toggle grouping");
-        toggleGroupAction
-                .setImageDescriptor(PlatformUI.getWorkbench().getSharedImages()
-                        .getImageDescriptor(ISharedImages.IMG_OBJ_FOLDER));
+        toggleGroupAction.setImageDescriptor(ImageDescriptor.createFromImage(GROUPED_IMAGE));
 
         toggleSortAction = new Action("Sort Alphabetically",
                 IAction.AS_CHECK_BOX) {
@@ -145,9 +156,7 @@ public class ASMContentOutlinePage extends ContentOutlinePage
         };
         toggleSortAction.setChecked(sortAlphabetically);
         toggleSortAction.setToolTipText("Sort outline entries alphabetically");
-        toggleSortAction
-                .setImageDescriptor(PlatformUI.getWorkbench().getSharedImages()
-                        .getImageDescriptor(ISharedImages.IMG_ELCL_SYNCED));
+        toggleSortAction.setImageDescriptor(ImageDescriptor.createFromImage(ALPHA_SORT_IMAGE));
 
         IToolBarManager toolBarManager = getSite().getActionBars()
                 .getToolBarManager();

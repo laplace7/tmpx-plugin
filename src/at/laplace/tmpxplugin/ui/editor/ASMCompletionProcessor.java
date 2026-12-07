@@ -47,6 +47,7 @@ import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.widgets.Display;
 
 import at.laplace.tmpxplugin.Activator;
+import at.laplace.tmpxplugin.Icons;
 import at.laplace.tmpxplugin.symbols.SymbolKind;
 import at.laplace.tmpxplugin.symbols.SymbolTable;
 import at.laplace.tmpxplugin.symbols.SymbolTree;
@@ -62,9 +63,9 @@ import at.laplace.tmpxplugin.ui.editor.PrefixExtractor.PrefixType;
  */
 public class ASMCompletionProcessor implements IContentAssistProcessor {
 
+    private static Image constImage;
     private static Image labelImage;
     private static Image macroImage;
-    private static Image defaultImage;
     private static Image blockImage;
     private static List<String> directives;
     private static List<String> instructions;
@@ -72,14 +73,14 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
     private PrefixExtractor extractor;
 
     static {
+        constImage = new Image(Display.getCurrent(),
+                Activator.getFilePathFromPlugin(Icons.TREE_CONST_ITEM));
         labelImage = new Image(Display.getCurrent(),
-                Activator.getFilePathFromPlugin("tree_label.gif"));
+                Activator.getFilePathFromPlugin(Icons.TREE_LABEL_ITEM));
         macroImage = new Image(Display.getCurrent(),
-                Activator.getFilePathFromPlugin("tree_macro.gif"));
-        defaultImage = new Image(Display.getCurrent(),
-                Activator.getFilePathFromPlugin("tree_default.gif"));
+                Activator.getFilePathFromPlugin(Icons.TREE_MACRO_ITEM));
         blockImage = new Image(Display.getCurrent(),
-                Activator.getFilePathFromPlugin("tree_block.gif"));
+                Activator.getFilePathFromPlugin(Icons.TREE_BLOCK_ITEM));
 
         directives = new ArrayList<String>();
         for (var directive : ASMInstructionSet.getDirectives().values()) {
@@ -160,7 +161,7 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
         if (prefix.hasType(PrefixType.LABEL) && localSymbols != null) {
             addToProposalList(region, proposalList, offset, smprefix,
                     localSymbols.getChildren(TreeObjectType.CONST), null,
-                    defaultImage);
+                    constImage);
 
             addToProposalList(region, proposalList, offset, smprefix,
                     localSymbols.getChildren(TreeObjectType.BLOCK), null,
@@ -179,7 +180,7 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
 
         if (prefix.hasType(PrefixType.INSTRUCTION)) {
             addToProposalList(region, proposalList, offset, smprefix,
-                    instructions, null, defaultImage);
+                    instructions, null, null);
         }
 
         if (prefix.hasType(PrefixType.LABEL)
@@ -194,7 +195,7 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
 
         if (prefix.hasType(PrefixType.DIRECTIVE)) {
             addToProposalList(region, proposalList, offset, smprefix,
-                    directives, null, defaultImage);
+                    directives, null, null);
         }
 
         addTemplateProposals(viewer, offset, proposalList);
@@ -246,12 +247,14 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
         switch (kind) {
         case BLOCK:
             return blockImage;
+        case CONST:
+            return constImage;
         case LABEL:
             return labelImage;
         case MACRO:
             return macroImage;
         default:
-            return defaultImage;
+            return null;
         }
     }
 

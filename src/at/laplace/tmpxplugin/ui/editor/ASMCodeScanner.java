@@ -26,6 +26,8 @@ import org.eclipse.jface.text.rules.IRule;
 import org.eclipse.jface.text.rules.IToken;
 import org.eclipse.jface.text.rules.RuleBasedScanner;
 import org.eclipse.jface.text.rules.Token;
+import org.eclipse.jface.text.source.ISourceViewer;
+import org.eclipse.jface.text.source.SourceViewer;
 import org.eclipse.jface.util.IPropertyChangeListener;
 import org.eclipse.jface.util.PropertyChangeEvent;
 
@@ -44,7 +46,7 @@ import at.laplace.tmpxplugin.scanner.TmpScanner;
  */
 public class ASMCodeScanner extends RuleBasedScanner implements IPropertyChangeListener, ITokenFactory<IToken> {
 
-    private final ASMEditor editor;
+    private final ISourceViewer viewer;
 
     private Token defaultToken;   
 	private Token instructionToken;
@@ -59,13 +61,8 @@ public class ASMCodeScanner extends RuleBasedScanner implements IPropertyChangeL
     private Token directiveBranchToken;
     private Token commentToken;
 
-	/**
-	 * The constructor.
-	 * 
-	 * @param editor The underlying ASMEditor for the CodeScanner.
-	 */
-	public ASMCodeScanner(final ASMEditor editor) {
-		this.editor = editor;
+	public ASMCodeScanner(final ISourceViewer viewer) {
+		this.viewer = viewer;
 		
 		createTokens();
 
@@ -124,8 +121,10 @@ public class ASMCodeScanner extends RuleBasedScanner implements IPropertyChangeL
 	public void propertyChange(PropertyChangeEvent event) {
 	    var token = getTokenForProperty(event.getProperty());
 	    if (token != null) {
-            token.setData(TextAttributeConverter.preferenceDataToTextAttribute((String) event.getNewValue()));	        
-            editor.refreshSourceViewer();
+            token.setData(TextAttributeConverter.preferenceDataToTextAttribute((String) event.getNewValue()));
+            if (viewer instanceof SourceViewer sourceViewer) {
+                sourceViewer.refresh();
+            }
 	    }
 	}
 	

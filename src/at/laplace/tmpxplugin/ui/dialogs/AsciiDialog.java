@@ -42,6 +42,7 @@ import org.eclipse.swt.widgets.TableColumn;
 import org.eclipse.swt.widgets.TableItem;
 
 import at.laplace.tmpxplugin.Activator;
+import at.laplace.tmpxplugin.Icons;
 import at.laplace.tmpxplugin.Messages;
 
 /**
@@ -145,7 +146,7 @@ public class AsciiDialog extends Dialog {
 
         // Create the columns
         TableColumn[] columns = createColumns();
-        String charmap = Activator.getFilePathFromPlugin("char850.gif");
+        String charmap = Activator.getFilePathFromPlugin(Icons.ASCII_TABLE);
         Image img = new Image(Display.getCurrent(), charmap);
         ImageData id = img.getImageData();
         img.dispose();
