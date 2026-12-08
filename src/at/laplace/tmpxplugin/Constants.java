@@ -21,7 +21,6 @@
  */
 package at.laplace.tmpxplugin;
 
-import org.eclipse.core.runtime.QualifiedName;
 import org.eclipse.jface.resource.ImageDescriptor;
 
 /**
@@ -172,17 +171,6 @@ public class Constants {
     public static final String PROJECT_PREFS_OUTPUT_KEY = "at.laplace.tmpxplugin.project.output";
     public static final String PROJECT_PREFS_LIST_FILE_KEY = "at.laplace.tmpxplugin.project.list.file";
     public static final String PROJECT_PREFS_OPTIONS_KEY = "at.laplace.tmpxplugin.project.options";
-
-    public static final QualifiedName LABELS_SESSION_KEY = new QualifiedName(
-            PLUGIN_ID, "LABELS");
-    public static final QualifiedName MACROS_SESSION_KEY = new QualifiedName(
-            PLUGIN_ID, "MACROS");
-    public static final QualifiedName CONST_SESSION_KEY = new QualifiedName(
-            PLUGIN_ID, "CONST");
-    public static final QualifiedName BLOCKS_SESSION_KEY = new QualifiedName(
-            PLUGIN_ID, "BLOCKS");
-
-    public static final String NO_FOLDER_SCAN = ".no_tmpx_scan";
 
     public static final String LINE_COMMENT_PREFIX = ";";
 

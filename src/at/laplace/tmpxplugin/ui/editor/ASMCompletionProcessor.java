@@ -229,13 +229,14 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
             symbolKinds = new SymbolKind[] { SymbolKind.CONST, SymbolKind.BLOCK,
                     SymbolKind.LABEL, SymbolKind.MACRO };
         }
-        SymbolTable.lookup(project, symbolKinds, (file, kind, symbols) -> {
-            if (currentFile.equals(file)) {
+        var currentFilePath = currentFile.getProjectRelativePath();
+        SymbolTable.getInstance().lookup(project, symbolKinds, (filePath, kind, symbols) -> {
+            if (currentFilePath.equals(filePath)) {
                 return true;
             }
             List<String> labels = new ArrayList<String>(symbols.size());
             symbols.forEach(s -> labels.add(s.name()));
-            var source = file.getName();
+            var source = filePath.lastSegment();
             var image = imageForSymbolKind(kind);
             addToProposalList(region, proposalList, offset, smprefix, labels,
                     source, image);

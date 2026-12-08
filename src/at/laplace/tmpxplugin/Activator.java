@@ -18,23 +18,18 @@
  You should have received a copy of the GNU General Public License
  along with this program; if not, write to the Free Software
  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
- */ 
+ */
 package at.laplace.tmpxplugin;
 
 import java.io.IOException;
 import java.net.URL;
 import java.util.Enumeration;
 
-import org.eclipse.core.resources.ISaveParticipant;
-import org.eclipse.core.resources.ISavedState;
 import org.eclipse.core.resources.ResourcesPlugin;
 import org.eclipse.core.runtime.FileLocator;
 import org.eclipse.core.runtime.IPath;
-import org.eclipse.core.runtime.IProgressMonitor;
-import org.eclipse.core.runtime.IStatus;
 import org.eclipse.core.runtime.Path;
 import org.eclipse.core.runtime.Status;
-import org.eclipse.core.runtime.jobs.Job;
 import org.eclipse.jface.resource.ImageDescriptor;
 import org.eclipse.jface.text.templates.persistence.TemplateStore;
 import org.eclipse.ui.editors.text.templates.ContributionTemplateStore;
@@ -43,187 +38,152 @@ import org.osgi.framework.BundleContext;
 import org.osgi.framework.BundleEvent;
 import org.osgi.framework.BundleListener;
 
+import at.laplace.tmpxplugin.symbols.SymbolTableInvalidator;
 import at.laplace.tmpxplugin.ui.OutputConsole;
 import at.laplace.tmpxplugin.ui.editor.ASMEditor;
-
 
 /**
  * The main plugin class to be used in the desktop.
  */
 public class Activator extends AbstractUIPlugin implements BundleListener {
 
-	private static Object init = null;
+    /**
+     * The shared instance.
+     */
+    private static Activator plugin;
 
-	/**
-	 * The shared instance.
-	 */
-	private static Activator plugin;
+    private static SymbolTableInvalidator invalidator = new SymbolTableInvalidator();
 
-	/**
-	 * The TemplateStore.
-	 */
-	private static TemplateStore templateStore;
+    /**
+     * The TemplateStore.
+     */
+    private static TemplateStore templateStore;
 
-	/**
-	 * The Output-Console.
-	 */
-	private static OutputConsole console = new OutputConsole();
+    /**
+     * The Output-Console.
+     */
+    private static OutputConsole console = new OutputConsole();
 
-	//Hack to init Constants class.
-	@SuppressWarnings("unused")
-	private static Constants constants = new Constants();
+    // Hack to init Constants class.
+    @SuppressWarnings("unused")
+    private static Constants constants = new Constants();
 
-	private static AutocompletionCollector autocompletionCollector = new AutocompletionCollector();
+    /**
+     * The constructor.
+     */
+    public Activator() {
+        super();
+        plugin = this;
+    }
 
-	/**
-	 * The constructor.
-	 */
-	public Activator() {
-		super();
-		plugin = this;
-	}
+    /**
+     * {@inheritDoc}
+     */
+    public void start(BundleContext context) throws Exception {
+        super.start(context);
+        plugin = this;
 
-	public AutocompletionCollector getAutoCompletionCollector(){
-		return autocompletionCollector;
-	}
+        context.addBundleListener(this);
+        ResourcesPlugin.getWorkspace().addResourceChangeListener(invalidator);
+    }
 
-	/**
-	 * {@inheritDoc}
-	 */
-	public void start(BundleContext context) throws Exception {
-		super.start(context);
-		plugin = this; 
+    public void bundleChanged(BundleEvent event) {
+    }
 
-		ResourcesPlugin.getWorkspace().addResourceChangeListener(autocompletionCollector);
+    /**
+     * {@inheritDoc}
+     */
+    public void stop(BundleContext context) throws Exception {
+        super.stop(context);
+        ResourcesPlugin.getWorkspace().removeResourceChangeListener(invalidator);
+        plugin = null;
+    }
 
-		context.addBundleListener(this);
+    /**
+     * Returns the shared instance.
+     * 
+     * @return The plug-in.
+     */
+    public static Activator getDefault() {
+        return plugin;
+    }
 
-		ISaveParticipant saveParticipant = new TmpSaveParticipant();
-		ISavedState lastState =
-				ResourcesPlugin.getWorkspace().addSaveParticipant(Constants.PLUGIN_ID, saveParticipant);
-		if (lastState != null) {
-			lastState.processResourceChangeEvents(autocompletionCollector);
-		}	
-		
-	}
+    /**
+     * Loads and returns the TemplateStore.
+     * 
+     * @return The TemplateStore.
+     */
+    public static TemplateStore getTemplateStore() {
+        if (templateStore == null) {
+            var registry = ASMEditor.getContextTypeRegistry();
+            templateStore = new ContributionTemplateStore(registry,
+                    plugin.getPreferenceStore(), Constants.PROPERTY_TEMPLATES);
+        }
 
-	public void bundleChanged(BundleEvent event) {
+        try {
+            templateStore.load();
+        } catch (IOException e) {
+            plugin.getLog().log(new Status(Status.ERROR, Constants.PLUGIN_ID,
+                    Status.OK, Messages.LOADTEMPSTORE_ERROR, e));
+        }
 
-		if (event.getType() == BundleEvent.STARTED ){
+        return templateStore;
+    }
 
-			boolean run = false;
-			synchronized (this) {
-				if (init == null){
-					init = "INITIALIZED";
-					run = true;
-				}
-			}
+    /**
+     * Returns an image descriptor for the image file at the given plug-in
+     * relative path.
+     * 
+     * @param path
+     *            The path.
+     * 
+     * @return The image descriptor.
+     */
+    public static ImageDescriptor getImageDescriptor(String path) {
+        return AbstractUIPlugin.imageDescriptorFromPlugin(Constants.PLUGIN_ID,
+                path);
+    }
 
-			if (run){
-				Job job = new Job("Autocollector init") {
-					protected IStatus run(IProgressMonitor monitor) {
-						autocompletionCollector.init();  
-						return Status.OK_STATUS;
-					}
+    /**
+     * Returns the absolute path of a entry from the plugin's directory.
+     * 
+     * @param entry
+     *            a file or directory (don't use "dir1\dir2" or "dir1\file1")
+     * 
+     * @return Returns the path from the plugin.
+     */
+    public static String getFilePathFromPlugin(String entry) {
+        URL url = null;
+        IPath path = null;
+        String result = "";
 
-				};
-				job.setPriority(Job.LONG);
-				job.schedule(); 		
-			}
-		}
-	}
+        Enumeration<URL> enu = Activator.getDefault().getBundle()
+                .findEntries("/", entry, true);
+        if (enu.hasMoreElements()) {
+            url = (URL) enu.nextElement();
+        }
 
+        if (url == null) {
+            return "";
+        }
 
-	/**
-	 * {@inheritDoc}
-	 */
-	public void stop(BundleContext context) throws Exception {
-		super.stop(context);
-		context.removeBundleListener(this);
-		plugin = null; 
-		ResourcesPlugin.getWorkspace().removeResourceChangeListener(autocompletionCollector);
+        try {
+            path = new Path(FileLocator.toFileURL(url).getPath());
+            result = path.makeAbsolute().toOSString();
+        } catch (Exception e) {
+            result = "";
+        }
 
-	}
+        return result;
+    }
 
-	/**
-	 * Returns the shared instance.
-	 * 
-	 * @return The plug-in.
-	 */
-	public static Activator getDefault() {
-		return plugin;
-	}
+    /**
+     * Return the Output-Console object for text output.
+     * 
+     * @return Output-Console object
+     */
+    public static OutputConsole getConsole() {
+        return console;
+    }
 
-	/**
-	 * Loads and returns the TemplateStore.
-	 * 
-	 * @return The TemplateStore.
-	 */
-	public static TemplateStore getTemplateStore() {
-		if (templateStore == null) {
-		    var registry = ASMEditor.getContextTypeRegistry();
-			templateStore = new ContributionTemplateStore(registry, plugin.getPreferenceStore(), Constants.PROPERTY_TEMPLATES);
-		}
-
-		try {
-			templateStore.load();
-		} catch (IOException e) {
-			plugin.getLog().log(new Status(Status.ERROR, Constants.PLUGIN_ID, Status.OK, Messages.LOADTEMPSTORE_ERROR, e));
-		}
-
-		return templateStore;
-	}
-
-	/**
-	 * Returns an image descriptor for the image file at the given plug-in
-	 * relative path.
-	 * 
-	 * @param path The path.
-	 * 
-	 * @return The image descriptor.
-	 */
-	public static ImageDescriptor getImageDescriptor(String path) {
-		return AbstractUIPlugin.imageDescriptorFromPlugin(Constants.PLUGIN_ID, path);
-	}
-
-	/**
-	 * Returns the absolute path of a entry from the plugin's directory.
-	 * 
-	 * @param entry a file or directory (don't use "dir1\dir2" or "dir1\file1")
-	 * 
-	 * @return Returns the path from the plugin.
-	 */
-	public static String getFilePathFromPlugin(String entry) {
-		URL url = null;
-		IPath path = null;
-		String result = "";
-
-		Enumeration<URL> enu = Activator.getDefault().getBundle().findEntries("/", entry, true);
-		if (enu.hasMoreElements()) {
-			url = (URL) enu.nextElement();
-		}
-
-		if (url == null) {
-			return "";
-		}
-
-		try {
-			path = new Path(FileLocator.toFileURL(url).getPath());
-			result = path.makeAbsolute().toOSString();
-		} catch (Exception e) {
-			result = "";
-		}
-
-		return result;
-	}
-
-	/**
-	 * Return the Output-Console object for text output.
-	 * 
-	 * @return Output-Console object
-	 */
-	public static OutputConsole getConsole() {
-		return console;
-	}
-	
 }

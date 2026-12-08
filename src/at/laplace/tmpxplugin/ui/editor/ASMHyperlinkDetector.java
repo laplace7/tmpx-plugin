@@ -64,7 +64,7 @@ public class ASMHyperlinkDetector extends AbstractHyperlinkDetector {
             return null;
         }
 
-        var target = SymbolTable.find(project, SymbolKind.values(), word);
+        var target = SymbolTable.getInstance().find(project, SymbolKind.values(), word);
         if (target == null) {
             return null;
         }
