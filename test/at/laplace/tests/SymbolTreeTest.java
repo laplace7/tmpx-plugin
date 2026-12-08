@@ -317,7 +317,6 @@ public class SymbolTreeTest {
 
         @Override
         public IDocumentPartitioner getDocumentPartitioner() {
-            // TODO Auto-generated method stub
             return null;
         }
 

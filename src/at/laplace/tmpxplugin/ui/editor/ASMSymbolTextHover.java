@@ -50,7 +50,7 @@ public class ASMSymbolTextHover implements ITextHover {
             return null;
         }
 
-        SymbolLocation target = SymbolTable.find(project, SymbolKind.values(),
+        SymbolLocation target = SymbolTable.getInstance().find(project, SymbolKind.values(),
                 wordAndRegion.word());
         if (target == null) {
             return null;

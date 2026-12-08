@@ -2,10 +2,10 @@ package at.laplace.tmpxplugin.symbols;
 
 import java.util.List;
 
-import org.eclipse.core.resources.IFile;
+import org.eclipse.core.runtime.IPath;
 
 @FunctionalInterface
 public interface SymbolTableListener {
-    public boolean entry(IFile file, SymbolKind kind,
+    public boolean entry(IPath filePath, SymbolKind kind,
             List<SymbolLocation> locations);
 }
