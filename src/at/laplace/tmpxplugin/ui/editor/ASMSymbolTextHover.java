@@ -57,12 +57,12 @@ public class ASMSymbolTextHover implements ITextHover {
         }
 
         if (target.data() == null) {
-            return String.format("%s%n%nFile: %s", target.name(),
+            return String.format("%s%s%n%nFile: %s", getName(target.kind()), target.name(),
                     target.file());
 
         }
 
-        return String.format("%s = %s%n%nFile: %s", target.name(),
+        return String.format("%s%s = %s%n%nFile: %s", getName(target.kind()), target.name(),
                 target.data(), target.file());
     }
     
@@ -73,6 +73,16 @@ public class ASMSymbolTextHover implements ITextHover {
         case LABEL -> "Label: ";
         case MACRO -> "Macro: ";
         default -> "";
+        };
+    }
+    
+    private static String getName(SymbolKind kind) {
+        return switch(kind) {
+        case BLOCK -> "Block: ";
+        case CONST -> "Define: ";
+        case LABEL -> "Label: ";
+        case MACRO -> "Macro: ";
+        default -> "";        
         };
     }
 

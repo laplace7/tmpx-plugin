@@ -24,6 +24,7 @@ package at.laplace.tmpxplugin.ui.editor;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.eclipse.core.resources.IFile;
 import org.eclipse.jface.text.BadLocationException;
@@ -49,6 +50,7 @@ import org.eclipse.swt.widgets.Display;
 import at.laplace.tmpxplugin.Activator;
 import at.laplace.tmpxplugin.Icons;
 import at.laplace.tmpxplugin.symbols.SymbolKind;
+import at.laplace.tmpxplugin.symbols.SymbolLocation;
 import at.laplace.tmpxplugin.symbols.SymbolTable;
 import at.laplace.tmpxplugin.symbols.SymbolTree;
 import at.laplace.tmpxplugin.symbols.TreeObjectType;
@@ -160,27 +162,22 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
 
         if (prefix.hasType(PrefixType.LABEL) && localSymbols != null) {
             addToProposalList(region, proposalList, offset, smprefix,
-                    localSymbols.getSymbolsInScope(offset, TreeObjectType.CONST::equals), null,
+                    localSymbols.getSymbolsInScope(offset, TreeObjectType.CONST::equals), 
                     constImage);
-
+            
             addToProposalList(region, proposalList, offset, smprefix,
-                    localSymbols.getSymbolsInScope(offset, TreeObjectType.BLOCK::equals), null,
-                    blockImage);
-
-            addToProposalList(region, proposalList, offset, smprefix,
-                    localSymbols.getSymbolsInScope(offset, TreeObjectType.LABEL::equals), null,
+                    localSymbols.getSymbolsInScope(offset, TreeObjectType.LABEL::equals), 
                     labelImage);
+
+            addToProposalList(region, proposalList, offset, smprefix,
+                    localSymbols.getSymbolsInScope(offset, TreeObjectType.BLOCK::equals), 
+                    blockImage);
         }
 
         if (prefix.hasType(PrefixType.MACRO_CALL) && localSymbols != null) {
             addToProposalList(region, proposalList, offset, smprefix,
-                    localSymbols.getSymbolsInScope(offset, TreeObjectType.MACRO::equals), null,
+                    localSymbols.getSymbolsInScope(offset, TreeObjectType.MACRO::equals), 
                     macroImage);
-        }
-
-        if (prefix.hasType(PrefixType.INSTRUCTION)) {
-            addToProposalList(region, proposalList, offset, smprefix,
-                    instructions, null, null);
         }
 
         if (prefix.hasType(PrefixType.LABEL)
@@ -188,14 +185,19 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
             var input = editor.getEditorInput();
             var file = input.getAdapter(IFile.class);
             if (file != null) {
-                addDependencyItems(region, proposalList, offset, smprefix,
+                addExternalSymbols(region, proposalList, offset, smprefix,
                         prefix, file);
             }
         }
 
+        if (prefix.hasType(PrefixType.INSTRUCTION)) {
+            addToProposalList(region, proposalList, offset, smprefix,
+                    instructions, null);
+        }
+
         if (prefix.hasType(PrefixType.DIRECTIVE)) {
             addToProposalList(region, proposalList, offset, smprefix,
-                    directives, null, null);
+                    directives, null);
         }
 
         addTemplateProposals(viewer, offset, proposalList);
@@ -208,43 +210,70 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
                 .toArray(new ICompletionProposal[proposalList.size()]);
     }
 
-    protected void addDependencyItems(Region region,
+    protected void addExternalSymbols(Region region,
             ArrayList<ICompletionProposal> proposalList, int offset,
-            String smprefix, Prefix prefixType, IFile currentFile) {
+            String smprefix, Prefix prefix, IFile currentFile) {
 
         var project = currentFile.getProject();
         if (project == null) {
             return;
         }
 
-        SymbolKind[] symbolKinds;
-        if (prefixType.hasType(PrefixType.LABEL)) {
-            symbolKinds = new SymbolKind[] { 
+        final var symbolKinds = selectSymbolKind(prefix);
+        var groupedSymbolds = SymbolTable.getInstance().getProjectSymbols(project)
+            .stream()
+            .filter(s -> s.name().toLowerCase().startsWith(smprefix) 
+                    && containsKind(symbolKinds, s.kind()) 
+                    && !currentFile.equals(s.file()))
+            .collect(Collectors.groupingBy(s -> s.kind()));
+        for (SymbolKind kind : symbolKinds) {
+            var symbols = groupedSymbolds.get(kind);
+            if (symbols == null) {
+                continue;
+            }
+            symbols.sort((a, b) -> symbolOrder(a, b));
+            for (var symbol : symbols) {
+                proposalList.add(createCompletionProposal(symbol, region, offset));
+            }
+        }
+    }
+    
+    private static SymbolKind[] selectSymbolKind(Prefix prefix) {
+        if (prefix.hasType(PrefixType.LABEL)) {
+            return new SymbolKind[] { 
                     SymbolKind.CONST, 
                     SymbolKind.BLOCK,
                     SymbolKind.LABEL };
-        } else if (prefixType.hasType(PrefixType.MACRO_CALL)) {
-            symbolKinds = new SymbolKind[] { SymbolKind.MACRO };
-        } else {
-            symbolKinds = new SymbolKind[] { SymbolKind.CONST, SymbolKind.BLOCK,
+        } 
+        
+        if (prefix.hasType(PrefixType.MACRO_CALL)) {
+            return new SymbolKind[] { SymbolKind.MACRO };
+        } 
+        
+        return new SymbolKind[] { SymbolKind.CONST, SymbolKind.BLOCK,
                     SymbolKind.LABEL, SymbolKind.MACRO };
-        }
-        var currentFilePath = currentFile.getProjectRelativePath();
-        SymbolTable.getInstance().lookup(project, symbolKinds, (filePath, kind, symbols) -> {
-            if (currentFilePath.equals(filePath)) {
-                return true;
-            }
-            List<String> labels = new ArrayList<String>(symbols.size());
-            symbols.forEach(s -> labels.add(s.name()));
-            var source = filePath.lastSegment();
-            var image = imageForSymbolKind(kind);
-            addToProposalList(region, proposalList, offset, smprefix, labels,
-                    source, image);
-            return true;
-        });
+        
     }
 
-    public Image imageForSymbolKind(SymbolKind kind) {
+    private static boolean containsKind(SymbolKind[] kinds, SymbolKind kind) {
+        for (var k : kinds) {
+            if (k == kind) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // sort by name and file
+    private static int symbolOrder(SymbolLocation a, SymbolLocation b) {
+        int r = a.name().compareToIgnoreCase(b.name());
+        if (r != 0) {
+            return r;
+        }
+        return a.file().toString().compareToIgnoreCase(b.file().toString());
+    }
+
+    public static Image imageForSymbolKind(SymbolKind kind) {
         switch (kind) {
         case BLOCK:
             return blockImage;
@@ -258,23 +287,33 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
             return null;
         }
     }
+    
+    private static CompletionProposal createCompletionProposal(SymbolLocation symbol, Region region, int offset) {
+        var label = symbol.name();
+        var source = symbol.file().getProjectRelativePath().toString();
+        var image = imageForSymbolKind(symbol.kind());
+        int cursorpos = label.length();
+        var displayString = source == null ? label
+                : "%s [%s]".formatted(label, source);
+        return new CompletionProposal(label, offset,
+                region.getLength(), cursorpos, image, displayString,
+                null, null);
+    }
 
     protected void addToProposalList(Region region,
             ArrayList<ICompletionProposal> proposalList, int offset,
-            String smprefix, Collection<String> labels, String source,
+            String smprefix, Collection<String> labels,
             Image image) {
 
         if (labels == null)
             return;
 
-        for (String label : labels) {
+        for (String label : labels.stream().sorted((a, b) -> a.compareToIgnoreCase(b)).toList()) {
 
             if (label.toLowerCase().startsWith(smprefix)) {
                 int cursorpos = label.length();
-                var displayString = source == null ? label
-                        : "%s [%s]".formatted(label, source);
                 proposalList.add(new CompletionProposal(label, offset,
-                        region.getLength(), cursorpos, image, displayString,
+                        region.getLength(), cursorpos, image, label,
                         null, null));
             }
         }
