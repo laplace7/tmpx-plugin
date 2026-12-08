@@ -140,33 +140,4 @@ public class SymbolTable {
         return false;
     }
 
-    public void lookup(IProject project, SymbolKind[] kinds,
-            SymbolTableListener listener) {
-        if (!isProjectValid(project)) {
-            return;
-        }
-
-        ensureProjectIndexed(project);
-
-        var byFile = byProject.get(project.getName());
-        if (byFile == null) {
-            return;
-        }
-
-        for (var kind : kinds) {
-            for (var entry : byFile.entrySet()) {
-                IPath file = entry.getKey();
-                var fileSymbols = entry.getValue();
-                var symbols = new ArrayList<SymbolLocation>();
-                for (var symbol : fileSymbols.symbols()) {
-                    if (symbol.kind() == kind) {
-                        symbols.add(symbol);
-                    }
-                }
-                if (!symbols.isEmpty()) {
-                    listener.entry(file, kind, symbols);
-                }
-            }
-        }
-    }
 }
