@@ -2,6 +2,8 @@
 
 Eclipse plug-in for cross-assembling binaries for the Commodore 64 with Turbo Macro Pro (`tmpx`).
 
+> Copyright (C) 2026 Michael Pfeiffer under the GNU General Public License (v2).
+>
 > Based on the project `kickass-plugin`, https://github.com/p-a/kickass-plugin  
 > Copyright (C) 2012 P-a Backstrom under the GNU General Public License (v2).
 >
