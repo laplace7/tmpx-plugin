@@ -103,7 +103,7 @@ class TestCompletion {
     void parameter1() {
         // ---------------------v
         var prefix = extract("*=", 2);
-        assertPrefix(prefix, "", ANY);
+        assertPrefix(prefix, "", PrefixType.LABEL);
     }
 
     @Test

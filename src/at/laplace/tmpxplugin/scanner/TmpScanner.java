@@ -116,6 +116,9 @@ public class TmpScanner<T> {
             if (isWordStart(c)) {
                 return scanWord();
             }
+            
+            logicalColumn = LogicalColumn.PARAMETERS;
+            tokenLogicalColumn = LogicalColumn.PARAMETERS;
         }
         
         if (c == '"') {
