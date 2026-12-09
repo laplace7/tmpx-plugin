@@ -84,7 +84,7 @@ public final class ASMInstructionSet {
     }
     
     public static Instruction getDirective(String name) {
-        return instructionMap.get(name);
+        return directiveMap.get(name);
     }
 
     /**
