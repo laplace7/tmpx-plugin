@@ -27,7 +27,7 @@ Eclipse plug-in for cross-assembling binaries for the Commodore 64 with Turbo Ma
 
 ## Features
 * Syntax highlighting of 6502 opcodes and Turbo Macro Pro directives.
-* Auto-completion of labels, macros, constants, and configurable templates.
+* Auto-completion of labels, macros, constants, bastext codes between { and } inside strings (e.g. `"{white}"`, `"{return}"`), and configurable templates.
 * Configurable code formatting.
 * Code folding.
 * Outline support.

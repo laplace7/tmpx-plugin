@@ -1,5 +1,6 @@
 package at.laplace.tmpxplugin.ui.editor;
 
+import at.laplace.tmpxplugin.Directives;
 import at.laplace.tmpxplugin.scanner.LogicalColumn;
 import at.laplace.tmpxplugin.scanner.Parser;
 import at.laplace.tmpxplugin.scanner.TokenType;
@@ -9,10 +10,14 @@ public class PrefixExtractor extends Parser {
     public Prefix extract(String line, int offset) {
         init(line, SKIP_WHITESPACE_TOKEN);
         
+        boolean includeDirective = false;
+        
         // Keep comment for debugging
         // System.out.format("line '%s', offset %d%n", line, offset);
         for (; t.type != TokenType.EOS; next(true)) {
+            
             if (la.column == offset && !isSeparator(la.type)) {
+                includeDirective = t.type == TokenType.DIRECTIVE && Directives.INLCUDE.equals(t.text);
                 continue;
             }
             
@@ -39,13 +44,82 @@ public class PrefixExtractor extends Parser {
                     }
                     return new Prefix(t.column, t.text, types);
                 }
+                if (t.type == TokenType.STRING) {
+                    if (includeDirective) {
+                        return new Prefix(t.column + 1, extractFile(t.text), PrefixType.INCLUDE);
+                    }
+                    var petscii = findPetscii(t.text, offset - t.column);
+                    if (petscii != null) {
+                        return new Prefix(t.column + petscii.offset, petscii.length, petscii.value, PrefixType.PETSCII);
+                    }
+                    return new Prefix(t.column, t.text, PrefixType.STRING);
+                }
                 break;
             }
+            
+            includeDirective = t.type == TokenType.DIRECTIVE && Directives.INLCUDE.equals(t.text);
         }
         if (t.logicalColumn == LogicalColumn.PARAMETERS) {
             return new Prefix(offset, "", PrefixType.LABEL);
         }
         return new Prefix(offset, "", PrefixType.UNKNOWN);
+    }
+    
+    private String extractFile(String text) {
+        // string between quotation marks
+        // the end quotation mark is optional
+        int start = 1;
+        var length = text.length();
+        int end = length > 1 && text.charAt(text.length() - 1) == '"' ? length - 1 : length;
+        return text.substring(start, end);
+    }
+    
+    private record Petscii(int offset, int length, String value) {
+        
+    }
+    
+    // Cases: 
+    // - "{" not terminated by }, or {,
+    // - "{}" empty
+    // - "{name}" not empty
+    public static Petscii findPetscii(String text, int offset) {
+        int start = findPetsciiStart(text, offset);
+        if (start == -1) {
+            return null;
+        }
+        int end = findPetsciiEnd(text, offset);
+        return new Petscii(start, end-start, text.substring(start, offset));
+    }
+    
+    private static int findPetsciiStart(String text, int offset) {
+        int endCount = 0;
+        if (offset == text.length()) {
+            offset --;
+        }
+        while (offset >= 0) {
+            int c = text.charAt(offset);
+            if (c == '}' && endCount == 1) {
+                return -1;
+            } else if (c == '}') {
+                endCount ++;
+            }
+            if (c == '{') {
+                return offset + 1;
+            }
+            offset --;
+        }
+        return -1;        
+    }
+    
+    private static int findPetsciiEnd(String text, int offset) {
+        while (offset < text.length()) {
+            int c = text.charAt(offset);
+            if (c == '}' || c == '{') {
+                return offset;
+            }
+            offset ++;
+        }
+        return offset;
     }
     
     private static boolean isSeparator(TokenType type) {
@@ -64,7 +138,12 @@ public class PrefixExtractor extends Parser {
         INSTRUCTION(2),
         LABEL(4), 
         MACRO_CALL(8),
-        UNKNOWN(15);
+        UNKNOWN(15),
+        // {petscii} inside string
+        PETSCII(16),
+        // String after .include
+        INCLUDE(32),
+        STRING(64);
         private final int mask;
         
         PrefixType(int mask) {
@@ -89,14 +168,14 @@ public class PrefixExtractor extends Parser {
         }
     }
 
-    public record Prefix(int offset, String prefix, int mask) {
-        
+    public record Prefix(int offset, int length, String prefix, int mask) {
+
         public Prefix(int offset, String prefix, PrefixType... types) {
-            this(offset, prefix, union(types));
+            this(offset, prefix.length(), prefix, union(types));
         }
         
-        public int getLength() {
-            return prefix.length();
+        public Prefix(int offset, int length, String prefix, PrefixType... types) {
+            this(offset, length, prefix, union(types));
         }
         
         public boolean hasType(PrefixType type) {

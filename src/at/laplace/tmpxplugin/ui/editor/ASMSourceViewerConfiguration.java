@@ -79,7 +79,9 @@ public class ASMSourceViewerConfiguration extends SourceViewerConfiguration {
    */
   public IContentAssistant getContentAssistant(ISourceViewer sourceViewer) {
     ContentAssistant assistant = new ContentAssistant();
-    assistant.setContentAssistProcessor(new ASMCompletionProcessor(editor), IDocument.DEFAULT_CONTENT_TYPE);
+    var contentAssistProcessor = new ASMCompletionProcessor(editor);
+    assistant.setContentAssistProcessor(contentAssistProcessor, IDocument.DEFAULT_CONTENT_TYPE);
+    assistant.setContentAssistProcessor(contentAssistProcessor, Constants.PARTITION_STRING);
     assistant.setContextInformationPopupOrientation(IContentAssistant.PROPOSAL_OVERLAY);
     assistant.enableAutoActivation(true);
     assistant.enableAutoInsert(true);

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.function.Supplier;
 
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import at.laplace.tmpxplugin.scanner.ReuseTokenFactory;
@@ -82,4 +83,26 @@ public class ScannerTest {
         t = tokenizer.get();
         assertEquals(TokenType.EOS, t.type);
     }
+    
+    @Test
+    public void testString() {
+        var tokenizer = createTokenizer(" \"abc\"\n");
+        var t = tokenizer.get();
+        assertEquals(TokenType.STRING, t.type);
+        assertEquals("\"abc\"", t.text);
+        t = tokenizer.get();
+        assertEquals(TokenType.EOS, t.type);
+    }
+    
+    @Disabled("tmpx does not support petscii: {\"}")
+    @Test
+    public void testStringIncludingPetscii() {
+        var tokenizer = createTokenizer(" \"a{\"}b\"");
+        var t = tokenizer.get();
+        assertEquals(TokenType.STRING, t.type);
+        assertEquals("\"a{\"}b\"", t.text);
+        t = tokenizer.get();
+        assertEquals(TokenType.EOS, t.type);
+    }
+    
 }
