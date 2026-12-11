@@ -222,5 +222,48 @@ class TestCompletion {
         var prefix = extract("    #m 1,\n", 9);
         assertPrefix(prefix, "", PrefixType.LABEL);
     }
+    
+    @Test
+    void petscii1() {
+        // -----------------------------v
+        var prefix = extract(" .text \"{\n", 9);
+        assertPrefix(prefix, "", PrefixType.PETSCII);
+    }
+    
+    @Test
+    void petscii2() {
+        // -----------------------------v
+        var prefix = extract(" .text \"{}\"\n", 9);
+        assertPrefix(prefix, "", PrefixType.PETSCII);
+    }
+    
+    @Test
+    void petscii3() {
+        // ------------------------------v
+        var prefix = extract(" .text \"{r\n", 10);
+        assertPrefix(prefix, "r", PrefixType.PETSCII);
+    }
+    
+    
+    @Test
+    void petscii4() {
+        // -------------------------------v
+        var prefix = extract(" .text \"{return}\n", 11);
+        assertPrefix(prefix, "return", PrefixType.PETSCII);
+    }
+
+    @Test
+    void includeFile1() {
+        // -------------------------------v
+        var prefix = extract(" .include \"file\n", 11);
+        assertPrefix(prefix, "file", PrefixType.INCLUDE);
+    }
+
+    @Test
+    void includeFile2() {
+        // -------------------------------v
+        var prefix = extract(" .include \"file\"\n", 11);
+        assertPrefix(prefix, "file", PrefixType.INCLUDE);
+    }
 
 }

@@ -130,7 +130,7 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
         }
         
         Prefix prefix = getPrefix(viewer, selectionOffset);
-        Region region = new Region(prefix.offset(), prefix.getLength());
+        Region region = new Region(prefix.offset(), prefix.length());
 
         ICompletionProposal[] keyWordsProposals = computeWordProposals(viewer,
                 region, prefix);
@@ -152,14 +152,18 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
      */
     private ICompletionProposal[] computeWordProposals(ITextViewer viewer,
             Region region, Prefix prefix) {
-        ArrayList<ICompletionProposal> proposalList = new ArrayList<ICompletionProposal>();
+        List<ICompletionProposal> proposalList = new ArrayList<ICompletionProposal>();
 
         int offset = region.getOffset();
         String smprefix = prefix.prefix().toLowerCase();
-
+                
         SymbolTree localSymbols = editor != null ? editor.getSymbolTree()
                 : null;
 
+        if (prefix.hasType(PrefixType.PETSCII)) {
+            addPetscii(region, proposalList, offset, smprefix);
+        }
+        
         if (prefix.hasType(PrefixType.LABEL) && localSymbols != null) {
             addToProposalList(region, proposalList, offset, smprefix,
                     localSymbols.getSymbolsInScope(offset, TreeObjectType.CONST::equals), 
@@ -200,18 +204,35 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
                     directives, null);
         }
 
-        addTemplateProposals(viewer, offset, proposalList);
+        if (prefix.hasType(PrefixType.LABEL)) {
+            addTemplateProposals(viewer, offset, proposalList);
+        }
+        return toArray(proposalList);
+    }
 
+    private static ICompletionProposal[] toArray(List<ICompletionProposal> proposalList) {
         if (proposalList.isEmpty()) {
             return null;
         }
 
-        return proposalList
-                .toArray(new ICompletionProposal[proposalList.size()]);
+        return proposalList.toArray(new ICompletionProposal[proposalList.size()]);        
+    }
+    
+    private void addPetscii(Region region,
+            List<ICompletionProposal> proposalList, int offset,
+            String smprefix) {
+        for (var petscii : PetsciiTable.DATA) {
+            if (petscii.startsWith(smprefix)) {
+                int cursorpos = petscii.length();
+                proposalList.add(new CompletionProposal(petscii, offset,
+                        region.getLength(), cursorpos, null, petscii,
+                        null, null));
+            }
+        }        
     }
 
     protected void addExternalSymbols(Region region,
-            ArrayList<ICompletionProposal> proposalList, int offset,
+            List<ICompletionProposal> proposalList, int offset,
             String smprefix, Prefix prefix, IFile currentFile) {
 
         var project = currentFile.getProject();
@@ -301,7 +322,7 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
     }
 
     protected void addToProposalList(Region region,
-            ArrayList<ICompletionProposal> proposalList, int offset,
+            List<ICompletionProposal> proposalList, int offset,
             String smprefix, Collection<String> labels,
             Image image) {
 
@@ -392,7 +413,7 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
             offset = offset - region.getOffset();
             var prefix = extractor.extract(line, offset);
             var lineOffset = region.getOffset();
-            return new Prefix(lineOffset + prefix.offset(), prefix.prefix(), prefix.mask());
+            return new Prefix(lineOffset + prefix.offset(), prefix.length(), prefix.prefix(), prefix.mask());
         } catch (BadLocationException e) {
             return new Prefix(offset, "", PrefixType.UNKNOWN);
         }

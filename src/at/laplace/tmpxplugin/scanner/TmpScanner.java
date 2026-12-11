@@ -247,6 +247,9 @@ public class TmpScanner<T> {
     }
     
     T scanString() {
+        // tmpx does not support {"}
+        // code uncommented that scans petscii codes between "{" and "}"
+        // boolean scanPetscii = false;
         while (true) {
             // tmpx does not have escape sequences that need special handling:
             // Examples: {pound}, {127}, {$20}
@@ -257,6 +260,13 @@ public class TmpScanner<T> {
                 break;
             }
             append(c);
+            // if (!scanPetscii && c == '{') {
+            //     scanPetscii = true;
+            //     continue;
+            // }
+            // if (scanPetscii && c != '}') {
+            //     continue;
+            // }
             if (c == '\"') {
                 // terminated string
                 break;
