@@ -26,6 +26,9 @@ import org.eclipse.ui.console.IConsole;
 import org.eclipse.ui.console.MessageConsole;
 import org.eclipse.ui.console.MessageConsoleStream;
 
+import at.laplace.tmpxplugin.Activator;
+import at.laplace.tmpxplugin.Constants;
+import at.laplace.tmpxplugin.Icons;
 import at.laplace.tmpxplugin.Messages;
 
 
@@ -56,12 +59,14 @@ public class OutputConsole {
    * 
    */
   public OutputConsole() {
-    console = new MessageConsole(Messages.CONSOLE_TITLE, null);
+    var imageDesc = Activator.getImageDescriptor(Icons.CONSOLE);
+    console = new MessageConsole(Messages.CONSOLE_TITLE, Constants.CONSOLE_ID, imageDesc, true);
 
     ConsolePlugin.getDefault().getConsoleManager().addConsoles(new IConsole[] { console });
-    bringConsoleToFront();
 
     stream = console.newMessageStream();
+    var store = Activator.getDefault().getPreferenceStore();
+    stream.setActivateOnWrite(store.getBoolean(Constants.PREFERENCES_CONSOLE_REVEAL));
     stream.print("");
   }
 
@@ -73,13 +78,18 @@ public class OutputConsole {
   public MessageConsole getConsole() {
     return stream.getConsole();
   }
-
+  
+  public MessageConsoleStream getStream() {
+      return stream;
+  }
+  
   /**
    * Add a line without lf/cr to console.
    * 
    * @param message The message where print.
    */
   public void print(String message) {
+      bringConsoleToFront();
     stream.print(message);
   }
 
@@ -88,6 +98,7 @@ public class OutputConsole {
    * 
    */
   public void println() {
+      bringConsoleToFront();
     stream.println();
   }
 
@@ -97,6 +108,7 @@ public class OutputConsole {
    * @param message The message where print.
    */
   public void println(String message) {
+      bringConsoleToFront();
     stream.println(message);
   }
 
@@ -104,6 +116,8 @@ public class OutputConsole {
    * Show the console if not opened.
    */
   public void bringConsoleToFront() {
-    ConsolePlugin.getDefault().getConsoleManager().showConsoleView(console);
+      if (stream.isActivateOnWrite()) {
+          ConsolePlugin.getDefault().getConsoleManager().showConsoleView(console);
+      }
   }
 }

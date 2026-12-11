@@ -62,7 +62,7 @@ public class Activator extends AbstractUIPlugin implements BundleListener {
     /**
      * The Output-Console.
      */
-    private static OutputConsole console = new OutputConsole();
+    private static OutputConsole console;
 
     // Hack to init Constants class.
     @SuppressWarnings("unused")
@@ -82,6 +82,7 @@ public class Activator extends AbstractUIPlugin implements BundleListener {
     public void start(BundleContext context) throws Exception {
         super.start(context);
         plugin = this;
+        console = new OutputConsole();
 
         context.addBundleListener(this);
         ResourcesPlugin.getWorkspace().addResourceChangeListener(invalidator);

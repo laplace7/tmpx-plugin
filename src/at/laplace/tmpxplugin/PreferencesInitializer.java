@@ -52,7 +52,9 @@ public class PreferencesInitializer extends AbstractPreferenceInitializer {
         store.setDefault(Constants.PREFERENCES_OUTLINE_LINK_WITH_EDITOR, false);
         store.setDefault(Constants.PREFERENCES_OUTLINE_GROUPED, true);
         store.setDefault(Constants.PREFERENCES_OUTLINE_SORTED, true);
-
+        
+        store.setDefault(Constants.PREFERENCES_CONSOLE_REVEAL, true);
+        
     }
 
 }

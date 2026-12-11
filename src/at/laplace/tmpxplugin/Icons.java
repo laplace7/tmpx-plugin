@@ -16,4 +16,7 @@ public class Icons {
     public static final String VIEW_ALPHA_SORT = "alphab_sort.png";
     public static final String VIEW_GROUPED = "grouped.png";
     
+    public static final String CONSOLE = "icons/16/asm.gif";
+    public static final String CONSOLE_REVEAL = "icons/16/writeout_co.png";
+    
 }

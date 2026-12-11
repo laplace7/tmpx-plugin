@@ -47,7 +47,6 @@ public class TmpLauncher {
         final var problems = new ArrayList<Problem>();
 
         try {
-            Activator.getConsole().bringConsoleToFront();
             Activator.getConsole().println("Command: %s".formatted(
                     Stream.of(args).collect(Collectors.joining(" "))));
             Activator.getConsole().println("CWD: %s".formatted(cwd));
@@ -65,7 +64,6 @@ public class TmpLauncher {
                             StandardCharsets.UTF_8))) {
                 String line;
                 while ((line = reader.readLine()) != null) {
-                    Activator.getConsole().bringConsoleToFront();
                     Activator.getConsole().println(line);
 
                     detectAndAddProblem(line, problems);
@@ -78,7 +76,6 @@ public class TmpLauncher {
             }
 
             int exitCode = process.waitFor();
-            Activator.getConsole().bringConsoleToFront();
             if (exitCode != 0) {
                 Activator.getConsole().println("tmpx EXIT-Code " + exitCode);
             } else {
