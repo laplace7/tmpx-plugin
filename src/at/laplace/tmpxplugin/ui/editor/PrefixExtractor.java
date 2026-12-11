@@ -114,7 +114,7 @@ public class PrefixExtractor extends Parser {
     private static int findPetsciiEnd(String text, int offset) {
         while (offset < text.length()) {
             int c = text.charAt(offset);
-            if (c == '}' || c == '{') {
+            if (c == '}' || c == '{' || c == '"') {
                 return offset;
             }
             offset ++;

@@ -244,14 +244,20 @@ class TestCompletion {
         assertPrefix(prefix, "r", PrefixType.PETSCII);
     }
     
-    
     @Test
     void petscii4() {
         // -------------------------------v
         var prefix = extract(" .text \"{return}\n", 11);
-        assertPrefix(prefix, "return", PrefixType.PETSCII);
+        assertPrefix(prefix, "re", PrefixType.PETSCII);
     }
 
+    @Test
+    void petscii5() {
+        // -------------------------------v
+        var prefix = extract(" .text \"{\"\n", 9);
+        assertPrefix(prefix, "", PrefixType.PETSCII);
+        assertEquals(0, prefix.length());
+    }
     @Test
     void includeFile1() {
         // -------------------------------v
