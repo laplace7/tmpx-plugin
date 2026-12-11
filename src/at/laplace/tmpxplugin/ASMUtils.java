@@ -4,6 +4,7 @@ import org.eclipse.core.filebuffers.FileBuffers;
 import org.eclipse.core.filebuffers.ITextFileBuffer;
 import org.eclipse.core.filebuffers.ITextFileBufferManager;
 import org.eclipse.core.resources.IFile;
+import org.eclipse.core.resources.IFolder;
 import org.eclipse.core.resources.IProject;
 import org.eclipse.core.resources.IResource;
 import org.eclipse.core.resources.ResourcesPlugin;
@@ -12,6 +13,8 @@ import org.eclipse.jface.text.IDocument;
 import org.eclipse.ui.IEditorInput;
 import org.eclipse.ui.IFileEditorInput;
 import org.eclipse.ui.texteditor.ITextEditor;
+
+import at.laplace.tmpxplugin.ui.properties.ProjectPropertyHelper;
 
 public class ASMUtils {
 
@@ -56,4 +59,28 @@ public class ASMUtils {
 
         return file.getProject();
     }
+    
+    public static IFolder getSourceFolder(IDocument document) {
+        if (document == null) {
+            return null;
+        }
+        
+        var project = ASMUtils.getProjectFromDocument(document);
+        if (project == null) {
+            return null;
+        }
+
+        var store = ProjectPropertyHelper.getStore(project);
+        if (store == null) {
+            return null;
+        }
+
+        var sourceDir = ProjectPropertyHelper.getCwd(store);
+        final var sourceFolder = project.getFolder(sourceDir);
+        if (!sourceFolder.exists()) {
+            return null;
+        }
+        return sourceFolder;
+    }
+
 }

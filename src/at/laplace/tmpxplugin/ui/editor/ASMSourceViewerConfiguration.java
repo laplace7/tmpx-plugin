@@ -73,7 +73,7 @@ public class ASMSourceViewerConfiguration extends SourceViewerConfiguration {
   public ASMSourceViewerConfiguration(ASMEditor editor) {
     this.editor = editor;
   }
-
+  
   /**
    * {@inheritDoc}
    */
@@ -137,7 +137,8 @@ public class ASMSourceViewerConfiguration extends SourceViewerConfiguration {
     public IHyperlinkDetector[] getHyperlinkDetectors(
             ISourceViewer sourceViewer) {
       return new IHyperlinkDetector[] {
-              new ASMHyperlinkDetector(editor)
+              new ASMHyperlinkDetector(editor),
+              new IncludeHyperlinkDetector()
           };
     }
   
@@ -149,7 +150,10 @@ public class ASMSourceViewerConfiguration extends SourceViewerConfiguration {
   @Override
   public ITextHover getTextHover(ISourceViewer sourceViewer,
           String contentType) {
-      return new ASMSymbolTextHover(editor);
+      if (IDocument.DEFAULT_CONTENT_TYPE.equals(contentType)) {
+          return new ASMSymbolTextHover(editor);
+      }
+      return null;
   }
 
   /**
