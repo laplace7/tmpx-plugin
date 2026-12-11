@@ -34,6 +34,7 @@ public class Constants {
     // Important IDs.
 
     public static final String PLUGIN_ID = "at.laplace.tmpxplugin";
+    public static final String CONSOLE_ID = "at.laplace.tmpxplugin.console";
     public static final String MESSAGES = "at.laplace.tmpxplugin.messages";
     public static final String PERSPECTIVE_ID = "at.laplace.tmpxplugin.perspective";
     public static final String EDITOR_ID = "at.laplace.tmpxplugin.AsmEditor";
@@ -119,6 +120,10 @@ public class Constants {
     public static final String PREFERENCES_OUTLINE_LINK_WITH_EDITOR = "preferences.outline.linkWithEditor";
     public static final String PREFERENCES_OUTLINE_GROUPED = "preferences.outline.grouped";
     public static final String PREFERENCES_OUTLINE_SORTED = "preferences.outline.sorted";
+    
+
+    public static final String PREFERENCES_CONSOLE_REVEAL = "preferences.console.reveal";
+
     
     // Partition names.
 

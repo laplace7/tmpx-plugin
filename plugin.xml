@@ -558,6 +558,22 @@ ${cursor}
             name="%navigator.name">
       </view>
    </extension>
+   <extension
+         point="org.eclipse.ui.console.consoleFactories">
+      <consoleFactory
+            class="at.laplace.tmpxplugin.ui.console.ASMConsoleFactory"
+            icon="icons/16/asm.gif"
+            label="TMPx Console">
+      </consoleFactory>
+   </extension>
+   <extension
+         point="org.eclipse.ui.console.consolePageParticipants">
+      <consolePageParticipant
+            class="at.laplace.tmpxplugin.ui.console.ASMConsolePageParticipant"
+            id="at.laplace.tmpxplugin.console">
+         <enablement></enablement>
+      </consolePageParticipant>
+   </extension>
 
    
 </plugin>
