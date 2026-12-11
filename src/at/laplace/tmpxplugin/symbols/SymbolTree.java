@@ -2,12 +2,14 @@ package at.laplace.tmpxplugin.symbols;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Predicate;
 
 import org.eclipse.core.runtime.Status;
 import org.eclipse.jface.text.BadLocationException;
 import org.eclipse.jface.text.IDocument;
 import org.eclipse.jface.text.Position;
+import org.eclipse.jface.viewers.IElementComparer;
 
 import at.laplace.tmpxplugin.Activator;
 import at.laplace.tmpxplugin.Constants;
@@ -413,6 +415,49 @@ public class SymbolTree {
         
         public int getOrder() {
             return order;
+        }
+    }
+    
+    public static class ElementComparer implements IElementComparer {
+
+        @Override
+        public boolean equals(Object a, Object b) {
+            if (a instanceof TreeObject x && b instanceof TreeObject y) {
+                return elementEquals(x, y);
+            }
+            return a == b;
+        }
+        
+        private boolean elementEquals(TreeObject a, TreeObject b) {
+            if (a == null) {
+                return b == null;
+            } else if (b == null) {
+                return false;
+            }
+            if (!elementEquals(a.getParent(), b.getParent())) {
+                return false;
+            }
+            if (a.getType() != b.getType()) {
+                return false;
+            }
+            // TreeObject2 are identified by name on purpose
+            return a.getName().equals(b.getName());
+        }
+
+        @Override
+        public int hashCode(Object element) {
+            if (element instanceof TreeObject t) {
+                return elementHashCode(t);
+            }
+            return element.hashCode();
+        }
+        
+        
+        private static int elementHashCode(TreeObject t) {
+            if (t == null) {
+                return 1;
+            }
+            return elementHashCode(t.getParent()) * 31 + Objects.hash(t.getName(), t.getType());
         }
     }
 }

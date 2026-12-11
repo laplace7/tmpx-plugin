@@ -45,7 +45,9 @@ import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.ui.IEditorInput;
 import org.eclipse.ui.ISelectionListener;
+import org.eclipse.ui.ISharedImages;
 import org.eclipse.ui.IWorkbenchPart;
+import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.texteditor.IDocumentProvider;
 import org.eclipse.ui.views.contentoutline.ContentOutlinePage;
 
@@ -53,6 +55,7 @@ import at.laplace.tmpxplugin.Activator;
 import at.laplace.tmpxplugin.Constants;
 import at.laplace.tmpxplugin.Icons;
 import at.laplace.tmpxplugin.symbols.SymbolTree;
+import at.laplace.tmpxplugin.symbols.SymbolTree.ElementComparer;
 import at.laplace.tmpxplugin.symbols.SymbolTree.GroupTreeObject;
 import at.laplace.tmpxplugin.symbols.TreeObject;
 import at.laplace.tmpxplugin.symbols.TreeObjectType;
@@ -79,11 +82,13 @@ public class ASMContentOutlinePage extends ContentOutlinePage
     
     private IEditorInput input;
     private IDocument document;
-    private ASMEditor editor;
-    private ContentProvider contentProvider;
-    private final ViewerComparator alphabeticalComparator = new OutlineSortComparator();
+    private final ASMEditor editor;
+    private final ContentProvider contentProvider;
+    private final ViewerComparator alphabeticalComparator;
+    private boolean linkWithEditor = false;
     private boolean grouped = true;
     private boolean sortAlphabetically = true;
+    private Action toggleLinkWithEditorAction;
     private Action toggleGroupAction;
     private Action toggleSortAction;
     private boolean ignoreOwnSelection = false;
@@ -97,6 +102,7 @@ public class ASMContentOutlinePage extends ContentOutlinePage
     public ASMContentOutlinePage(ASMEditor editor) {
         this.editor = editor;
         contentProvider = new ContentProvider(grouped);
+        alphabeticalComparator = new OutlineSortComparator();
     }
 
     public void setInput(IEditorInput newInput) {
@@ -120,10 +126,7 @@ public class ASMContentOutlinePage extends ContentOutlinePage
         getSite().getWorkbenchWindow().getSelectionService()
                 .addPostSelectionListener(editorSelectionListener);
 
-        IPreferenceStore store = Activator.getDefault().getPreferenceStore();
-        grouped = store.getBoolean(Constants.PREFERENCES_OUTLINE_GROUPED);
-        sortAlphabetically = store
-                .getBoolean(Constants.PREFERENCES_OUTLINE_SORTED);
+        readPreferences();
 
         TreeViewer viewer = getTreeViewer();
         contentProvider.grouped = this.grouped;
@@ -131,35 +134,16 @@ public class ASMContentOutlinePage extends ContentOutlinePage
         viewer.setLabelProvider(new ASMLabelProvider());
         viewer.addSelectionChangedListener(this);
         viewer.setAutoExpandLevel(TreeViewer.ALL_LEVELS);
+        viewer.setComparer(new ElementComparer());
         applySortMode(viewer);
-
-        toggleGroupAction = new Action("Group", IAction.AS_CHECK_BOX) {
-            public void run() {
-                setGrouped(isChecked());
-            };
-        };
-        toggleGroupAction.setChecked(grouped);
-        toggleGroupAction.setToolTipText("Toggle grouping");
-        toggleGroupAction.setImageDescriptor(ImageDescriptor.createFromImage(GROUPED_IMAGE));
-
-        toggleSortAction = new Action("Sort Alphabetically",
-                IAction.AS_CHECK_BOX) {
-            @Override
-            public void run() {
-                sortAlphabetically = isChecked();
-                IPreferenceStore store = Activator.getDefault()
-                        .getPreferenceStore();
-                store.setValue(Constants.PREFERENCES_OUTLINE_SORTED,
-                        sortAlphabetically);
-                applySortMode(getTreeViewer());
-            }
-        };
-        toggleSortAction.setChecked(sortAlphabetically);
-        toggleSortAction.setToolTipText("Sort outline entries alphabetically");
-        toggleSortAction.setImageDescriptor(ImageDescriptor.createFromImage(ALPHA_SORT_IMAGE));
+        
+        toggleLinkWithEditorAction = createLinkWithEditorAction();
+        toggleGroupAction = createToggleGroupAction();
+        toggleSortAction = createToggleSortAction();
 
         IToolBarManager toolBarManager = getSite().getActionBars()
                 .getToolBarManager();
+        toolBarManager.add(toggleLinkWithEditorAction);
         toolBarManager.add(toggleGroupAction);
         toolBarManager.add(toggleSortAction);
         toolBarManager.update(false);
@@ -167,6 +151,45 @@ public class ASMContentOutlinePage extends ContentOutlinePage
         refreshViewerInput();
     }
 
+    private Action createLinkWithEditorAction() {
+        Action action = new Action("Link with Editor", IAction.AS_CHECK_BOX) {
+            public void run() {
+                setLinkWithEditor(isChecked());
+            };
+        };
+        action.setChecked(linkWithEditor);
+        action.setToolTipText("Toggle link editor selection to element in outline");
+        action.setImageDescriptor(PlatformUI.getWorkbench().getSharedImages()
+                .getImageDescriptor(ISharedImages.IMG_ELCL_SYNCED));
+        return action;
+    }
+
+    private Action createToggleGroupAction() {
+        Action action = new Action("Group", IAction.AS_CHECK_BOX) {
+            public void run() {
+                setGrouped(isChecked());
+            };
+        };
+        action.setChecked(grouped);
+        action.setToolTipText("Toggle grouping");
+        action.setImageDescriptor(ImageDescriptor.createFromImage(GROUPED_IMAGE));
+        return action;
+    }
+
+    private Action createToggleSortAction() {
+        Action action = new Action("Sort Alphabetically",
+                IAction.AS_CHECK_BOX) {
+            @Override
+            public void run() {
+                setSortAlphabetically(isChecked());
+            }
+        };
+        action.setChecked(sortAlphabetically);
+        action.setToolTipText("Sort outline entries alphabetically");
+        action.setImageDescriptor(ImageDescriptor.createFromImage(ALPHA_SORT_IMAGE));
+        return action;
+    }
+    
     @Override
     public void dispose() {
         getSite().getWorkbenchWindow().getSelectionService()
@@ -179,7 +202,7 @@ public class ASMContentOutlinePage extends ContentOutlinePage
         if (viewer == null || viewer.getControl().isDisposed()) {
             return;
         }
-        Object model = parseModel(document);
+        Object model = editor.getSymbolTree();
         if (model != null) {
             viewer.setInput(model);
         }
@@ -191,13 +214,6 @@ public class ASMContentOutlinePage extends ContentOutlinePage
         }
         IDocumentProvider provider = editor.getDocumentProvider();
         return provider != null ? provider.getDocument(editorInput) : null;
-    }
-
-    private Object parseModel(IDocument doc) {
-        if (doc == null) {
-            return null;
-        }
-        return editor.getSymbolTree();
     }
 
     private void attachDocumentListener() {
@@ -212,6 +228,7 @@ public class ASMContentOutlinePage extends ContentOutlinePage
         }
     }
 
+
     @Override
     public void documentAboutToBeChanged(DocumentEvent event) {
     }
@@ -225,7 +242,8 @@ public class ASMContentOutlinePage extends ContentOutlinePage
         @Override
         public void selectionChanged(IWorkbenchPart part,
                 ISelection selection) {
-            if (part != editor
+            if (!linkWithEditor 
+                    || part != editor
                     || !(selection instanceof ITextSelection textSelection)) {
                 return;
             }
@@ -255,17 +273,26 @@ public class ASMContentOutlinePage extends ContentOutlinePage
     private TreeObject findNearestEntry(int caretOffset) {
         return editor.getSymbolTree().findNearest(caretOffset);
     }
-
-    private void syncActionStates(IEditorInput currentInput) {
+    
+    private void readPreferences() {
         IPreferenceStore store = Activator.getDefault().getPreferenceStore();
+        linkWithEditor = store.getBoolean(Constants.PREFERENCES_OUTLINE_LINK_WITH_EDITOR);
         grouped = store.getBoolean(Constants.PREFERENCES_OUTLINE_GROUPED);
         sortAlphabetically = store
-                .getBoolean(Constants.PREFERENCES_OUTLINE_SORTED);
+                .getBoolean(Constants.PREFERENCES_OUTLINE_SORTED);        
+    }
 
+    private void syncActionStates(IEditorInput currentInput) {
+        readPreferences();
+        
         contentProvider.grouped = grouped;
         applySortMode(getTreeViewer());
 
         boolean hasInput = currentInput != null;
+        if (toggleLinkWithEditorAction != null) {
+            toggleLinkWithEditorAction.setChecked(linkWithEditor);
+            toggleLinkWithEditorAction.setEnabled(hasInput);
+        }
         if (toggleGroupAction != null) {
             toggleGroupAction.setChecked(grouped);
             toggleGroupAction.setEnabled(hasInput);
@@ -282,6 +309,22 @@ public class ASMContentOutlinePage extends ContentOutlinePage
                     sortAlphabetically ? alphabeticalComparator : null);
             viewer.expandAll();
         }
+    }
+    
+    private void setLinkWithEditor(boolean link) {
+        linkWithEditor = link;
+        
+        IPreferenceStore store = Activator.getDefault().getPreferenceStore();
+        store.setValue(Constants.PREFERENCES_OUTLINE_GROUPED, link);
+    }
+    
+    private void setSortAlphabetically(boolean sort) {
+        sortAlphabetically = sort;
+        IPreferenceStore store = Activator.getDefault()
+                .getPreferenceStore();
+        store.setValue(Constants.PREFERENCES_OUTLINE_SORTED,
+                sortAlphabetically);
+        applySortMode(getTreeViewer());
     }
 
     private void setGrouped(boolean grouped) {
