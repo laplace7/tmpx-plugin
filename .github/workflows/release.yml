@@ -1,0 +1,69 @@
+name: Create Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: 'Release version (leave blank to use -SNAPSHOT from pom.xml)'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Checkout main branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Determine release version
+        id: version
+        run: |
+          if [ -n "${{ inputs.release_version }}" ]; then
+            REL_VER="${{ inputs.release_version }}"
+          else
+            RAW_VER=$(mvn help:evaluate -Dexpression=project.version -q -DforceStdout)
+            REL_VER="${RAW_VER%-SNAPSHOT}"
+          fi
+          echo "release=$REL_VER" >> $GITHUB_OUTPUT
+
+      - name: Set release version in pom.xml and MANIFEST.MF
+        run: |
+          mvn org.eclipse.tycho:tycho-versions-plugin:set-version -DnewVersion=${{ steps.version.outputs.release }}
+
+      - name: Build & Package Plugin ZIP
+        run: mvn clean package
+
+      - name: Commit release version & tag main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@https://github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Release v${{ steps.version.outputs.release }}"
+            git push origin main
+          fi
+
+      - name: Create Git Tag and GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.release }}
+          name: Release ${{ steps.version.outputs.release }}
+          generate_release_notes: true
+          files: target/tmpx-plugin-${{ steps.version.outputs.release }}.zip
+          body: |
+          ## Installation
+          Unzip the contents of the ZIP-file into your Eclipse `dropins` folder and (re)start Eclipse.
