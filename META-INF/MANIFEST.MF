@@ -2,7 +2,7 @@ Manifest-Version: 1.0
 Bundle-ManifestVersion: 2
 Bundle-Name: Turbo Macro Pro Cross Assembler Plug-in
 Bundle-SymbolicName: at.laplace.tmpxplugin;singleton:=true
-Bundle-Version: 1.0.2
+Bundle-Version: 1.0.3
 Bundle-Activator: at.laplace.tmpxplugin.Activator
 Bundle-ActivationPolicy: lazy
 Bundle-Localization: plugin
