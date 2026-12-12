@@ -224,7 +224,14 @@ class TestCompletion {
     }
     
     @Test
-    void petscii1() {
+    void petscii1a() {
+        // ----------------------------v
+        var prefix = extract(" .text \"{\n", 8);
+        assertPrefix(prefix, "\"{", PrefixType.STRING);
+    }
+    
+    @Test
+    void petscii1b() {
         // -----------------------------v
         var prefix = extract(" .text \"{\n", 9);
         assertPrefix(prefix, "", PrefixType.PETSCII);

@@ -105,15 +105,13 @@ public class PrefixExtractor extends Parser {
         if (start == -1) {
             return null;
         }
-        int end = findPetsciiEnd(text, offset);
+        int end = findPetsciiEnd(text, start);
         return new Petscii(start, end-start, text.substring(start, offset));
     }
     
     private static int findPetsciiStart(String text, int offset) {
         int endCount = 0;
-        if (offset == text.length()) {
-            offset --;
-        }
+        offset --;
         while (offset >= 0) {
             int c = text.charAt(offset);
             if (c == '}' && endCount == 1) {
@@ -126,7 +124,7 @@ public class PrefixExtractor extends Parser {
             }
             offset --;
         }
-        return -1;        
+        return -1;
     }
     
     private static int findPetsciiEnd(String text, int offset) {
