@@ -61,7 +61,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.version.outputs.release }}
-          name: Release ${{ steps.version.outputs.release }}
+          name: TMPx Tooling ${{ steps.version.outputs.release }} for Eclipse
           generate_release_notes: true
           files: target/tmpx-plugin-${{ steps.version.outputs.release }}.zip
           body: |
