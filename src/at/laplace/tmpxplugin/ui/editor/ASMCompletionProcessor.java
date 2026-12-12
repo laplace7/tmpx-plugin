@@ -27,6 +27,11 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import org.eclipse.core.resources.IFile;
+import org.eclipse.core.resources.IResource;
+import org.eclipse.core.resources.IResourceProxy;
+import org.eclipse.core.resources.IResourceProxyVisitor;
+import org.eclipse.core.runtime.CoreException;
+import org.eclipse.core.runtime.IPath;
 import org.eclipse.jface.text.BadLocationException;
 import org.eclipse.jface.text.IDocument;
 import org.eclipse.jface.text.IRegion;
@@ -47,8 +52,10 @@ import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.widgets.Display;
 
+import at.laplace.tmpxplugin.ASMUtils;
 import at.laplace.tmpxplugin.Activator;
 import at.laplace.tmpxplugin.Icons;
+import at.laplace.tmpxplugin.Patterns;
 import at.laplace.tmpxplugin.symbols.SymbolKind;
 import at.laplace.tmpxplugin.symbols.SymbolLocation;
 import at.laplace.tmpxplugin.symbols.SymbolTable;
@@ -107,6 +114,8 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
 
     private final TemplateStore templateStore;
     private final TemplateContextType contextType;
+    
+    private IDocument document;
 
     public ASMCompletionProcessor(ASMEditor editor) {
         this.editor = editor;
@@ -122,6 +131,8 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
             int offset) {
         ITextSelection selection = (ITextSelection) viewer
                 .getSelectionProvider().getSelection();
+        
+        document = viewer.getDocument();
 
         int selectionOffset = offset;
 
@@ -129,7 +140,7 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
             selectionOffset = selection.getOffset();
         }
         
-        Prefix prefix = getPrefix(viewer, selectionOffset);
+        Prefix prefix = extractor.getPrefix(viewer, selectionOffset);
         Region region = new Region(prefix.offset(), prefix.length());
 
         ICompletionProposal[] keyWordsProposals = computeWordProposals(viewer,
@@ -160,6 +171,10 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
         SymbolTree localSymbols = editor != null ? editor.getSymbolTree()
                 : null;
 
+        if (prefix.hasType(PrefixType.INCLUDE)) {
+            addIncludeFiles(region, proposalList, offset, smprefix);
+        }
+        
         if (prefix.hasType(PrefixType.PETSCII)) {
             addPetscii(region, proposalList, offset, smprefix);
         }
@@ -215,7 +230,55 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
             return null;
         }
 
-        return proposalList.toArray(new ICompletionProposal[proposalList.size()]);        
+        return proposalList.toArray(new ICompletionProposal[proposalList.size()]);
+    }
+    
+    private void addIncludeFiles(Region region,
+            List<ICompletionProposal> proposalList, int offset,
+            String smprefix) {
+        final var sourceFolder = ASMUtils.getSourceFolder(document);
+        if (sourceFolder == null) {
+            return;
+        }
+        
+        final var sourcePath = sourceFolder.getFullPath();
+        
+        try {
+            sourceFolder.accept(new IResourceProxyVisitor() {
+
+                @Override
+                public boolean visit(IResourceProxy proxy) throws CoreException {
+                    if (proxy.getType() == IResource.FILE && Patterns.EXTENSION_PATTERN_ALL.matcher(extractExtension(proxy.getName())).matches()) {
+                        var path = proxy.requestFullPath();
+                        var filePath = path.makeRelativeTo(sourcePath);
+                        addIncludeFile(filePath, region, proposalList, offset, smprefix);
+                        return false;
+                    }
+                    return proxy.getType() == IResource.FOLDER;
+                }
+                
+            }, IResource.NONE);
+        } catch (CoreException e) {
+            // ignored
+        }
+    }
+    
+    private static String extractExtension(String name) {
+        int index = name.lastIndexOf('.');
+        if (index != -1) {
+            return name.substring(index + 1);
+        }
+        return "";
+    }
+    
+    private static void addIncludeFile(IPath filePath, Region region,
+            List<ICompletionProposal> proposalList, int offset,
+            String smprefix) {
+        var name = filePath.toPortableString();
+        int cursorpos = name.length();
+        proposalList.add(new CompletionProposal(name, offset,
+                region.getLength(), cursorpos, null, name,
+                null, null));
     }
     
     private void addPetscii(Region region,
@@ -228,7 +291,7 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
                         region.getLength(), cursorpos, null, petscii,
                         null, null));
             }
-        }        
+        }
     }
 
     protected void addExternalSymbols(Region region,
@@ -393,30 +456,6 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
             return 100;
         }
         return 50;
-    }
-
-    /**
-     * Returns the prefix.
-     * 
-     * @param viewer
-     *            The viewer.
-     * @param offset
-     *            The offset.
-     * 
-     * @return The prefix.
-     */
-    private Prefix getPrefix(ITextViewer viewer, int offset) {
-        try {
-            IDocument document = viewer.getDocument();
-            var region = document.getLineInformationOfOffset(offset);
-            var line = document.get(region.getOffset(), region.getLength());
-            offset = offset - region.getOffset();
-            var prefix = extractor.extract(line, offset);
-            var lineOffset = region.getOffset();
-            return new Prefix(lineOffset + prefix.offset(), prefix.length(), prefix.prefix(), prefix.mask());
-        } catch (BadLocationException e) {
-            return new Prefix(offset, "", PrefixType.UNKNOWN);
-        }
     }
 
     /**

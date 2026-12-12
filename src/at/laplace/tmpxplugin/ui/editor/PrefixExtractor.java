@@ -1,5 +1,9 @@
 package at.laplace.tmpxplugin.ui.editor;
 
+import org.eclipse.jface.text.BadLocationException;
+import org.eclipse.jface.text.IDocument;
+import org.eclipse.jface.text.ITextViewer;
+
 import at.laplace.tmpxplugin.Directives;
 import at.laplace.tmpxplugin.scanner.LogicalColumn;
 import at.laplace.tmpxplugin.scanner.Parser;
@@ -7,6 +11,20 @@ import at.laplace.tmpxplugin.scanner.TokenType;
 
 public class PrefixExtractor extends Parser {
 
+    public Prefix getPrefix(ITextViewer viewer, int offset) {
+        try {
+            IDocument document = viewer.getDocument();
+            var region = document.getLineInformationOfOffset(offset);
+            var line = document.get(region.getOffset(), region.getLength());
+            offset = offset - region.getOffset();
+            var prefix = extract(line, offset);
+            var lineOffset = region.getOffset();
+            return new Prefix(lineOffset + prefix.offset(), prefix.length(), prefix.prefix(), prefix.mask());
+        } catch (BadLocationException e) {
+            return new Prefix(offset, "", PrefixType.UNKNOWN);
+        }
+    }
+    
     public Prefix extract(String line, int offset) {
         init(line, SKIP_WHITESPACE_TOKEN);
         
@@ -87,15 +105,13 @@ public class PrefixExtractor extends Parser {
         if (start == -1) {
             return null;
         }
-        int end = findPetsciiEnd(text, offset);
+        int end = findPetsciiEnd(text, start);
         return new Petscii(start, end-start, text.substring(start, offset));
     }
     
     private static int findPetsciiStart(String text, int offset) {
         int endCount = 0;
-        if (offset == text.length()) {
-            offset --;
-        }
+        offset --;
         while (offset >= 0) {
             int c = text.charAt(offset);
             if (c == '}' && endCount == 1) {
@@ -108,7 +124,7 @@ public class PrefixExtractor extends Parser {
             }
             offset --;
         }
-        return -1;        
+        return -1;
     }
     
     private static int findPetsciiEnd(String text, int offset) {
