@@ -65,6 +65,9 @@ jobs:
           generate_release_notes: true
           files: target/tmpx-plugin-${{ steps.version.outputs.release }}.zip
           body: |
+            # Download
+            [tmpx-plugin-${{ steps.version.outputs.release }}.zip](https://github.com/laplace7/tmpx-plugin/releases/download/v${{ steps.version.outputs.release }}/tmpx-plugin-${{ steps.version.outputs.release }}.zip) Turbo Macro Pro Cross Assembler Plugin for Eclipse minimal version 2026-09 (4.41).
+            
             ## Installation
             Unzip the contents of the ZIP-file into your Eclipse `dropins` folder and (re)start Eclipse.
 
