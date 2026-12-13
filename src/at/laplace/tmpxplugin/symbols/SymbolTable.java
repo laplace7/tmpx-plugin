@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 
 import org.eclipse.core.resources.IFile;
 import org.eclipse.core.resources.IProject;
@@ -28,7 +29,7 @@ public class SymbolTable {
         return INSTANCE;
     }
 
-    public List<SymbolLocation> getProjectSymbols(IProject project) {
+    public List<SymbolLocation> getProjectSymbols(IProject project, Predicate<IPath> pathFilter) {
         if (!isProjectValid(project)) {
             return List.of();
         }
@@ -41,7 +42,9 @@ public class SymbolTable {
 
         List<SymbolLocation> result = new ArrayList<>();
         for (FileSymbolTable table : files.values()) {
-            result.addAll(table.symbols());
+            if (pathFilter.test(table.filePath())) {
+                result.addAll(table.symbols());
+            }
         }
         return result;
     }
@@ -119,9 +122,9 @@ public class SymbolTable {
         };
     }
 
-    public SymbolLocation find(IProject project, SymbolKind[] kinds,
+    public SymbolLocation find(IProject project, Predicate<IPath> pathFilter, SymbolKind[] kinds,
             String name) {
-        var symbols = getProjectSymbols(project);
+        var symbols = getProjectSymbols(project, pathFilter);
         for (var symbol : symbols) {
             if (name.equals(symbol.name())
                     && containsKind(kinds, symbol.kind())) {

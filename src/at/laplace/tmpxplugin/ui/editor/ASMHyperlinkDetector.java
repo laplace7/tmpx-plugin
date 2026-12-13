@@ -17,6 +17,7 @@ import at.laplace.tmpxplugin.ASMUtils;
 import at.laplace.tmpxplugin.Activator;
 import at.laplace.tmpxplugin.Constants;
 import at.laplace.tmpxplugin.Messages;
+import at.laplace.tmpxplugin.symbols.ProjectSourceFilter;
 import at.laplace.tmpxplugin.symbols.SymbolKind;
 import at.laplace.tmpxplugin.symbols.SymbolLocation;
 import at.laplace.tmpxplugin.symbols.SymbolTable;
@@ -64,7 +65,8 @@ public class ASMHyperlinkDetector extends AbstractHyperlinkDetector {
             return null;
         }
 
-        var target = SymbolTable.getInstance().find(project, SymbolKind.values(), word);
+        var target = SymbolTable.getInstance().find(project, ProjectSourceFilter.of(project), 
+                SymbolKind.values(), word);
         if (target == null) {
             return null;
         }
