@@ -40,10 +40,12 @@ import org.eclipse.jface.viewers.StructuredSelection;
 import org.eclipse.ui.IEditorInput;
 import org.eclipse.ui.IEditorPart;
 
+import at.laplace.tmpxplugin.ASMUtils;
 import at.laplace.tmpxplugin.Activator;
 import at.laplace.tmpxplugin.Constants;
 import at.laplace.tmpxplugin.Messages;
 import at.laplace.tmpxplugin.Patterns;
+import at.laplace.tmpxplugin.ui.properties.ProjectPropertyHelper;
 
 /**
  * LaunchShortcut for executable files.
@@ -71,24 +73,18 @@ public class C64ULaunchShortcut implements ILaunchShortcut {
             return;
         }
 
-        var extension = file.getFileExtension();
-        boolean isProgram = extension != null
-                && Patterns.EXTENSION_PATTERN_PROGRAM.matcher(extension)
-                        .matches();
-        if (extension == null || !isProgram) {
+        IFile programFile = lookupProgram(file);
+        if (programFile == null) {
             Activator.getDefault().getLog().log(new Status(Status.ERROR,
-                    Constants.PLUGIN_ID, Status.OK, Messages.LAUNCH_ERROR,
-                    new FileNotFoundException(
-                            "Selection does not have the right extension "
-                                    + file.getName())));
+                    Constants.PLUGIN_ID, Status.OK, Messages.LAUNCH_ERROR, new FileNotFoundException("C64 program (.prg) does not exist (yet)!")));
             return;
         }
 
         try {
-            var program = file.getLocation().toString();
+            var program = programFile.getLocation().toString();
             var config = findLaunchConfig(program);
             if (config == null) {
-                var name = file.getName();
+                var name = programFile.getName();
                 config = createLaunchConfig(name, program);
             }
             DebugUITools.launch(config, mode);
@@ -96,6 +92,51 @@ public class C64ULaunchShortcut implements ILaunchShortcut {
             Activator.getDefault().getLog().log(new Status(Status.ERROR,
                     Constants.PLUGIN_ID, Status.OK, Messages.LAUNCH_ERROR, e));
         }
+    }
+    
+    private static IFile lookupProgram(IFile file) {
+        var extension = file.getFileExtension();
+        boolean isProgram = extension != null
+                && Patterns.EXTENSION_PATTERN_PROGRAM.matcher(extension)
+                        .matches();
+        // 1. use .prg-file
+        if (isProgram) {
+            return file;
+        }
+        
+        var project = file.getProject();
+        if (project == null) {
+            // file does not belong to a project?
+            return null;
+        }
+        
+        // 2. check if a .prg-file with the same name exists in build-directory
+        var scope = ProjectPropertyHelper.getStore(project);
+        var buildDir = ProjectPropertyHelper.getBuildDir(scope);
+        var programName = createProgramName(file.getName());
+        var candidate = ProjectPropertyHelper.makeAbsoluteFile(project, buildDir, programName);
+        if (candidate.isFile()) {
+            var programFile = ASMUtils.findFile(candidate);
+            if (programFile != null) {
+                return programFile;
+            }
+        }
+        
+        // 3. check if a configured .prg-file exists in the project
+        var output = ProjectPropertyHelper.getOutput(scope);
+        candidate = ProjectPropertyHelper.makeAbsoluteFile(project, buildDir, output);
+        if (candidate.isFile()) {
+            return ASMUtils.findFile(candidate);
+        }
+        return null;
+    }
+    
+    private static String createProgramName(String name) {
+        int index = name.lastIndexOf('.');
+        if (index != -1) {
+            name = name.substring(0, index);
+        }
+        return name + ".prg";
     }
 
     private ILaunchConfiguration findLaunchConfig(String output) throws CoreException {

@@ -45,6 +45,7 @@
          point="org.eclipse.debug.ui.launchShortcuts">
       <shortcut
             class="at.laplace.tmpxplugin.ui.launch.ASMLaunchShortcut"
+            description="%launcher.emulator.description"
             icon="icons/16/launch.gif"
             id="at.laplace.tmpxplugin.shortcut"
             label="%launcher.emulator.name"
@@ -72,6 +73,7 @@
       </shortcut>
       <shortcut
             class="at.laplace.tmpxplugin.ui.launch.C64ULaunchShortcut"
+            description="%launcher.c64u.description"
             icon="icons/16/launch.gif"
             id="at.laplace.tmpxplugin.send.shortcut"
             label="%launcher.c64u.name"

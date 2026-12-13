@@ -27,7 +27,6 @@ import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.net.URI;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -49,6 +48,7 @@ import org.eclipse.debug.core.model.IProcess;
 import org.eclipse.debug.core.model.LaunchConfigurationDelegate;
 import org.eclipse.jface.preference.IPreferenceStore;
 
+import at.laplace.tmpxplugin.ASMUtils;
 import at.laplace.tmpxplugin.Activator;
 import at.laplace.tmpxplugin.Constants;
 import at.laplace.tmpxplugin.Directives;
@@ -153,7 +153,7 @@ public class ASMLauncher extends LaunchConfigurationDelegate {
 
     private static boolean writeMonitorCommands(File file, String mode,
             File launchFile, IProgressMonitor monitor) {
-        var program = findFile(launchFile);
+        var program = ASMUtils.findFile(launchFile);
         if (program == null || program.getParent() == null) {
             return false;
         }
@@ -227,17 +227,6 @@ public class ASMLauncher extends LaunchConfigurationDelegate {
                     Constants.PLUGIN_ID, "Error" + e.getMessage()));
             return false;
         }
-    }
-
-    private static IFile findFile(File file) {
-        URI fileUri = file.toURI();
-        for (var resource : ResourcesPlugin.getWorkspace().getRoot()
-                .findFilesForLocationURI(fileUri)) {
-            if (resource.exists() && resource instanceof IFile fileResource) {
-                return fileResource;
-            }
-        }
-        return null;
     }
 
     private static boolean isValidAddress(String value) {

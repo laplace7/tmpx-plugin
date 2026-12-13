@@ -1,5 +1,8 @@
 package at.laplace.tmpxplugin;
 
+import java.io.File;
+import java.net.URI;
+
 import org.eclipse.core.filebuffers.FileBuffers;
 import org.eclipse.core.filebuffers.ITextFileBuffer;
 import org.eclipse.core.filebuffers.ITextFileBufferManager;
@@ -81,6 +84,17 @@ public class ASMUtils {
             return null;
         }
         return sourceFolder;
+    }
+    
+    public static IFile findFile(File file) {
+        URI fileUri = file.toURI();
+        for (var resource : ResourcesPlugin.getWorkspace().getRoot()
+                .findFilesForLocationURI(fileUri)) {
+            if (resource.exists() && resource instanceof IFile fileResource) {
+                return fileResource;
+            }
+        }
+        return null;
     }
 
 }
