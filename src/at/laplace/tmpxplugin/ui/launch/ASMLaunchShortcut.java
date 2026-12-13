@@ -99,7 +99,7 @@ public class ASMLaunchShortcut implements ILaunchShortcut {
 		try {
 		    var config = findLaunchConfig(absBuildDir, absOutputFile);
 		    if (config == null) {
-		        var name = Messages.LAUNCH_CONFIG_NAME.formatted(output, project.getName());
+		        var name = Messages.EMULATOR_LAUNCH_CONFIG_NAME.formatted(output, project.getName());
 		        config = createLaunchConfig(name, absBuildDir, absOutputFile);
 		    }
 			DebugUITools.launch(config, mode);

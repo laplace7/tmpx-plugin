@@ -74,7 +74,8 @@ public class C64ULaunchShortcut implements ILaunchShortcut {
         }
 
         IFile programFile = lookupProgram(file);
-        if (programFile == null) {
+        var project = programFile.getProject();
+        if (project == null || programFile == null) {
             Activator.getDefault().getLog().log(new Status(Status.ERROR,
                     Constants.PLUGIN_ID, Status.OK, Messages.LAUNCH_ERROR, new FileNotFoundException("C64 program (.prg) does not exist (yet)!")));
             return;
@@ -84,7 +85,7 @@ public class C64ULaunchShortcut implements ILaunchShortcut {
             var program = programFile.getLocation().toString();
             var config = findLaunchConfig(program);
             if (config == null) {
-                var name = programFile.getName();
+                var name = Messages.C64U_LAUNCH_CONFIG_NAME.formatted(programFile.getName(), project.getName());
                 config = createLaunchConfig(name, program);
             }
             DebugUITools.launch(config, mode);
