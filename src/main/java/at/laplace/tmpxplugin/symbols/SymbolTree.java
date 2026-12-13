@@ -268,7 +268,7 @@ public class SymbolTree {
                 label = new Label(t.text, lineOffset + t.column);
                 next();
             } else if (t.type == TokenType.COMMENT) {
-                appendPending();
+                // postpone decision between label and block to next line
                 return;
             }
 

@@ -1,7 +1,9 @@
 package at.laplace.tests;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -45,6 +47,8 @@ public class SymbolTreeTest {
                     .endm
                 
                 block1
+                ; comment
+                   ; comment
                     .block
                 
                 innerLoop1
@@ -81,6 +85,13 @@ public class SymbolTreeTest {
     @SuppressWarnings("unused")
     private List<String> getSymbols(int offset) {
         return tree.getSymbolsInScope(offset, (type) -> true);
+    }
+    
+    @Test
+    public void testCommentBetweenLabelAndBlock() {
+        var blocks = tree.getGroups(TreeObjectType.BLOCK);
+        var block = Arrays.asList(blocks[0].getChildren()).stream().filter(s -> "block1".equals(s.getName())).findFirst();
+        assertTrue(block.isPresent());
     }
     
     @Test

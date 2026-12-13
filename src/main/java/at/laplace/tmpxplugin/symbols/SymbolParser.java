@@ -2,6 +2,7 @@ package at.laplace.tmpxplugin.symbols;
 
 import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.List;
@@ -37,45 +38,49 @@ public class SymbolParser {
 
     public List<SymbolLocation> parse(IFile file) {
         this.file = file;
-        
+        try {
+            return parse(file.getContents(true));
+        } catch (CoreException e) {
+            Activator.getDefault().getLog().log(new Status(Status.ERROR,
+                    Constants.PLUGIN_ID, Status.OK, "Error parsing file", e));
+        }
+        return List.of();
+    }
+
+    public List<SymbolLocation> parse(InputStream inputStream) {
         pendingLabels = new ArrayList<SymbolLocation>();
         symbols = new ArrayList<SymbolLocation>();
-        
+
         scanner = new StringScanner();
         ITokenFactory<Token> tokenFactory = new ReuseTokenFactory();
         tokenizer = new TmpScanner<Token>(tokenFactory);
         // local scopes are between: .block ... .bend and .macro .endm
         globalScope = true;
-     
-        try (var inputStreamReader = new InputStreamReader(file.getContents(true));
-                var reader = new BufferedReader(inputStreamReader ,8192)) {
+
+        try (var inputStreamReader = new InputStreamReader(inputStream);
+                var reader = new BufferedReader(inputStreamReader, 8192)) {
             String line = null;
             lineNumber = 0;
-            for (lineNumber = 0; (line = reader.readLine()) != null; lineNumber ++){
+            for (lineNumber = 0; (line = reader
+                    .readLine()) != null; lineNumber++) {
 
                 if (line.isEmpty()) {
                     continue;
                 }
-                
+
                 scanner.setLine(line);
                 nextToken();
-                
+
                 scanLine();
             }
-            
+
             addPendingLabels(SymbolKind.LABEL);
-            
+
             symbols.sort(SymbolParser::byName);
-        } catch (CoreException e) {
-            Activator.getDefault().getLog()
-            .log(new Status(Status.ERROR, Constants.PLUGIN_ID,
-                    Status.OK, "Error parsing file",
-                    e));
         } catch (IOException e) {
             Activator.getDefault().getLog()
-            .log(new Status(Status.ERROR, Constants.PLUGIN_ID,
-                    Status.OK, "I/O error parsing file",
-                    e));
+                    .log(new Status(Status.ERROR, Constants.PLUGIN_ID,
+                            Status.OK, "I/O error parsing file", e));
         }
 
         return symbols;
@@ -116,6 +121,8 @@ public class SymbolParser {
         // TMPx does allow it
         if (label == null && token.type == TokenType.DIRECTIVE && Directives.BLOCK.equals(token.text)) {
             addPendingLabels(SymbolKind.BLOCK);
+        } else if (label == null && token.type == TokenType.COMMENT) {
+            // postpone decision about label or block to next line
         } else {
             addPendingLabels(SymbolKind.LABEL);
         }
