@@ -94,8 +94,8 @@ public class Messages extends NLS {
 	 */
 	public static String COMPILER_NAME;
     public static String COMPILER_DESCRIPTION;
-    public static String COMPILER_CWD;
-    public static String COMPILER_CWD_DESCRIPTION;
+    public static String COMPILER_SOURCE_DIR;
+    public static String COMPILER_SOURCE_DIR_DESCRIPTION;
     public static String COMPILER_INPUT;
     public static String COMPILER_INPUT_DESCRIPTION;
     public static String COMPILER_BUILD_DIR;

@@ -18,7 +18,7 @@ public class ProjectPropertyHelper {
 		ProjectScope projectScope = new ProjectScope(project); 
 				
 		ScopedPreferenceStore store = new ScopedPreferenceStore(projectScope, Constants.PLUGIN_ID);
-        store.setDefault(Constants.PROJECT_PREFS_CWD_KEY, "src");
+        store.setDefault(Constants.PROJECT_PREFS_SOURCE_DIR_KEY, "src");
         store.setDefault(Constants.PROJECT_PREFS_INPUT_KEY, "main.asm");
         store.setDefault(Constants.PROJECT_PREFS_BUILD_DIRECTORY_KEY, "build");
         store.setDefault(Constants.PROJECT_PREFS_OUTPUT_KEY, "program.prg");
@@ -31,8 +31,8 @@ public class ProjectPropertyHelper {
 	    return store.getString(Constants.PROJECT_PREFS_COMPILER_KEY).trim();
 	}
 
-	public static String getCwd(IPreferenceStore store) {
-        return store.getString(Constants.PROJECT_PREFS_CWD_KEY).trim();
+	public static String getSourceDir(IPreferenceStore store) {
+        return store.getString(Constants.PROJECT_PREFS_SOURCE_DIR_KEY).trim();
     }
 	
     public static String getInput(IPreferenceStore store) {

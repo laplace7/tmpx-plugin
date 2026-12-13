@@ -17,9 +17,9 @@ public class ProjectSourceFilter implements Predicate<IPath> {
     
     public ProjectSourceFilter(IProject project) {
         var store = ProjectPropertyHelper.getStore(project);
-        var cwd = ProjectPropertyHelper.getCwd(store);
+        var sourceDir = ProjectPropertyHelper.getSourceDir(store);
         // project relative path
-        prefix = IPath.fromOSString(cwd);
+        prefix = IPath.fromOSString(sourceDir);
     }
     
     @Override
