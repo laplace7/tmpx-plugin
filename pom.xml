@@ -15,14 +15,39 @@
         <maven.compiler.release>25</maven.compiler.release>
     </properties>
 
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.junit</groupId>
+                <artifactId>junit-bom</artifactId>
+                <version>5.11.4</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+    
+    <dependencies>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+
     <build>
+        <testSourceDirectory>src/test/java</testSourceDirectory>
+    
         <plugins>
+        
             <plugin>
                 <groupId>org.eclipse.tycho</groupId>
                 <artifactId>tycho-maven-plugin</artifactId>
                 <version>${tycho.version}</version>
                 <extensions>true</extensions>
             </plugin>
+            
             <plugin>
                 <groupId>org.eclipse.tycho</groupId>
                 <artifactId>target-platform-configuration</artifactId>
@@ -67,7 +92,21 @@
                     </descriptors>
                 </configuration>
             </plugin>
-
+            
+            <plugin>
+                <groupId>org.eclipse.tycho</groupId>
+                <artifactId>tycho-surefire-plugin</artifactId>
+                <version>${tycho.version}</version>
+                <executions>
+                  <execution>
+                    <id>default-plugin-test</id>
+                    <phase>integration-test</phase>
+                    <goals>
+                      <goal>plugin-test</goal>
+                    </goals>
+                  </execution>
+                </executions>
+          </plugin>
         </plugins>
     </build>
 
