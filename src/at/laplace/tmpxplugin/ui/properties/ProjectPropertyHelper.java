@@ -54,7 +54,6 @@ public class ProjectPropertyHelper {
     public static String getOptions(IPreferenceStore store) {
         return store.getString(Constants.PROJECT_PREFS_OPTIONS_KEY).trim();
     }
-    
     public static String makeAbsolute(IProject project, String... parts) {
         int length = parts.length;
         if (length == 0) {
@@ -76,8 +75,11 @@ public class ProjectPropertyHelper {
         if (relativeParts.isEmpty()) {
             return base.toString();
         }
-        return new File(base, relativeParts.stream().collect(Collectors.joining(File.separator))).toString();
+        return base + File.separator + relativeParts.stream().collect(Collectors.joining(File.separator));
     }
-
+    
+    public static File makeAbsoluteFile(IProject project, String... parts) {
+        return new File(makeAbsolute(project, parts));
+    }
     
 }

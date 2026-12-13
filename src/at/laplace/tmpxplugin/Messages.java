@@ -295,7 +295,8 @@ public class Messages extends NLS {
 	/**
 	 * Text for executable.
 	 */
-	public static String LAUNCH_CONFIG_NAME;
+	public static String EMULATOR_LAUNCH_CONFIG_NAME;
+    public static String C64U_LAUNCH_CONFIG_NAME;
 
 	/**
 	 * Text for main launch-tab.
