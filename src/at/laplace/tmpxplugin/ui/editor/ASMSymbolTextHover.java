@@ -5,6 +5,7 @@ import org.eclipse.jface.text.ITextHover;
 import org.eclipse.jface.text.ITextViewer;
 
 import at.laplace.tmpxplugin.ASMUtils;
+import at.laplace.tmpxplugin.symbols.ProjectSourceFilter;
 import at.laplace.tmpxplugin.symbols.SymbolKind;
 import at.laplace.tmpxplugin.symbols.SymbolLocation;
 import at.laplace.tmpxplugin.symbols.SymbolTable;
@@ -50,8 +51,8 @@ public class ASMSymbolTextHover implements ITextHover {
             return null;
         }
 
-        SymbolLocation target = SymbolTable.getInstance().find(project, SymbolKind.values(),
-                wordAndRegion.word());
+        SymbolLocation target = SymbolTable.getInstance().find(project, ProjectSourceFilter.of(project),
+                SymbolKind.values(), wordAndRegion.word());
         if (target == null) {
             return null;
         }

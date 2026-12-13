@@ -191,8 +191,8 @@ public class TmpBuilder extends IncrementalProjectBuilder {
             return;
         }
 
-        var cwd = makeAbsolute(project, ProjectPropertyHelper.getCwd(settings));
-        new TmpLauncher().launch(cwd, cmdLine, project, monitor);
+        var sourceDir = makeAbsolute(project, ProjectPropertyHelper.getSourceDir(settings));
+        new TmpLauncher().launch(sourceDir, cmdLine, project, monitor);
         try {
             destFolder.refreshLocal(IResource.DEPTH_INFINITE, null);
         } catch (CoreException e) {

@@ -56,6 +56,7 @@ import at.laplace.tmpxplugin.ASMUtils;
 import at.laplace.tmpxplugin.Activator;
 import at.laplace.tmpxplugin.Icons;
 import at.laplace.tmpxplugin.Patterns;
+import at.laplace.tmpxplugin.symbols.ProjectSourceFilter;
 import at.laplace.tmpxplugin.symbols.SymbolKind;
 import at.laplace.tmpxplugin.symbols.SymbolLocation;
 import at.laplace.tmpxplugin.symbols.SymbolTable;
@@ -304,7 +305,8 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
         }
 
         final var symbolKinds = selectSymbolKind(prefix);
-        var groupedSymbolds = SymbolTable.getInstance().getProjectSymbols(project)
+        var groupedSymbolds = SymbolTable.getInstance()
+            .getProjectSymbols(project, ProjectSourceFilter.of(project))
             .stream()
             .filter(s -> s.name().toLowerCase().startsWith(smprefix) 
                     && containsKind(symbolKinds, s.kind()) 

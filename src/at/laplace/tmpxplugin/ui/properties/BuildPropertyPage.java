@@ -26,9 +26,9 @@ public class BuildPropertyPage extends PropertyPage {
 	private ScopedPreferenceStore store;
 
 	private FileFieldEditor compiler;
-    private DirectoryFieldEditor workingDirectory;
+    private DirectoryFieldEditor sourceDir;
     private StringFieldEditor inputFile;
-    private DirectoryFieldEditor buildPath;
+    private DirectoryFieldEditor buildDir;
     private StringFieldEditor outputFile;
     private StringFieldEditor listFile;
     private StringFieldEditor options;
@@ -43,13 +43,13 @@ public class BuildPropertyPage extends PropertyPage {
     	compiler = createProjectRelativeFile(Constants.PROJECT_PREFS_COMPILER_KEY, Messages.COMPILER_NAME, parent, projectPath, COMPILER_EXTENSIONS);
         createLabel(Messages.COMPILER_DESCRIPTION, parent);
         
-    	workingDirectory = createProjectRelateiveDirectory(Constants.PROJECT_PREFS_CWD_KEY, Messages.COMPILER_CWD, parent, projectPath);
-        createLabel(Messages.COMPILER_CWD_DESCRIPTION, parent);
+    	sourceDir = createProjectRelateiveDirectory(Constants.PROJECT_PREFS_SOURCE_DIR_KEY, Messages.COMPILER_SOURCE_DIR, parent, projectPath);
+        createLabel(Messages.COMPILER_SOURCE_DIR_DESCRIPTION, parent);
         
     	inputFile = createStringField(Constants.PROJECT_PREFS_INPUT_KEY, Messages.COMPILER_INPUT, parent);
         createLabel(Messages.COMPILER_INPUT_DESCRIPTION, parent);
         
-    	buildPath = createProjectRelateiveDirectory(Constants.PROJECT_PREFS_BUILD_DIRECTORY_KEY, Messages.COMPILER_BUILD_DIR, parent, projectPath);
+    	buildDir = createProjectRelateiveDirectory(Constants.PROJECT_PREFS_BUILD_DIRECTORY_KEY, Messages.COMPILER_BUILD_DIR, parent, projectPath);
         createLabel(Messages.COMPILER_BUILD_DIR_DESCRIPTION, parent);
         
         outputFile = createStringField(Constants.PROJECT_PREFS_OUTPUT_KEY, Messages.COMPILER_OUTPUT, parent);
@@ -154,9 +154,9 @@ public class BuildPropertyPage extends PropertyPage {
 	private void doStore() {
 	    
         compiler.store();
-	    workingDirectory.store();
+	    sourceDir.store();
 	    inputFile.store();
-	    buildPath.store();
+	    buildDir.store();
 	    outputFile.store();
 	    listFile.store();
 	    options.store();

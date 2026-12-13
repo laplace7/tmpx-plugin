@@ -78,7 +78,7 @@ public class ASMUtils {
             return null;
         }
 
-        var sourceDir = ProjectPropertyHelper.getCwd(store);
+        var sourceDir = ProjectPropertyHelper.getSourceDir(store);
         final var sourceFolder = project.getFolder(sourceDir);
         if (!sourceFolder.exists()) {
             return null;
