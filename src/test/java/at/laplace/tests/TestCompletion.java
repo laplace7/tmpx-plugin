@@ -47,28 +47,33 @@ class TestCompletion {
     void label() {
         var prefix = extract("label1 .macro ; comment", 0);
         // with look ahead we should expect only label
-        assertPrefix(prefix, "label1", PrefixType.INSTRUCTION, PrefixType.LABEL);
+        assertPrefix(prefix, "", PrefixType.INSTRUCTION, PrefixType.LABEL);
     }
 
     @Test
     void directive1() {
         // --------------------------v
         var prefix = extract("label1 .macro ; comment", 7);
-        assertPrefix(prefix, "macro", PrefixType.DIRECTIVE);
+        assertPrefix(prefix, "", PrefixType.DIRECTIVE);
+        // TODO ???
     }
 
     @Test
     void directive2() {
         // ---------------------------v
         var prefix = extract("label1 .macro ; comment", 8);
-        assertPrefix(prefix, "macro", PrefixType.DIRECTIVE);
+        assertPrefix(prefix, "", PrefixType.DIRECTIVE);
+        assertEquals(8, prefix.offset());
+        assertEquals(5, prefix.length());
     }
 
     @Test
     void directive3() {
         // ----------------------------v
         var prefix = extract("label1 .macro ; comment", 9);
-        assertPrefix(prefix, "macro", PrefixType.DIRECTIVE);
+        assertPrefix(prefix, "m", PrefixType.DIRECTIVE);
+        assertEquals(8, prefix.offset());
+        assertEquals(5, prefix.length());
     }
 
     @Test
@@ -86,10 +91,35 @@ class TestCompletion {
     }
 
     @Test
+    void directive6() {
+        // --------------------------v
+        var prefix = extract("    .block", 7);
+        assertPrefix(prefix, "bl", PrefixType.DIRECTIVE);
+    }
+
+    @Test
+    void directive7() {
+        // ------------------------v
+        var prefix = extract("    .block", 5);
+        assertPrefix(prefix, "", PrefixType.DIRECTIVE);
+    }
+
+    @Test
     void instruction1() {
         // ---------------------------v
         var prefix = extract("label1 a ; comment", 8);
         assertPrefix(prefix, "a", PrefixType.INSTRUCTION);
+        assertEquals(7, prefix.offset());
+        assertEquals(1, prefix.length());
+    }
+
+    @Test
+    void instruction2() {
+        // ---------------------------v
+        var prefix = extract("label1 lda ; comment", 8);
+        assertPrefix(prefix, "l", PrefixType.INSTRUCTION);
+        assertEquals(7, prefix.offset());
+        assertEquals(3, prefix.length());
     }
 
     @Test
@@ -125,19 +155,30 @@ class TestCompletion {
         // -----------------------v
         var prefix = extract("    #", 5);
         assertPrefix(prefix, "", PrefixType.MACRO_CALL);
-
+        assertEquals(5, prefix.offset());
+        assertEquals(0, prefix.length());
     }
 
     @Test
     void macroCall2() {
-        // ------------------------v
+        // -------------------------v
         var prefix = extract("    #c", 6);
         assertPrefix(prefix, "c", PrefixType.MACRO_CALL);
-
+        assertEquals(5, prefix.offset());
+        assertEquals(1, prefix.length());
     }
 
     @Test
     void macroCall3() {
+        // -------------------------v
+        var prefix = extract("    #call", 7);
+        assertPrefix(prefix, "ca", PrefixType.MACRO_CALL);
+        assertEquals(5, prefix.offset());
+        assertEquals(4, prefix.length());
+    }
+
+    @Test
+    void macroCall4() {
         // -------------------------v
         var prefix = extract("label #", 7);
         assertPrefix(prefix, "", PrefixType.MACRO_CALL);
@@ -145,7 +186,7 @@ class TestCompletion {
     }
 
     @Test
-    void macroCall4() {
+    void macroCall5() {
         // --------------------------v
         var prefix = extract("label #c", 8);
         assertPrefix(prefix, "c", PrefixType.MACRO_CALL);
@@ -163,22 +204,22 @@ class TestCompletion {
     @Test
     void labelAfterMacroCall2() {
         // ---------------------------------v
-        var prefix = extract("label #call #p", 13);
+        var prefix = extract("label #call #p", 14);
         assertPrefix(prefix, "p", PrefixType.LABEL);
     }
 
     @Test
     void labelAfterMacroCall3() {
-        // -------------------------------v
-        var prefix = extract("label #call A,B", 12);
+        // --------------------------------v
+        var prefix = extract("label #call A,B", 13);
         assertPrefix(prefix, "A", PrefixType.LABEL);
     }
 
     @Test
     void labelAfterMacroCall4() {
-        // -------------------------------v
-        var prefix = extract("label #call A,B", 13);
-        assertPrefix(prefix, "A", PrefixType.LABEL);
+        // ---------------------------------v
+        var prefix = extract("label #call A,B", 14);
+        assertPrefix(prefix, "", PrefixType.LABEL);
     }
     
     @Test
@@ -191,8 +232,15 @@ class TestCompletion {
     @Test
     void labelAfterHash2() {
         // ----------------------------v
-        var prefix = extract("    lda #1", 9);
+        var prefix = extract("    lda #l", 9);
         assertPrefix(prefix, "", PrefixType.LABEL);
+    }
+
+    @Test
+    void labelAfterHash3() {
+        // -----------------------------v
+        var prefix = extract("    lda #label", 10);
+        assertPrefix(prefix, "l", PrefixType.LABEL);
     }
 
     @Test
@@ -205,15 +253,19 @@ class TestCompletion {
     @Test
     void labelAfterInstruction2() {
         // ----------------------------v
-        var prefix = extract("    jmp t", 8);
+        var prefix = extract("    jmp t", 9);
         assertPrefix(prefix, "t", PrefixType.LABEL);
+        assertEquals(8, prefix.offset());
+        assertEquals(1, prefix.length());
     }
 
     @Test
     void labelAfterInstruction3() {
         // ----------------------------v
-        var prefix = extract("    jmp te", 9);
-        assertPrefix(prefix, "te", PrefixType.LABEL);
+        var prefix = extract("    jmp test", 9);
+        assertPrefix(prefix, "t", PrefixType.LABEL);
+        assertEquals(8, prefix.offset());
+        assertEquals(4, prefix.length());
     }
 
     @Test
@@ -265,18 +317,41 @@ class TestCompletion {
         assertPrefix(prefix, "", PrefixType.PETSCII);
         assertEquals(0, prefix.length());
     }
+    
     @Test
     void includeFile1() {
         // -------------------------------v
         var prefix = extract(" .include \"file\n", 11);
-        assertPrefix(prefix, "file", PrefixType.INCLUDE);
+        assertPrefix(prefix, "", PrefixType.INCLUDE);
+        assertEquals(11, prefix.offset());
+        assertEquals(4, prefix.length());
     }
 
     @Test
     void includeFile2() {
-        // -------------------------------v
-        var prefix = extract(" .include \"file\"\n", 11);
-        assertPrefix(prefix, "file", PrefixType.INCLUDE);
+        // --------------------------------v
+        var prefix = extract(" .include \"file\"\n", 12);
+        assertPrefix(prefix, "f", PrefixType.INCLUDE);
+        assertEquals(11, prefix.offset());
+        assertEquals(4, prefix.length());
+    }
+
+    @Test
+    void includeFile3() {
+        // ----------------------------------v
+        var prefix = extract(" .include \"file\"\n", 14);
+        assertPrefix(prefix, "fil", PrefixType.INCLUDE);
+        assertEquals(11, prefix.offset());
+        assertEquals(4, prefix.length());
+    }
+    
+    @Test
+    void includeFile4() {
+        // -----------------------------v
+        var prefix = extract(" .include \"file\n", 10);
+        assertPrefix(prefix, "", PrefixType.INCLUDE);
+        assertEquals(11, prefix.offset());
+        assertEquals(4, prefix.length());
     }
 
 }

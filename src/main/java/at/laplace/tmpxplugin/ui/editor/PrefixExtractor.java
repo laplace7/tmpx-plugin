@@ -43,13 +43,22 @@ public class PrefixExtractor extends Parser {
                 // Keep comment for debugging
                 // System.out.format("token '%s', type %s, column %s%n", t.text, t.type, t.logicalColumn);
                 if (t.type == TokenType.DIRECTIVE) {
-                    return new Prefix(t.column + 1, t.text.substring(1), PrefixType.DIRECTIVE);
+                    var directive =  t.text;
+                    var index = offset - t.column;
+                    var prefix = extractPrefix(directive, 1, index);
+                    return new Prefix(t.column + 1, directive.length() - 1, prefix, PrefixType.DIRECTIVE);
                 }
                 if (t.type == TokenType.INSTRUCTION) {
-                    return new Prefix(t.column, t.text, PrefixType.INSTRUCTION);
+                    var instr = t.text;
+                    var index = offset - t.column;
+                    var prefix = extractPrefix(instr, 0, index);
+                    return new Prefix(t.column, instr.length(), prefix, PrefixType.INSTRUCTION);
                 }
                 if (t.type == TokenType.MACRO_CALL) {
-                    return new Prefix(t.column + 1, t.text.substring(1), PrefixType.MACRO_CALL);
+                    var name = t.text;
+                    var index = offset - t.column;
+                    var prefix = extractPrefix(name,  1, index);
+                    return new Prefix(t.column + 1, name.length() - 1, prefix, PrefixType.MACRO_CALL);
                 }
                 if (t.type == TokenType.LABEL) {
                     PrefixType[] types;
@@ -60,11 +69,17 @@ public class PrefixExtractor extends Parser {
                     } else {
                         types = of(PrefixType.LABEL);
                     }
-                    return new Prefix(t.column, t.text, types);
+                    var label = t.text;
+                    var index = offset - t.column;
+                    var prefix = extractPrefix(label, 0, index);
+                    return new Prefix(t.column, label.length(), prefix, types);
                 }
                 if (t.type == TokenType.STRING) {
                     if (includeDirective) {
-                        return new Prefix(t.column + 1, extractFile(t.text), PrefixType.INCLUDE);
+                        var file = extractFile(t.text);
+                        var index = offset - t.column - 1;
+                        var prefix = extractPrefix(file, 0, index);
+                        return new Prefix(t.column + 1, file.length(), prefix, PrefixType.INCLUDE);
                     }
                     var petscii = findPetscii(t.text, offset - t.column);
                     if (petscii != null) {
@@ -81,6 +96,13 @@ public class PrefixExtractor extends Parser {
             return new Prefix(offset, "", PrefixType.LABEL);
         }
         return new Prefix(offset, "", PrefixType.UNKNOWN);
+    }
+    
+    private static String extractPrefix(String text, int start, int end) {
+        if (end >= start) {
+            return text.substring(start, Math.min(end, text.length()));
+        }
+        return "";
     }
     
     private String extractFile(String text) {
