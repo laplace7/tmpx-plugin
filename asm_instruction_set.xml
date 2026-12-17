@@ -92,7 +92,7 @@
 <instruction name="ora.z" args="true" description="ORA (bitwise OR with Accumulator) - Affects Flags: S Z" />
 <instruction name="ora.zp" args="true" description="ORA (bitwise OR with Accumulator) - Affects Flags: S Z" />
 <instruction name="pha" description="PHA (PusH Accumulator)" />
-<instruction name="php" description="PHP (PusH Processor status)" />                                                                         
+<instruction name="php" description="PHP (PusH Processor status)" />
 <instruction name="pla" description="PLA (PuLl Accumulator)" />
 <instruction name="plp" description="PLP (PuLl Processor status)" />
 <instruction name="rol" args="true" description="ROL (ROtate Left) - Affects Flags: S Z C" />

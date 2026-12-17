@@ -173,7 +173,7 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
                 : null;
 
         if (prefix.hasType(PrefixType.INCLUDE)) {
-            addIncludeFiles(region, proposalList, offset, smprefix);
+            addIncludeFiles(prefix.prefix(), region, proposalList, offset, smprefix);
         }
         
         if (prefix.hasType(PrefixType.PETSCII)) {
@@ -234,7 +234,7 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
         return proposalList.toArray(new ICompletionProposal[proposalList.size()]);
     }
     
-    private void addIncludeFiles(Region region,
+    private void addIncludeFiles(String word, Region region,
             List<ICompletionProposal> proposalList, int offset,
             String smprefix) {
         final var sourceFolder = ASMUtils.getSourceFolder(document);
@@ -252,7 +252,7 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
                     if (proxy.getType() == IResource.FILE && Patterns.EXTENSION_PATTERN_ALL.matcher(extractExtension(proxy.getName())).matches()) {
                         var path = proxy.requestFullPath();
                         var filePath = path.makeRelativeTo(sourcePath);
-                        addIncludeFile(filePath, region, proposalList, offset, smprefix);
+                        addIncludeFile(filePath, word, region, proposalList, offset, smprefix);
                         return false;
                     }
                     return proxy.getType() == IResource.FOLDER;
@@ -272,10 +272,13 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
         return "";
     }
     
-    private static void addIncludeFile(IPath filePath, Region region,
+    private static void addIncludeFile(IPath filePath, String word, Region region,
             List<ICompletionProposal> proposalList, int offset,
             String smprefix) {
         var name = filePath.toPortableString();
+        if (!name.toLowerCase().startsWith(smprefix)) {
+            return;
+        }
         int cursorpos = name.length();
         proposalList.add(new CompletionProposal(name, offset,
                 region.getLength(), cursorpos, null, name,
