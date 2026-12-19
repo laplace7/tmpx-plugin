@@ -288,11 +288,13 @@ public class ASMLauncher extends LaunchConfigurationDelegate {
             token = nextToken.get();
         }
 
-        // add label that starts with "breakpoint" marks a break point,
-        // otherwise collect global labels only
-        if (label != null
-                && (label.startsWith(BREAKPOINT_LABEL) || scope.global)) {
-            addLabel(scope, label, token, nextToken);
+        if (label != null) {
+            // collect global and local labels
+            var assignment = addLabel(scope, label, token, nextToken);
+            if (assignment && scope.global) {
+                // collect only global assignments
+                addAssignment(scope, label, token, nextToken);
+            }
         }
         if (!address.isEmpty()) {
             for (var candidate : scope.pendingLabels) {
@@ -308,7 +310,7 @@ public class ASMLauncher extends LaunchConfigurationDelegate {
         }
     }
 
-    private static void addLabel(ScanScope scope, String label, Token token, Supplier<Token> nextToken) {
+    private static boolean addLabel(ScanScope scope, String label, Token token, Supplier<Token> nextToken) {
         // label
         // label = value
         // label .macro or .segment
@@ -333,11 +335,10 @@ public class ASMLauncher extends LaunchConfigurationDelegate {
         } else {
             scope.pendingLabels.add(label);
         }
-        
-        if (!assignment) {
-            return;
-        }
-        
+        return assignment;
+    }
+    
+    private static void addAssignment(ScanScope scope, String label, Token token, Supplier<Token> nextToken) {
         // label = value or label .var value
         token = nextToken.get();
         if (token.type == TokenType.WHITESPACE) {
@@ -355,6 +356,7 @@ public class ASMLauncher extends LaunchConfigurationDelegate {
         if (token.type == TokenType.EOS || token.type == TokenType.COMMENT) {
             scope.constants.add(new Label(label, value));
         }        
+        
     }
 
 }
