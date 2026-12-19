@@ -52,10 +52,11 @@ public class IncludeHyperlinkDetector extends AbstractHyperlinkDetector {
             return null;
         }
 
-        var includeFile = IPath.fromPortableString(prefix.prefix());
+        var word = prefix.word();
+        var includeFile = IPath.fromPortableString(word);
         var file = source.getFile(includeFile);
         if (file.exists()) {
-            var sourceRegion = new Region(prefix.offset(), prefix.prefix().length());
+            var sourceRegion = new Region(prefix.offset(), word.length());
             return new IHyperlink[] { new FileLink(sourceRegion, file) };
         }
         return null;
