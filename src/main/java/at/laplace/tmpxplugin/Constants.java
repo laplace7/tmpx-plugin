@@ -41,6 +41,7 @@ public class Constants {
     public static final String BUILDER_ID = "at.laplace.tmpxplugin.builder";
     public static final String NATURE_ID = "at.laplace.tmpxplugin.nature";
     public static final String MARKER_ID = "at.laplace.tmpxplugin.marker";
+    public static final String OCCURENCE_MARKER_ID = "at.laplace.tmpxplugin.occurrenceAnnotation";
     public static final String TEMPLATE_REGISTRY_ID = "at.laplace.tmpxplugin.templateRegistry";
     public static final String TEMPLATE_TYPE_ID = "at.laplace.tmpxplugin.templateType";
     public static final String CONTEXT_ID = "at.laplace.tmpxplugin.editorScope";

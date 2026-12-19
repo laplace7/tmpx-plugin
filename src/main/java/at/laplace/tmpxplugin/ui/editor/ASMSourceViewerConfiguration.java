@@ -37,7 +37,7 @@ import org.eclipse.jface.text.rules.DefaultDamagerRepairer;
 import org.eclipse.jface.text.source.DefaultAnnotationHover;
 import org.eclipse.jface.text.source.IAnnotationHover;
 import org.eclipse.jface.text.source.ISourceViewer;
-import org.eclipse.jface.text.source.SourceViewerConfiguration;
+import org.eclipse.ui.editors.text.TextSourceViewerConfiguration;
 
 import at.laplace.tmpxplugin.Constants;
 
@@ -48,7 +48,7 @@ import at.laplace.tmpxplugin.Constants;
  * @author Andy Reek
  * @since 15.11.2005
  */
-public class ASMSourceViewerConfiguration extends SourceViewerConfiguration {
+public class ASMSourceViewerConfiguration extends TextSourceViewerConfiguration {
 
   /**
    * The underlying ASM editor.

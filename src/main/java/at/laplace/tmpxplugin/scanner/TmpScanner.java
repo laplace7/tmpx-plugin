@@ -113,7 +113,7 @@ public class TmpScanner<T> {
                 return scanMacroCall();
             }
             
-            if (isWordStart(c)) {
+            if (isWordStart(c) || c == '.') {
                 return scanWord();
             }
             
@@ -145,11 +145,11 @@ public class TmpScanner<T> {
             return scanOperator();
         }
         
-        if (isWordStart(c)) {
+        if (isWordStart(c) || c == '.') {
             return scanWord();
         }
                     
-        return token(factory.undefined());        
+        return token(factory.undefined());
     }
         
     public T scanSymbolFile(ICharacterScanner scanner) {
@@ -226,7 +226,7 @@ public class TmpScanner<T> {
         while (Character.isWhitespace(c)) {
             append(c);
             if (c == '\n') {
-                return token(factory.whitespace());                
+                return token(factory.whitespace());
             }
             c = read();
         }
@@ -328,7 +328,7 @@ public class TmpScanner<T> {
             c = read();
         }
         scanner.unread();
-        return token(factory.macroCall());            
+        return token(factory.macroCall());
     }
     
     T scanWord() {
@@ -379,11 +379,11 @@ public class TmpScanner<T> {
     }
     
     public static boolean isWordStart(int c) {
-        return c == '.' || c == '_' || 'a' <= c && c <= 'z' || 'A' <= c && c <= 'Z';
+        return c == '_' || 'a' <= c && c <= 'z' || 'A' <= c && c <= 'Z';
     }
     
     public static boolean isWordPart(int c) {
-        return isWordStart(c) || isDigit(c) || c == '@';            
+        return isWordStart(c) || isDigit(c) || c == '@';
     }
     
     T getTokenForWord(String word) {
@@ -399,13 +399,13 @@ public class TmpScanner<T> {
         }
         // unknown or incomplete instruction or directive?
         if (tokenLogicalColumn == LogicalColumn.LABEL && word.startsWith(".")) {
-            return factory.directive(null);            
+            return factory.directive(null);
         }
         if (tokenLogicalColumn == LogicalColumn.COMMAND) {
             if (word.startsWith(".")) {
                 return factory.directive(null);
             }
-            return factory.instruction(null);            
+            return factory.instruction(null);
         }
         return factory.label();
     }
