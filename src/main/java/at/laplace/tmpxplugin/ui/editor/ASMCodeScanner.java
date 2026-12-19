@@ -197,6 +197,11 @@ public class ASMCodeScanner extends RuleBasedScanner implements IPropertyChangeL
     public IToken macroParameter() {
         return macroParameterToken;
     }
+    
+    @Override
+    public IToken templateVariable() {
+        return Token.UNDEFINED;
+    }
 
     @Override
     public IToken directive(String kind) {

@@ -117,6 +117,17 @@ public class TmpScanner<T> {
                 return scanWord();
             }
             
+            if (c == '$') {
+                c = read();
+                if (c == '{') {
+                    append(c);
+                    return scanTemplateVariable();
+                } else {
+                    scanner.unread();
+                    c = '$';
+                }
+            }
+            
             logicalColumn = LogicalColumn.PARAMETERS;
             tokenLogicalColumn = LogicalColumn.PARAMETERS;
         }
@@ -354,6 +365,20 @@ public class TmpScanner<T> {
             tokenLogicalColumn = LogicalColumn.COMMAND;
         }
         return token(getTokenForWord(word));
+    }
+    
+    T scanTemplateVariable() {
+        int c = read();
+        while (c != '}' && isWordPart(c)) {
+            append(c);
+            c = read();
+        }
+        if (c == '}') {
+            append(c);
+        } else {
+            scanner.unread();
+        }
+        return factory.templateVariable();
     }
         
     public static boolean isDigit(int c) {

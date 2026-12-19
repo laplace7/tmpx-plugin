@@ -94,6 +94,19 @@ public class ScannerTest {
         assertEquals(TokenType.EOS, t.type);
     }
     
+    @Test
+    public void testTemplateVariable() {
+        var tokenizer = createTokenizer("${variable} .block\n");
+        var t = tokenizer.get();
+        assertEquals(TokenType.TEMPLATE_VARIABLE, t.type);
+        assertEquals("${variable}", t.text);
+        t = tokenizer.get();
+        assertEquals(TokenType.DIRECTIVE, t.type);
+        assertEquals(".block", t.text);
+        t = tokenizer.get();
+        assertEquals(TokenType.EOS, t.type);
+    }
+    
     @Disabled("tmpx does not support petscii: {\"}")
     @Test
     public void testStringIncludingPetscii() {
