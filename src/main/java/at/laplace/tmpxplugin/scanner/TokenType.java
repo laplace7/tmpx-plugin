@@ -18,5 +18,7 @@ public enum TokenType {
     // tmpx symbol file
     LINE_NUMBER,
     ADDRESS,
-    VALUE
+    VALUE,
+    // template: ${name}
+    TEMPLATE_VARIABLE
 }

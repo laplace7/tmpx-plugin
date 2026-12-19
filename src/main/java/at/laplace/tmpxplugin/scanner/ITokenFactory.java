@@ -15,6 +15,7 @@ public interface ITokenFactory<T> {
     T directive(String kind);
     T instruction(String kind);
     T label();
+    T templateVariable();
     // tmpx symbol file
     default T lineNumber() {
         throw new IllegalStateException("Not implemented");

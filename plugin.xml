@@ -269,6 +269,32 @@
             </editor>
    </extension>
    <extension
+         point="org.eclipse.ui.editors.annotationTypes">
+      <type
+            name="at.laplace.tmpxplugin.occurrenceAnnotation">
+      </type>
+   </extension>
+   <extension
+         point="org.eclipse.ui.editors.markerAnnotationSpecification">
+      <specification
+            annotationType="at.laplace.tmpxplugin.occurrenceAnnotation"
+            colorPreferenceKey="occurrenceIndicationColor"
+            colorPreferenceValue="212,212,212"
+            highlightPreferenceKey="occurrenceHighlighting"
+            highlightPreferenceValue="true"
+            label="Text Occurrences"
+            overviewRulerPreferenceKey="occurrenceIndicationInOverviewRuler"
+            overviewRulerPreferenceValue="true"
+            showInNextPrevDropdownToolbarAction="true"
+            textPreferenceKey="occurrenceIndication"
+            textPreferenceValue="false"
+            textStylePreferenceKey="occurrenceTextStyle"
+            textStylePreferenceValue="NONE"
+            verticalRulerPreferenceKey="occurrenceIndicationInVerticalRuler"
+            verticalRulerPreferenceValue="false">
+      </specification>
+   </extension>
+   <extension
          point="org.eclipse.ui.editors.templates">
       <contextTypeRegistry
             id="at.laplace.tmpxplugin.templateRegistry">

@@ -19,7 +19,7 @@ public class PrefixExtractor extends Parser {
             offset = offset - region.getOffset();
             var prefix = extract(line, offset);
             var lineOffset = region.getOffset();
-            return new Prefix(lineOffset + prefix.offset(), prefix.length(), prefix.prefix(), prefix.mask());
+            return new Prefix(prefix.word(), lineOffset + prefix.offset(), prefix.length(), prefix.prefix(), prefix.mask());
         } catch (BadLocationException e) {
             return new Prefix(offset, "", PrefixType.UNKNOWN);
         }
@@ -79,7 +79,7 @@ public class PrefixExtractor extends Parser {
                         var file = extractFile(t.text);
                         var index = offset - t.column - 1;
                         var prefix = extractPrefix(file, 0, index);
-                        return new Prefix(t.column + 1, file.length(), prefix, PrefixType.INCLUDE);
+                        return new Prefix(file, t.column + 1, file.length(), prefix, PrefixType.INCLUDE);
                     }
                     var petscii = findPetscii(t.text, offset - t.column);
                     if (petscii != null) {
@@ -206,14 +206,18 @@ public class PrefixExtractor extends Parser {
         }
     }
 
-    public record Prefix(int offset, int length, String prefix, int mask) {
+    public record Prefix(String word, int offset, int length, String prefix, int mask) {
+        
+        public Prefix(String word, int offset, int length, String prefix, PrefixType... types) {
+            this(word, offset, length, prefix, union(types));
+        }
 
         public Prefix(int offset, String prefix, PrefixType... types) {
-            this(offset, prefix.length(), prefix, union(types));
+            this(null, offset, prefix.length(), prefix, union(types));
         }
         
         public Prefix(int offset, int length, String prefix, PrefixType... types) {
-            this(offset, length, prefix, union(types));
+            this(null, offset, length, prefix, union(types));
         }
         
         public boolean hasType(PrefixType type) {

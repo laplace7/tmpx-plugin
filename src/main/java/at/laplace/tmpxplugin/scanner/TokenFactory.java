@@ -89,4 +89,9 @@ public abstract class TokenFactory implements ITokenFactory<Token> {
         return set(TokenType.VALUE);
     }
     
+    @Override
+    public Token templateVariable() {
+        return set(TokenType.TEMPLATE_VARIABLE);
+    }
+    
 }
