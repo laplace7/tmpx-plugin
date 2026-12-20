@@ -279,7 +279,7 @@ public class ASMContentOutlinePage extends ContentOutlinePage
         linkWithEditor = store.getBoolean(Constants.PREFERENCES_OUTLINE_LINK_WITH_EDITOR);
         grouped = store.getBoolean(Constants.PREFERENCES_OUTLINE_GROUPED);
         sortAlphabetically = store
-                .getBoolean(Constants.PREFERENCES_OUTLINE_SORTED);        
+                .getBoolean(Constants.PREFERENCES_OUTLINE_SORTED);
     }
 
     private void syncActionStates(IEditorInput currentInput) {

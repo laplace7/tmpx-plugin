@@ -18,7 +18,6 @@ import at.laplace.tmpxplugin.Activator;
 import at.laplace.tmpxplugin.Constants;
 import at.laplace.tmpxplugin.Messages;
 import at.laplace.tmpxplugin.symbols.ProjectSourceFilter;
-import at.laplace.tmpxplugin.symbols.SymbolKind;
 import at.laplace.tmpxplugin.symbols.SymbolLocation;
 import at.laplace.tmpxplugin.symbols.SymbolTable;
 import at.laplace.tmpxplugin.symbols.SymbolUtil;
@@ -43,10 +42,10 @@ public class ASMHyperlinkDetector extends AbstractHyperlinkDetector {
         }
         return null;
     }
-    
-    public static IHyperlink detect(ASMEditor editor, IDocument document, int offset) {
-        var wordAndRegion = SymbolUtil.findWord(document,
-                offset);
+
+    public static IHyperlink detect(ASMEditor editor, IDocument document,
+            int offset) {
+        var wordAndRegion = SymbolUtil.findWord(document, offset);
         if (wordAndRegion == null) {
             return null;
         }
@@ -55,7 +54,8 @@ public class ASMHyperlinkDetector extends AbstractHyperlinkDetector {
         var wordRegion = wordAndRegion.region();
 
         var tree = editor.getSymbolTree();
-        var symbolPosition = tree.findSymbolPosition(wordAndRegion.word(), wordAndRegion.region().getOffset());
+        var symbolPosition = tree.findSymbolPosition(wordAndRegion.word(),
+                wordAndRegion.region().getOffset());
         if (symbolPosition != null) {
             return new LocalLink(editor, word, wordRegion, symbolPosition);
         }
@@ -65,8 +65,8 @@ public class ASMHyperlinkDetector extends AbstractHyperlinkDetector {
             return null;
         }
 
-        var target = SymbolTable.getInstance().find(project, ProjectSourceFilter.of(project), 
-                SymbolKind.values(), word);
+        var target = SymbolTable.getInstance().find(project,
+                ProjectSourceFilter.of(project), word);
         if (target == null) {
             return null;
         }
@@ -99,9 +99,8 @@ public class ASMHyperlinkDetector extends AbstractHyperlinkDetector {
                 var length = target.getLength();
                 editor.selectAndReveal(offset, length);
             } catch (Exception e) {
-                Activator.getDefault().getLog().log(
-                        new Status(Status.ERROR, Constants.PLUGIN_ID, Status.OK,
-                                "Open link error", e));
+                Activator.getDefault().getLog().log(new Status(Status.ERROR,
+                        Constants.PLUGIN_ID, Status.OK, "Open link error", e));
             }
         }
     }
@@ -142,9 +141,8 @@ public class ASMHyperlinkDetector extends AbstractHyperlinkDetector {
                     textEditor.selectAndReveal(offset, length);
                 }
             } catch (Exception e) {
-                Activator.getDefault().getLog().log(
-                        new Status(Status.ERROR, Constants.PLUGIN_ID, Status.OK,
-                                "Open link error", e));
+                Activator.getDefault().getLog().log(new Status(Status.ERROR,
+                        Constants.PLUGIN_ID, Status.OK, "Open link error", e));
             }
         }
     }

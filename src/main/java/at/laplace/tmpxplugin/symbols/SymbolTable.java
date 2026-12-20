@@ -122,25 +122,15 @@ public class SymbolTable {
         };
     }
 
-    public SymbolLocation find(IProject project, Predicate<IPath> pathFilter, SymbolKind[] kinds,
+    public SymbolLocation find(IProject project, Predicate<IPath> pathFilter, 
             String name) {
         var symbols = getProjectSymbols(project, pathFilter);
         for (var symbol : symbols) {
-            if (name.equals(symbol.name())
-                    && containsKind(kinds, symbol.kind())) {
+            if (name.equals(symbol.name())) {
                 return symbol;
             }
         }
         return null;
-    }
-
-    private static boolean containsKind(SymbolKind[] kinds, SymbolKind kind) {
-        for (var k : kinds) {
-            if (k == kind) {
-                return true;
-            }
-        }
-        return false;
     }
 
 }

@@ -152,7 +152,7 @@ public class ASMEditor extends TextEditor {
                 ITextEditorActionDefinitionIds.CONTENT_ASSIST_PROPOSALS);
         setAction("ContentAssistProposal", action);
         markAsStateDependentAction("ContentAssistProposal", true);
-
+        
         if (getSourceViewer() instanceof SourceViewer viewer) {
             action = new ToggleCommentAction(viewer);
             action.setActionDefinitionId(Constants.TOGGLE_COMMENT_DEF_ACTION_ID);
@@ -162,7 +162,6 @@ public class ASMEditor extends TextEditor {
             action = new TriggerBuildAction(viewer, this.getEditorInput());
             action.setActionDefinitionId(Constants.TRIGGER_BUILD_ACTION_DEF_ID);
             setAction(Constants.TRIGGER_BUILD_ACTION_ID, action);
-
         }
     }
 
@@ -194,6 +193,9 @@ public class ASMEditor extends TextEditor {
      * {@inheritDoc}
      */
     public <T> T getAdapter(Class<T> adapter) {
+        if (ISourceViewer.class == adapter) {
+            return adapter.cast(getSourceViewer());
+        }
         if (IContentOutlinePage.class == adapter) {
             if (contentOutlinePage == null) {
                 contentOutlinePage = new ASMContentOutlinePage(this);
@@ -317,7 +319,7 @@ public class ASMEditor extends TextEditor {
         }
 
         IDocument doc = viewer.getDocument();
-        String searchText = getTargetWordOrSelection(doc, selection);
+        String searchText = getTargetWordOrSelection(doc, selection.getOffset(), selection.getLength());
 
         Map<Annotation, Position> newAnnotations = new HashMap<>();
 
@@ -351,13 +353,13 @@ public class ASMEditor extends TextEditor {
         return true;
     }
     
-    private String getTargetWordOrSelection(IDocument doc, ITextSelection selection) {
+    private String getTargetWordOrSelection(IDocument doc, int offset, int length) {
         try {
-            if (selection.getLength() == 0) {
+            if (length == 0) {
                 return null;
             }
-            var selectedText = doc.get(selection.getOffset(), selection.getLength());
-            var selectedWord = extractWordAtOffset(doc, selection.getOffset());
+            var selectedText = doc.get(offset, length);
+            var selectedWord = extractWordAtOffset(doc, offset);
             // select complete words only!
             return selectedText.equals(selectedWord) ? selectedWord : null;
         } catch (BadLocationException e) {

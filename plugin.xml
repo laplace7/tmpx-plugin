@@ -211,6 +211,18 @@
              schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
              sequence="M1+M2+F">
        </key>
+       <key
+             commandId="at.laplace.tmpxplugin.refactor.rename"
+             contextId="at.laplace.tmpxplugin.editorScope"
+             schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
+             sequence="M2+M3+R">
+       </key>
+       <key
+             commandId="at.laplace.tmpxplugin.refactor.rename"
+             contextId="at.laplace.tmpxplugin.editorScope"
+             schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
+             sequence="F2">
+       </key>
    </extension>
    <extension
          point="org.eclipse.ui.commands">
@@ -229,6 +241,10 @@
       <command
              id="at.laplace.tmpxplugin.edit.text.format"
              name="%command.format.name">
+      </command>
+      <command
+            id="at.laplace.tmpxplugin.refactor.rename"
+            name="%command.refactor.rename.name">
       </command>
    </extension>
    <extension
@@ -368,6 +384,15 @@ ${cursor}
              </with>
           </activeWhen>
        </handler>
+       <handler
+             commandId="at.laplace.tmpxplugin.refactor.rename"
+             class="at.laplace.tmpxplugin.ui.refactoring.rename.RenameSymbolHandler">
+          <activeWhen>
+             <with variable="activeEditorId">
+                <equals value="at.laplace.tmpxplugin.AsmEditor" />
+             </with>
+          </activeWhen>
+       </handler>
    </extension>
    <extension
          point="org.eclipse.ui.menus">
@@ -401,6 +426,42 @@ ${cursor}
                 label="%command.triggerBuild.name"
                 style="push">
           </command>
+       </menuContribution>
+       <!--
+       <menuContribution locationURI="menu:org.eclipse.ui.main.menu?after=edit">
+          <menu
+                id="org.eclipse.jdt.ui.refactoring.menu"
+                label="Refactor"
+                mnemonic="R">
+             <command
+                   commandId="at.laplace.tmpxplugin.refactor.rename"
+                   label="Rename..."
+                   mnemonic="R"
+                   style="push">
+                <visibleWhen checkEnabled="false">
+                   <with variable="activeEditorId">
+                      <equals value="at.laplace.tmpxplugin.AsmEditor" />
+                   </with>
+                </visibleWhen>
+             </command>
+          </menu>
+       </menuContribution>
+       -->
+       <menuContribution locationURI="popup:#TextEditorContext?after=group.edit">
+          <menu
+                id="at.laplace.tmpxplugin.refactoring.popup"
+                label="Refactor">
+             <command
+                   commandId="at.laplace.tmpxplugin.refactor.rename"
+                   label="Rename..."
+                   style="push">
+                <visibleWhen checkEnabled="false">
+                   <with variable="activeEditorId">
+                      <equals value="at.laplace.tmpxplugin.AsmEditor" />
+                   </with>
+                </visibleWhen>
+             </command>
+          </menu>
        </menuContribution>
    </extension>
    <extension
