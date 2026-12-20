@@ -33,6 +33,7 @@ public class Constants {
 
     // Important IDs.
 
+    public static final String CONTENT_TYPE_ID = "at.laplace.tmpxplugin.asm.contenttype";
     public static final String PLUGIN_ID = "at.laplace.tmpxplugin";
     public static final String CONSOLE_ID = "at.laplace.tmpxplugin.console";
     public static final String MESSAGES = "at.laplace.tmpxplugin.messages";
@@ -52,7 +53,7 @@ public class Constants {
     public static final String TRIGGER_BUILD_ACTION_DEF_ID = "at.laplace.tmpxplugin.trigger.build";
     public static final String TOGGLE_COMMENT_ACTION_ID = "toggle.comment";
     public static final String TOGGLE_COMMENT_DEF_ACTION_ID = "at.laplace.tmpxplugin.toggle.comment";
-
+    
     /**
      * The LaunchConfigurationType ID.
      */
@@ -131,12 +132,12 @@ public class Constants {
     /**
      * Name for the string partition.
      */
-    public static final String PARTITION_STRING = "partion.string";
+    public static final String PARTITION_STRING = "partition.string";
 
     /**
      * Name for the single line comment partition.
      */
-    public static final String PARTITION_COMMENT_SINGLE = "partion.single";
+    public static final String PARTITION_COMMENT_SINGLE = "partition.single";
 
     // Wizard constants.
 

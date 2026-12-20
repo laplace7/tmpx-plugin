@@ -9,7 +9,7 @@ public abstract class TokenFactory implements ITokenFactory<Token> {
     
     @Override
     public void setBuilder(StringBuilder builder) {
-        this.builder = builder;            
+        this.builder = builder;
     }
 
     protected abstract Token set(TokenType type);

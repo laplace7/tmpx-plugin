@@ -43,7 +43,8 @@ public class ASMSymbolTextHover implements ITextHover {
         int offset = wordAndRegion.region().getOffset();
         var symbol = editor.getSymbolTree().findSymbol(word, offset);
         if (symbol != null) {
-            return "%s%s%n%nFile: This file.".formatted(getName(symbol.getType()), symbol.toString());
+            return "%s%s%n%nFile: This file."
+                    .formatted(getName(symbol.getType()), symbol.toString());
         }
 
         var project = ASMUtils.getProjectFromDocument(textViewer.getDocument());
@@ -51,24 +52,24 @@ public class ASMSymbolTextHover implements ITextHover {
             return null;
         }
 
-        SymbolLocation target = SymbolTable.getInstance().find(project, ProjectSourceFilter.of(project),
-                SymbolKind.values(), wordAndRegion.word());
+        SymbolLocation target = SymbolTable.getInstance().find(project,
+                ProjectSourceFilter.of(project), wordAndRegion.word());
         if (target == null) {
             return null;
         }
 
         if (target.data() == null) {
-            return String.format("%s%s%n%nFile: %s", getName(target.kind()), target.name(),
-                    target.file());
+            return String.format("%s%s%n%nFile: %s", getName(target.kind()),
+                    target.name(), target.file());
 
         }
 
-        return String.format("%s%s = %s%n%nFile: %s", getName(target.kind()), target.name(),
-                target.data(), target.file());
+        return String.format("%s%s = %s%n%nFile: %s", getName(target.kind()),
+                target.name(), target.data(), target.file());
     }
-    
+
     private static String getName(TreeObjectType type) {
-        return switch(type) {
+        return switch (type) {
         case BLOCK -> "Block: ";
         case CONST -> "Define: ";
         case LABEL -> "Label: ";
@@ -76,14 +77,14 @@ public class ASMSymbolTextHover implements ITextHover {
         default -> "";
         };
     }
-    
+
     private static String getName(SymbolKind kind) {
-        return switch(kind) {
+        return switch (kind) {
         case BLOCK -> "Block: ";
         case CONST -> "Define: ";
         case LABEL -> "Label: ";
         case MACRO -> "Macro: ";
-        default -> "";        
+        default -> "";
         };
     }
 
