@@ -6,9 +6,9 @@ import org.eclipse.core.commands.ExecutionException;
 import org.eclipse.core.resources.IProject;
 import org.eclipse.jface.text.BadLocationException;
 import org.eclipse.jface.text.IDocument;
+import org.eclipse.jface.text.IRegion;
 import org.eclipse.jface.text.source.ISourceViewer;
 import org.eclipse.ltk.ui.refactoring.RefactoringWizardOpenOperation;
-import org.eclipse.swt.graphics.Point;
 import org.eclipse.ui.IEditorPart;
 import org.eclipse.ui.IFileEditorInput;
 import org.eclipse.ui.ISources;
@@ -40,15 +40,16 @@ public class RenameSymbolHandler extends AbstractHandler {
             return null;
         }
 
-        String symbol = getSelectedSymbol(editor);
-        if (symbol == null || symbol.isBlank()) {
-            return null;
-        }
 
         if (editor.getEditorInput() instanceof IFileEditorInput fileInput) {
+            String symbol = getSelectedSymbol(editor);
+            if (symbol == null || symbol.isBlank()) {
+                return null;
+            }
+            IRegion region = getLocalSymbolRegion(editor, symbol);
             IProject project = fileInput.getFile().getProject();
             RenameSymbolRefactoring refactoring = new RenameSymbolRefactoring(
-                    project, symbol);
+                    project, fileInput.getFile(), region, symbol);
             RenameSymbolWizard wizard = new RenameSymbolWizard(refactoring);
             try {
                 new RefactoringWizardOpenOperation(wizard).run(
@@ -72,22 +73,31 @@ public class RenameSymbolHandler extends AbstractHandler {
     }
     
     private String getSelectedSymbol(ASMEditor editor) {
+        
         var viewer = editor.getAdapter(ISourceViewer.class);
         if (viewer == null) {
             return null;
         }
         IDocument doc = viewer.getDocument();
-        Point sel = viewer.getSelectedRange();
-        
+        int selectionOffset = viewer.getSelectedRange().x;
         try {
-            var lineInfo = doc.getLineInformationOfOffset(sel.x);
+            var lineInfo = doc.getLineInformationOfOffset(selectionOffset);
             var line = doc.get(lineInfo.getOffset(), lineInfo.getLength());
-            var tokenOffset = sel.x - lineInfo.getOffset();
+            var tokenOffset = selectionOffset - lineInfo.getOffset();
             scanner.setLine(line);
             return symbolAt(tokenOffset);
         } catch (BadLocationException e) {
             return null;
         }
+    }
+    
+    private IRegion getLocalSymbolRegion(ASMEditor editor, String symbol) {
+        var viewer = editor.getAdapter(ISourceViewer.class);
+        if (viewer == null) {
+            return null;
+        }
+        int offset = viewer.getSelectedRange().x;
+        return editor.getSymbolTree().getLocalSymbolRegion(symbol, offset);
     }
     
     private String symbolAt(int tokenOffset) {

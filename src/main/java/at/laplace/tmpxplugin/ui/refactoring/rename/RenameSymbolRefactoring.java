@@ -15,6 +15,7 @@ import org.eclipse.core.runtime.Platform;
 import org.eclipse.jface.text.BadLocationException;
 import org.eclipse.jface.text.IDocument;
 import org.eclipse.jface.text.IDocumentPartitioner;
+import org.eclipse.jface.text.IRegion;
 import org.eclipse.jface.text.rules.FastPartitioner;
 import org.eclipse.ltk.core.refactoring.Change;
 import org.eclipse.ltk.core.refactoring.CompositeChange;
@@ -34,10 +35,15 @@ public class RenameSymbolRefactoring extends Refactoring {
 
     private final IProject project;
     private final String oldName;
+    private final IFile file;
+    private final IRegion region;
     private String newName;
 
-    public RenameSymbolRefactoring(IProject project, String oldName) {
+    public RenameSymbolRefactoring(IProject project, IFile file, IRegion region,
+            String oldName) {
         this.project = project;
+        this.file = file;
+        this.region = region;
         this.oldName = oldName;
         this.newName = oldName;
     }
@@ -106,6 +112,26 @@ public class RenameSymbolRefactoring extends Refactoring {
         Pattern symbolPattern = Pattern.compile("(?<![a-zA-Z0-9_@])"
                 + Pattern.quote(oldName) + "(?![a-zA-Z0-9_@])");
 
+        if (file != null && region != null) {
+            renameLocalSymbol(rootChange, symbolPattern);
+        } else {
+            renameGlobalSymbol(rootChange, symbolPattern);
+        }
+
+        return rootChange;
+    }
+
+    private void renameLocalSymbol(CompositeChange rootChange,
+            Pattern symbolPattern) throws CoreException {
+        TextFileChange fileChange = createFileChange(file, symbolPattern,
+                region);
+        if (fileChange != null) {
+            rootChange.add(fileChange);
+        }
+    }
+
+    private void renameGlobalSymbol(CompositeChange rootChange,
+            Pattern symbolPattern) throws CoreException {
         var asmContentType = Platform.getContentTypeManager()
                 .getContentType(Constants.CONTENT_TYPE_ID);
         var projectFilter = ProjectSourceFilter.of(project);
@@ -115,7 +141,7 @@ public class RenameSymbolRefactoring extends Refactoring {
                     && asmContentType.isAssociatedWith(file.getName())
                     && projectFilter.test(file.getProjectRelativePath())) {
                 TextFileChange fileChange = createFileChange(file,
-                        symbolPattern);
+                        symbolPattern, null);
                 if (fileChange != null) {
                     rootChange.add(fileChange);
                 }
@@ -123,11 +149,10 @@ public class RenameSymbolRefactoring extends Refactoring {
             return true;
         });
 
-        return rootChange;
     }
 
-    private TextFileChange createFileChange(IFile file, Pattern pattern)
-            throws CoreException {
+    private TextFileChange createFileChange(IFile file, Pattern pattern,
+            IRegion region) throws CoreException {
         ITextFileBufferManager bufferManager = FileBuffers
                 .getTextFileBufferManager();
         IPath path = file.getFullPath();
@@ -160,9 +185,11 @@ public class RenameSymbolRefactoring extends Refactoring {
                                     .equals(contentType)) {
                         continue;
                     }
-
-                    multiEdit.addChild(new ReplaceEdit(start,
-                            matcher.end() - start, newName));
+                    if (region == null || region.getOffset() <= start && matcher
+                            .end() < region.getOffset() + region.getLength()) {
+                        multiEdit.addChild(new ReplaceEdit(start,
+                                matcher.end() - start, newName));
+                    }
                 }
 
                 if (multiEdit.hasChildren()) {

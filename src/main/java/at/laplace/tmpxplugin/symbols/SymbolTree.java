@@ -8,7 +8,9 @@ import java.util.function.Predicate;
 import org.eclipse.core.runtime.Status;
 import org.eclipse.jface.text.BadLocationException;
 import org.eclipse.jface.text.IDocument;
+import org.eclipse.jface.text.IRegion;
 import org.eclipse.jface.text.Position;
+import org.eclipse.jface.text.Region;
 import org.eclipse.jface.viewers.IElementComparer;
 
 import at.laplace.tmpxplugin.Activator;
@@ -68,6 +70,28 @@ public class SymbolTree {
         return symbols;
     }
     
+    private TreeObject findSymbolInScope(int offset, String name) {
+        var object = findNearest(offset);
+        if (object == null) {
+            return null;
+        }
+        
+        if (object != root && !object.contains(offset)) {
+            object = object.getParent();
+        }
+        
+        while (object != null) {
+            for (var child : object.getChildrenList()) {
+                if (name.equals(child.getName())) {
+                    return child;
+                }
+            }
+            object = object.getParent();
+        };
+            
+        return null;
+    }
+    
     public TreeObject findNearest(int offset) {
         final NearestClosure closure = new NearestClosure();
         var exactMatch = accept(root, (item) -> {
@@ -96,16 +120,6 @@ public class SymbolTree {
         return position != null && position.getOffset() <= offset && offset <= object.endOffset;
     }
     
-    public <T> T accept(SymbolTreeListener<T> listener) {
-        for (var child : root.getChildrenList()) {
-            var r = accept(child, listener);
-            if (r != null) {
-                return r;
-            }
-        }
-        return null;
-    }
-    
     private static <T> T accept(TreeObject object, SymbolTreeListener<T> listener) {
         var result = listener.visit(object);
         if (result != null) {
@@ -121,45 +135,25 @@ public class SymbolTree {
     }
     
     public TreeObject findSymbol(String name, int offset) {
-        return findSymbol(root, name, offset);
-    }
-
-    private static TreeObject findSymbol(TreeObject parent, String name, int offset) {
-        boolean visitChildrenFirst = true;
-        if (parent instanceof ScopeTreeObject scope) {
-            visitChildrenFirst = contains(scope, offset);
-        }
-
-        if (visitChildrenFirst) {
-            // depth-first
-            for (var child : parent.getChildrenList()) {
-                var found = findSymbol(child, name, offset);
-                if (found != null) {
-                    return found;
-                }
-            }
-        }
-        
-        if (parent.getName().equals(name)) {
-            return parent;
-        }
-        
-        if (!visitChildrenFirst) {
-            // only flat
-            for (var child : parent.getChildrenList()) {
-                if (child.getName().equals(name)) {
-                    return child;
-                }
-            }
-        }
-        
-        return null;
+        return findSymbolInScope(offset, name);
     }
 
     public Position findSymbolPosition(String name, int offset) {
         var symbol = findSymbol(name, offset);
         if (symbol != null && symbol.getPosition() != null) {
             return symbol.getPosition();
+        }
+        return null;
+    }
+    
+    public IRegion getLocalSymbolRegion(String name, int offset) {
+        var symbol = findSymbol(name, offset);
+        if (symbol == null || symbol.getParent() == null || symbol.getParent() == root) {
+            return null;
+        }
+        if (symbol.getParent() instanceof ScopeTreeObject scope) {
+            int start = scope.getPosition().offset;
+            return new Region(start, scope.endOffset - start);
         }
         return null;
     }

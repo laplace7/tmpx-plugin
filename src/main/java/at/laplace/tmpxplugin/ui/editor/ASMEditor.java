@@ -353,7 +353,7 @@ public class ASMEditor extends TextEditor {
         return true;
     }
     
-    public String getTargetWordOrSelection(IDocument doc, int offset, int length) {
+    private String getTargetWordOrSelection(IDocument doc, int offset, int length) {
         try {
             if (length == 0) {
                 return null;
