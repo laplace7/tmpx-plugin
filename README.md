@@ -26,16 +26,17 @@ Eclipse plug-in for cross-assembling binaries for the Commodore 64 with Turbo Ma
 > Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
 
 ## Features
-* Syntax highlighting of 6502 opcodes and Turbo Macro Pro directives.
-* Auto-completion of labels, macros, constants, bastext codes between { and } inside strings (e.g. `"{white}"`, `"{return}"`), and configurable templates.
+* Syntax highlighting for 6502 opcodes and Turbo Macro Pro directives.
+* Auto-completion of labels, macros, constants, include file names, bastext codes between `{` and `}` inside strings (e.g. `"{white}"`, `"{return}"`), and configurable templates.
 * Configurable code formatting.
 * Code folding.
 * Outline support.
 * Automatic building of source files.
-* Launch support in VICE: run or debug your `.prg` in VICE with labels and breakpoints.
-* Launch support in C64 Ultimate.
+* Launch support for VICE: run or debug your `.prg` in VICE with labels and breakpoints.
+* Launch support for C64 Ultimate.
 * New project wizard.
 * New file wizard with templates.
+* Project-wide symbol rename refactoring.
 
 ## Requirements
 * [Turbo Macro Pro](https://turbo.style64.org/about-the-turbo-assembler-homepage) (`tmpx`) for cross-assembling source files.
