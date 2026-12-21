@@ -86,7 +86,7 @@ public class ASMLauncher extends LaunchConfigurationDelegate {
         }
 
         String params = configuration.getAttribute(Constants.LAUNCH_ARGUMENTS,
-                "");
+                Constants.DEFAULT_LAUNCH_ARGUMENTS);
         if (params == null) {
             params = "";
         }
@@ -116,19 +116,19 @@ public class ASMLauncher extends LaunchConfigurationDelegate {
         List<String> cmds = new ArrayList<String>();
         cmds.add(debugger.trim());
 
-        for (String param : params.trim().split("\\n")) {
-            param = param.trim();
-            if (!param.isEmpty()) {
-                cmds.add(param);
-            }
-        }
-
         if (ILaunchManager.DEBUG_MODE.equals(mode)) {
             File configFile = new File(launchWorkingDirectory,
                     "moncommands.vice");
             if (writeMonitorCommands(configFile, mode, file, monitor)) {
                 cmds.add("-moncommands");
                 cmds.add(configFile.getAbsolutePath());
+            }
+        }
+
+        for (String param : params.trim().split("\\n")) {
+            param = param.trim();
+            if (!param.isEmpty()) {
+                cmds.add(param);
             }
         }
 

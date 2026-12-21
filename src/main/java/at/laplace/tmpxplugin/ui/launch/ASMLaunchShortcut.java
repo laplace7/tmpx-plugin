@@ -133,7 +133,7 @@ public class ASMLaunchShortcut implements ILaunchShortcut {
                 manager.generateLaunchConfigurationName(name));
         copy.setAttribute(Constants.LAUNCH_FILE, output);
         copy.setAttribute(Constants.LAUNCH_WORKING_DIRECTORY, buildDir);
-        copy.setAttribute(Constants.LAUNCH_ARGUMENTS, "");
+        copy.setAttribute(Constants.LAUNCH_ARGUMENTS, Constants.DEFAULT_LAUNCH_ARGUMENTS);
         ILaunchConfiguration config = copy.doSave();
         return config;
 	}

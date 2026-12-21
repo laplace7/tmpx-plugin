@@ -126,7 +126,7 @@ public class ASMArgumentsTab extends AbstractLaunchConfigurationTab {
    * {@inheritDoc}
    */
   public void setDefaults(ILaunchConfigurationWorkingCopy configuration) {
-    configuration.setAttribute(Constants.LAUNCH_ARGUMENTS, "");
+    configuration.setAttribute(Constants.LAUNCH_ARGUMENTS, Constants.DEFAULT_LAUNCH_ARGUMENTS);
     configuration.setAttribute(Constants.LAUNCH_WORKING_DIRECTORY, "");
   }
 
@@ -137,7 +137,7 @@ public class ASMArgumentsTab extends AbstractLaunchConfigurationTab {
     try {
       textArguments.removeModifyListener(listener);
       textWorkingDirectory.removeModifyListener(listener);
-      textArguments.setText(configuration.getAttribute(Constants.LAUNCH_ARGUMENTS, ""));
+      textArguments.setText(configuration.getAttribute(Constants.LAUNCH_ARGUMENTS, Constants.DEFAULT_LAUNCH_ARGUMENTS));
       textWorkingDirectory.setText(configuration.getAttribute(Constants.LAUNCH_WORKING_DIRECTORY, ""));
       textArguments.addModifyListener(listener);
       textWorkingDirectory.addModifyListener(listener);

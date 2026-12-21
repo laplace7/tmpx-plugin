@@ -155,6 +155,12 @@ public class Constants {
     public static final String LAUNCH_ARGUMENTS = "launch.arguments";
     public static final String LAUNCH_HOST = "launch.host";
 
+    public static final String DEFAULT_LAUNCH_ARGUMENTS = """
+            -autostartprgmode
+            1
+            -autostart
+            """;
+
     /**
      * Name of the working directory attribute in the LaunchConfiguration.
      */
