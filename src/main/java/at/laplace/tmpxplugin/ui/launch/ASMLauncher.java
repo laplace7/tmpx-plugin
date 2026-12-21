@@ -21,19 +21,25 @@
  */
 package at.laplace.tmpxplugin.ui.launch;
 
+import static at.laplace.tmpxplugin.ui.properties.ProjectPropertyHelper.makeAbsolute;
+
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.net.ServerSocket;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import org.eclipse.core.resources.IFile;
+import org.eclipse.core.resources.IProject;
+import org.eclipse.core.resources.IResource;
 import org.eclipse.core.resources.ResourcesPlugin;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.IProgressMonitor;
@@ -58,6 +64,14 @@ import at.laplace.tmpxplugin.scanner.StringScanner;
 import at.laplace.tmpxplugin.scanner.TmpScanner;
 import at.laplace.tmpxplugin.scanner.Token;
 import at.laplace.tmpxplugin.scanner.TokenType;
+import at.laplace.tmpxplugin.symbols.ProjectSourceFilter;
+import at.laplace.tmpxplugin.symbols.SymbolKind;
+import at.laplace.tmpxplugin.symbols.SymbolLocation;
+import at.laplace.tmpxplugin.symbols.SymbolTable;
+import at.laplace.tmpxplugin.ui.debug.ListingSourceMap;
+import at.laplace.tmpxplugin.ui.debug.ViceBinaryMonitorClient;
+import at.laplace.tmpxplugin.ui.debug.ViceDebugTarget;
+import at.laplace.tmpxplugin.ui.debug.ViceSourceLookupDirector;
 import at.laplace.tmpxplugin.ui.properties.ProjectPropertyHelper;
 
 /**
@@ -75,15 +89,23 @@ public class ASMLauncher extends LaunchConfigurationDelegate {
      */
     public void launch(ILaunchConfiguration configuration, String mode,
             ILaunch launch, IProgressMonitor monitor) throws CoreException {
+        
         IPreferenceStore store = Activator.getDefault().getPreferenceStore();
-
         String debugger = store.getString(Constants.PREFERENCES_DEBUGGER_NAME);
-
-        if (mode.equalsIgnoreCase("debug")
-                && (debugger == null || debugger.trim().isEmpty())) {
-            IStatus status = Status.error("Debugger not set!");
+        if (debugger == null || debugger.trim().isEmpty()) {
+            IStatus status = Status.error("VICE not set!");
             throw new CoreException(status);
         }
+        
+        if (ILaunchManager.DEBUG_MODE.equals(mode)) {
+            launchInDebugMode(debugger, configuration, mode, launch, monitor);
+        } else {
+            launchInRunMode(debugger, configuration, mode, launch, monitor);            
+        }
+    }
+    
+    private void launchInRunMode(String debugger, ILaunchConfiguration configuration, String mode,
+            ILaunch launch, IProgressMonitor monitor) throws CoreException {
 
         String params = configuration.getAttribute(Constants.LAUNCH_ARGUMENTS,
                 Constants.DEFAULT_LAUNCH_ARGUMENTS);
@@ -100,16 +122,10 @@ public class ASMLauncher extends LaunchConfigurationDelegate {
             throw new CoreException(status);
         }
 
-        var launchFile = configuration.getAttribute(Constants.LAUNCH_FILE, "");
-        var resource = ResourcesPlugin.getWorkspace().getRoot().findMember(launchFile);
-        var file = new File(launchFile);
-        if (!file.canRead() && resource instanceof IFile workspaceFile) {
-            var location = workspaceFile.getLocation();
-            file = location.toFile();
-        }
+        var file = getLaunchFile(configuration);
         if (!file.canRead()) {
             IStatus status = Status
-                    .error("Launch file is not readable: " + launchFile);
+                    .error("Launch file is not readable: " + file.getName());
             throw new CoreException(status);
         }
 
@@ -148,24 +164,128 @@ public class ASMLauncher extends LaunchConfigurationDelegate {
 
         IProcess eclipseProcess = DebugPlugin.newProcess(launch, process,
                 "VICE", new HashMap<>());
-        launch.addProcess(eclipseProcess);
+        launch.addProcess(eclipseProcess);        
+    }
+    
+    private static File getLaunchFile(ILaunchConfiguration configuration) throws CoreException {
+        var launchFile = configuration.getAttribute(Constants.LAUNCH_FILE, "");
+        var resource = ResourcesPlugin.getWorkspace().getRoot().findMember(launchFile);
+        var file = new File(launchFile);
+        if (!file.canRead() && resource instanceof IFile workspaceFile) {
+            var location = workspaceFile.getLocation();
+            file = location.toFile();
+        }      
+        return file;
+    }
+    
+    private void launchInDebugMode(String viceExe, 
+            ILaunchConfiguration configuration, String mode,
+            ILaunch launch, IProgressMonitor monitor)
+            throws CoreException {
+        try {
+            var prgFile = getLaunchFile(configuration);
+            if (!(findListFile(prgFile) instanceof IFile lstFile)) {
+                IStatus status = Status
+                        .error(".lst-file not found for program: " + prgFile.getName());
+                throw new CoreException(status);                
+            }
+            
+            IFile rootAsmFile = findMainAsmFile(prgFile);
+            if (rootAsmFile == null) {
+                IStatus status = Status
+                        .error("Input file not found for program: " + prgFile.getName());
+                throw new CoreException(status);                                
+            }
+            
+            IProject project = rootAsmFile.getProject();
+            List<SymbolLocation> allSymbols = SymbolTable.getInstance().getProjectSymbols(project, ProjectSourceFilter.of(project));
+
+            Map<String, SymbolLocation> macrosByName = allSymbols.stream()
+                    .filter(s -> s.kind() == SymbolKind.MACRO)
+                    .collect(Collectors.toMap(SymbolLocation::name, s -> s, (first, second) -> first));
+
+            ListingSourceMap sourceMap = new ListingSourceMap();
+            sourceMap.parse(lstFile, rootAsmFile, macrosByName);
+
+            int port = findFreePort();
+            ProcessBuilder pb = new ProcessBuilder(
+                    viceExe,
+                    "-autostartprgmode",
+                    "1",
+                    "-binarymonitor",
+                    "-binarymonitoraddress", 
+                    "127.0.0.1:" + port
+            );
+            Process osProcess = pb.start();
+            IProcess eclipseProcess = DebugPlugin.newProcess(launch, osProcess, "VICE Emulator");
+
+            ViceBinaryMonitorClient client = connectWithRetry("127.0.0.1", port, 20, 100);
+
+            var sourceLocator = new ViceSourceLookupDirector();
+            sourceLocator.initializeParticipants();
+            launch.setSourceLocator(sourceLocator);
+            ViceDebugTarget target = new ViceDebugTarget(launch, eclipseProcess, client, sourceMap);
+            launch.addDebugTarget(target);
+
+            client.autostart(prgFile.getAbsolutePath(), true);
+
+        } catch (Exception e) {
+            throw new CoreException(Status.error("Failed to launch VICE in debug mode", e));
+        }
     }
 
-    private static boolean writeMonitorCommands(File file, String mode,
-            File launchFile, IProgressMonitor monitor) {
+    private ViceBinaryMonitorClient connectWithRetry(String host, int port, int maxRetries, int delayMs)
+            throws Exception {
+        for (int i = 0; i < maxRetries; i++) {
+            try {
+                return new ViceBinaryMonitorClient(host, port);
+            } catch (IOException e) {
+                Thread.sleep(delayMs);
+            }
+        }
+        throw new IOException("Could not connect to VICE Binary Monitor on port " + port);
+    }
+
+    private int findFreePort() throws IOException {
+        try (ServerSocket s = new ServerSocket(0)) {
+            return s.getLocalPort();
+        }
+    }
+    
+    private static IResource findListFile(File launchFile) {
         var program = ASMUtils.findFile(launchFile);
         if (program == null || program.getParent() == null) {
-            return false;
+            return null;
         }
 
         var project = program.getProject();
         var listFile = ProjectPropertyHelper
                 .getListFile(ProjectPropertyHelper.getStore(project));
         if (listFile.isEmpty()) {
-            return false;
+            return null;
         }
 
-        var listResource = program.getParent().findMember(listFile);
+        return program.getParent().findMember(listFile);
+    }
+    
+    private static IFile findMainAsmFile(File launchFile) {
+        var program = ASMUtils.findFile(launchFile);
+        if (program == null || program.getParent() == null) {
+            return null;
+        }
+
+        var project = program.getProject();
+        var store = ProjectPropertyHelper.getStore(project);
+        var sourceDir = ProjectPropertyHelper.getSourceDir(store);
+        var input = ProjectPropertyHelper.getInput(store);
+        var file = new File(makeAbsolute(project, sourceDir, input));
+        return ASMUtils.findFile(file);
+    }
+
+    
+    private static boolean writeMonitorCommands(File file, String mode,
+            File launchFile, IProgressMonitor monitor) {
+        var listResource = findListFile(launchFile);
         if (listResource == null || !(listResource instanceof IFile input)) {
             return false;
         }

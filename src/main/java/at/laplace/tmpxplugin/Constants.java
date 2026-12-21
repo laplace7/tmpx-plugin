@@ -47,7 +47,7 @@ public class Constants {
     public static final String TEMPLATE_TYPE_ID = "at.laplace.tmpxplugin.templateType";
     public static final String CONTEXT_ID = "at.laplace.tmpxplugin.editorScope";
     public static final String NAVIGATOR_ID = "at.laplace.tmpxplugin.navigator";
-    
+    public static final String DEBUG_MODEL_ID = "at.laplace.tmpxplugin.debug.model";
     
     public static final String TRIGGER_BUILD_ACTION_ID = "trigger.build";
     public static final String TRIGGER_BUILD_ACTION_DEF_ID = "at.laplace.tmpxplugin.trigger.build";
@@ -126,6 +126,7 @@ public class Constants {
 
     public static final String PREFERENCES_CONSOLE_REVEAL = "preferences.console.reveal";
 
+    public static final String PREFERENCES_MEMORY_TEXT_MODE = "preferences.memory.textMode";
     
     // Partition names.
 

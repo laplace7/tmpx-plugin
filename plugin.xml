@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?eclipse version="3.0"?>
 <plugin>
+
+    <extension point="org.eclipse.debug.core.breakpoints">
+       <breakpoint
+             id="at.laplace.tmpxplugin.debug.lineBreakpoint"
+             class="at.laplace.tmpxplugin.ui.debug.ViceLineBreakpoint"
+             markerType="at.laplace.tmpxplugin.debug.lineBreakpointMarker"
+             name="ASM Line Breakpoint">
+       </breakpoint>
+    </extension>
    <extension
          point="org.eclipse.debug.core.launchConfigurationTypes">
       <launchConfigurationType
@@ -17,6 +26,26 @@
             public="true">
       </launchConfigurationType>
    </extension>
+
+    <extension point="org.eclipse.debug.core.sourceLocators">
+       <sourceLocator
+             id="at.laplace.tmpxplugin.debug.sourceLocator"
+             class="at.laplace.tmpxplugin.ui.debug.ViceSourceLookupDirector"
+             name="VICE ASM Source Locator">
+       </sourceLocator>
+       <sourceLocator
+             class="at.laplace.tmpxplugin.ui.debug.ViceSourceLocator"
+             id="at.laplace.tmpxplugin.debug.sourceLocator"
+             name="VICE ASM Source Locator">
+       </sourceLocator>
+    </extension>
+    
+    <extension point="org.eclipse.debug.ui.debugModelPresentations">
+       <debugModelPresentation
+             id="at.laplace.tmpxplugin.debug.model"
+             class="at.laplace.tmpxplugin.ui.debug.ViceDebugModelPresentation">
+       </debugModelPresentation>
+    </extension>
    <extension
          point="org.eclipse.debug.ui.launchConfigurationTabGroups">
       <launchConfigurationTabGroup
@@ -105,6 +134,32 @@
          </contextualLaunch>
       </shortcut>
    </extension>
+
+    <extension point="org.eclipse.debug.ui.memoryRenderings">
+       <renderingType
+             id="at.laplace.tmpxplugin.debug.hexRendering"
+             name="6502 Hex / ASCII"
+             class="at.laplace.tmpxplugin.ui.debug.ViceHexRenderingFactory">
+       </renderingType>
+       <renderingBindings
+             primaryId="at.laplace.tmpxplugin.debug.hexRendering"
+             renderingIds="at.laplace.tmpxplugin.debug.hexRendering">
+          <renderingBinding
+                renderingIds="at.laplace.tmpxplugin.debug.hexRendering"
+                defaultRenderingIds="at.laplace.tmpxplugin.debug.hexRendering">
+             <enablement>
+                <instanceof value="at.laplace.tmpxplugin.ui.debug.ViceMemoryBlock"/>
+             </enablement>
+          </renderingBinding>
+       </renderingBindings>
+    </extension>
+    
+    <extension
+          id="debug.lineBreakpointMarker"
+          point="org.eclipse.core.resources.markers">
+       <super type="org.eclipse.debug.core.lineBreakpointMarker" />
+       <persistent value="true" />
+    </extension>
    
     <extension
           point="org.eclipse.core.runtime.preferences">

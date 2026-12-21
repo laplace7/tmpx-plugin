@@ -28,6 +28,9 @@ import java.util.Map;
 import java.util.ResourceBundle;
 
 import org.eclipse.core.runtime.CoreException;
+import org.eclipse.debug.ui.actions.IToggleBreakpointsTarget;
+import org.eclipse.debug.ui.actions.IToggleBreakpointsTargetFactory;
+import org.eclipse.debug.ui.actions.ToggleBreakpointAction;
 import org.eclipse.jface.action.IAction;
 import org.eclipse.jface.text.BadLocationException;
 import org.eclipse.jface.text.DocumentEvent;
@@ -55,6 +58,7 @@ import org.eclipse.ui.PartInitException;
 import org.eclipse.ui.editors.text.TextEditor;
 import org.eclipse.ui.editors.text.templates.ContributionContextTypeRegistry;
 import org.eclipse.ui.texteditor.IDocumentProvider;
+import org.eclipse.ui.texteditor.ITextEditorActionConstants;
 import org.eclipse.ui.texteditor.ITextEditorActionDefinitionIds;
 import org.eclipse.ui.texteditor.TextOperationAction;
 import org.eclipse.ui.views.contentoutline.IContentOutlinePage;
@@ -62,6 +66,7 @@ import org.eclipse.ui.views.contentoutline.IContentOutlinePage;
 import at.laplace.tmpxplugin.Constants;
 import at.laplace.tmpxplugin.scanner.TmpScanner;
 import at.laplace.tmpxplugin.symbols.SymbolTree;
+import at.laplace.tmpxplugin.ui.debug.ViceBreakpointAdapter;
 
 /**
  * The editor class.
@@ -163,6 +168,10 @@ public class ASMEditor extends TextEditor {
             action.setActionDefinitionId(Constants.TRIGGER_BUILD_ACTION_DEF_ID);
             setAction(Constants.TRIGGER_BUILD_ACTION_ID, action);
         }
+        
+        IAction toggleBreakpointAction = new ToggleBreakpointAction(this, null, getVerticalRuler());
+        toggleBreakpointAction.setActionDefinitionId(IToggleBreakpointsTargetFactory.class.getName());
+        setAction(ITextEditorActionConstants.RULER_DOUBLE_CLICK, toggleBreakpointAction);
     }
 
     /**
@@ -208,6 +217,9 @@ public class ASMEditor extends TextEditor {
 
             return adapter.cast(contentOutlinePage);
         }
+        if (IToggleBreakpointsTarget.class == adapter) {
+            return adapter.cast(new ViceBreakpointAdapter());
+        }        
         return super.getAdapter(adapter);
     }
 
