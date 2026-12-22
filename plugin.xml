@@ -39,6 +39,13 @@
              name="VICE ASM Source Locator">
        </sourceLocator>
     </extension>
+    <extension
+          point="org.eclipse.debug.core.watchExpressionDelegates">
+       <watchExpressionDelegate
+             debugModel="at.laplace.tmpxplugin.debug.model"
+             delegateClass="at.laplace.tmpxplugin.ui.debug.WatchExpressionDelegate">
+       </watchExpressionDelegate>
+    </extension>
     
     <extension point="org.eclipse.debug.ui.debugModelPresentations">
        <debugModelPresentation

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Debugging with VICE</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <h1>Debugging with VICE</h1>
+    <p>
+        The Turbo Macro Pro Editor integrates directly with the VICE Binary Monitor, allowing you to launch
+        and debug compiled <code>.prg</code> binaries inside Eclipse using standard debugging views and controls.
+    </p>
+
+    <h2>Starting a Debug Session</h2>
+    <p>
+        Launch your compiled <code>.prg</code> binary in VICE by pressing <kbd>F11</kbd> or using the
+        Eclipse <strong>Debug</strong> toolbar action. Execution pauses at breakpoints defined in your source files.
+    </p>
+
+    <h2>Breakpoints &amp; Stepping</h2>
+    <ul>
+        <li>
+            <strong>Editor Breakpoints:</strong> Toggle line breakpoints directly in the editor ruler.
+            Breakpoints placed on comments or non-code lines automatically bind to the next executable address.
+        </li>
+        <li>
+            <strong>Execution Controls:</strong> Use <strong>Resume</strong> (<kbd>F8</kbd>),
+            <strong>Step Into</strong> (<kbd>F5</kbd>), <strong>Step Over</strong> (<kbd>F6</kbd>),
+            and <strong>Step Return</strong> (<kbd>F7</kbd>) to control 6502 execution.
+        </li>
+        <li>
+            <strong>Macro-Aware Stepping:</strong> When execution stops at a macro call site,
+            <strong>Step Over</strong> executes the entire macro expansion and pauses at the next instruction
+            in the calling file. <strong>Step Into</strong> switches into the macro definition without executing
+            the first instruction yet, and <strong>Step Return</strong> runs to the end of the macro.
+        </li>
+    </ul>
+
+    <h2>Registers View</h2>
+    <p>
+        The 6502 CPU registers (<code>A</code>, <code>X</code>, <code>Y</code>, <code>PC</code>,
+        <code>SP</code>, and <code>SR</code>) are displayed in the <strong>Registers</strong> view
+        (as well as the <strong>Variables</strong> view). Note that the <strong>Registers</strong> view
+        is not visible by default in the <strong>TMPx</strong> perspective—open it via
+        <strong>Window &rarr; Show View &rarr; Other&hellip; &rarr; Debug &rarr; Registers</strong>.
+    </p>
+
+    <h2>Memory View</h2>
+    <p>
+        Inspect C64 memory ranges in the Eclipse <strong>Memory</strong> view by adding a memory monitor
+        for an address (e.g., <code>0800</code>). The custom renderer displays hex bytes alongside text
+        and lets you switch between <strong>PETSCII</strong> and <strong>Screen Code</strong>.
+    </p>
+
+    <h2>Watch Expressions</h2>
+    <p>
+        Use the <strong>Expressions</strong> view to inspect symbols, fixed addresses, pointers, and arrays
+        using the syntax <code>&lt;target&gt;[:&lt;type&gt;[&lt;count&gt;]]</code>.
+        If no type is specified, it defaults to <code>uint8</code>.
+    </p>
+    <table>
+        <thead>
+            <tr>
+                <th>Type</th>
+                <th>Aliases</th>
+                <th>Size</th>
+                <th>Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td><code>petscii</code></td><td><code>c</code></td><td>1 byte</td><td>PETSCII character</td></tr>
+            <tr><td><code>sc</code></td><td><code>s</code></td><td>1 byte</td><td>C64 screen code</td></tr>
+            <tr><td><code>int8</code></td><td><code>i1</code></td><td>1 byte</td><td>Signed 8-bit integer</td></tr>
+            <tr><td><code>uint8</code></td><td><code>u1</code></td><td>1 byte</td><td>Unsigned 8-bit integer (default)</td></tr>
+            <tr><td><code>int16</code></td><td><code>i2</code></td><td>2 bytes</td><td>Signed 16-bit integer (little-endian)</td></tr>
+            <tr><td><code>uint16</code></td><td><code>u2</code></td><td>2 bytes</td><td>Unsigned 16-bit integer (little-endian)</td></tr>
+            <tr><td><code>int32</code></td><td><code>i4</code></td><td>4 bytes</td><td>Signed 32-bit integer (little-endian)</td></tr>
+            <tr><td><code>uint32</code></td><td><code>u4</code></td><td>4 bytes</td><td>Unsigned 32-bit integer (little-endian)</td></tr>
+        </tbody>
+    </table>
+    <ul>
+        <li><code>player_x</code> &mdash; symbol (<code>uint8</code> by default)</li>
+        <li><code>score:u2</code> or <code>score:uint16</code> &mdash; 16-bit unsigned value</li>
+        <li><code>$0400:s[40]</code> or <code>$0400:sc[40]</code> &mdash; 40 screen codes starting at <code>$0400</code></li>
+        <li><code>($fb):u2</code> &mdash; 16-bit unsigned value via zero-page pointer</li>
+        <li><code>msg:c[16]</code> or <code>msg:petscii[16]</code> &mdash; 16-byte PETSCII array</li>
+    </ul>
+
+</body>
+</html>

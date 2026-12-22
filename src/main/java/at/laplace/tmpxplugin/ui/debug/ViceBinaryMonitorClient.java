@@ -1,12 +1,17 @@
 package at.laplace.tmpxplugin.ui.debug;
 
-import java.io.*;
+import java.io.BufferedInputStream;
+import java.io.BufferedOutputStream;
+import java.io.DataInputStream;
+import java.io.IOException;
+import java.io.OutputStream;
 import java.net.Socket;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
-import java.util.concurrent.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
@@ -186,7 +191,8 @@ public class ViceBinaryMonitorClient implements AutoCloseable {
         buf.put((byte) 0); // Memspace: 0 = Main Memory
         buf.putShort((short) 0); // Bank ID: 0 = Default
 
-        return sendCommand(CMD_MEMORY_GET, buf.array()).thenApply(resp -> {
+        return sendCommand(CMD_MEMORY_GET, buf.array())
+                .thenApply(resp -> {
             ByteBuffer r = ByteBuffer.wrap(resp.body())
                     .order(ByteOrder.LITTLE_ENDIAN);
             int len = Short.toUnsignedInt(r.getShort());

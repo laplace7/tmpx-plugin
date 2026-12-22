@@ -52,8 +52,10 @@ public class TmpPerspective implements IPerspectiveFactory {
         // bottomRight.addView(IDebugUIConstants.ID_REGISTER_VIEW);        
         // We show the registers as a flat variable list by default.
         bottomRight.addView(IDebugUIConstants.ID_VARIABLE_VIEW);
-        bottomRight.addPlaceholder(IDebugUIConstants.ID_REGISTER_VIEW);
+        bottomRight.addView(IDebugUIConstants.ID_EXPRESSION_VIEW);
         bottomRight.addPlaceholder(IDebugUIConstants.ID_VARIABLE_VIEW);
+        bottomRight.addPlaceholder(IDebugUIConstants.ID_EXPRESSION_VIEW);
+        bottomRight.addPlaceholder(IDebugUIConstants.ID_REGISTER_VIEW);
         
         IFolderLayout bottom = factory.createFolder("bottomRight", 
                 IPageLayout.BOTTOM, 0.75f, factory.getEditorArea());

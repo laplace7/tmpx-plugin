@@ -6,7 +6,7 @@ import org.eclipse.jface.preference.IPreferenceStore;
 import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.widgets.Display;
 
-import at.laplace.tmpxplugin.ui.debug.ViceHexRendering.TextMode;
+import at.laplace.tmpxplugin.ui.debug.TextMode;
 
 public class PreferencesInitializer extends AbstractPreferenceInitializer {
     

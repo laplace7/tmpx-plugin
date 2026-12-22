@@ -25,22 +25,6 @@ import at.laplace.tmpxplugin.Constants;
 public class ViceHexRendering extends AbstractMemoryRendering
         implements IDebugEventSetListener {
 
-    public enum TextMode {
-        ASCII("ASCII"),
-        SCREEN_CODE("Screen Code (Subset)");
-
-        private final String label;
-
-        TextMode(String label) {
-            this.label = label;
-        }
-
-        @Override
-        public String toString() {
-            return label;
-        }
-    }
-
     private TextMode textMode = TextMode.SCREEN_CODE;
     private Combo modeCombo;
     
@@ -53,7 +37,7 @@ public class ViceHexRendering extends AbstractMemoryRendering
     }
 
     @Override
-    public Control createControl(Composite parent) {        
+    public Control createControl(Composite parent) {
         textMode = readTextMode(textMode);
         
         Composite container = new Composite(parent, SWT.NONE);
@@ -170,61 +154,11 @@ public class ViceHexRendering extends AbstractMemoryRendering
             for (int j = 0; j < 16 && i + j < bytes.length; j++) {
                 int v = bytes[i + j] & 0xFF;
                 sb.append(String.format("%02X ", v));
-                ascii.append(mapByte(v));
+                ascii.append(textMode.decode(v));
             }
             sb.append(" | ").append(ascii).append('\n');
         }
         text.setText(sb.toString());
-    }
-    
-    private char mapByte(int raw) {
-        if (textMode == TextMode.ASCII) {
-            return (raw >= 32 && raw < 0x7F) ? (char)raw : '.';
-        }
-        return screenToAscii(raw & 0x7f);
-    }
-
-    static char screenToAscii(int screen) {
-        if (1 <= screen && screen <= 26) {
-            return (char) ('a' + (screen - 1));
-        }
-        if (48 <= screen && screen <= 57) {
-            return (char) ('0' + (screen - 48));
-        }
-        if (65 <= screen && screen <= 90) {
-            return (char) ('A' + (screen - 65));
-        }
-        return switch (screen) {
-        case 0 -> '@';
-        case 27 -> '[';
-        case 28 -> '£';
-        case 29 -> ']';
-        case 30 -> '^';
-        case 31 -> '_';
-        case 32 -> ' ';
-        case 33 -> '!';
-        case 34 -> '"';
-        case 35 -> '#';
-        case 36 -> '$';
-        case 37 -> '%';
-        case 38 -> '&';
-        case 39 -> '\'';
-        case 40 -> '(';
-        case 41 -> ')';
-        case 42 -> '*';
-        case 43 -> '+';
-        case 44 -> ',';
-        case 45 -> '-';
-        case 46 -> '.';
-        case 47 -> '/';
-        case 58 -> ':';
-        case 59 -> ';';
-        case 60 -> '<';
-        case 61 -> '=';
-        case 62 -> '>';
-        case 63 -> '?';
-        default -> '.';
-        };
     }
 
     @Override
