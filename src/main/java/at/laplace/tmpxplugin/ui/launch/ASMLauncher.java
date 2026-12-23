@@ -24,7 +24,6 @@ package at.laplace.tmpxplugin.ui.launch;
 import static at.laplace.tmpxplugin.ASMUtils.toFile;
 import static at.laplace.tmpxplugin.ui.launch.LaunchConfigUtils.getFile;
 import static at.laplace.tmpxplugin.ui.launch.LaunchConfigUtils.getFolder;
-import static at.laplace.tmpxplugin.ui.properties.ProjectPropertyHelper.makeAbsolute;
 
 import java.io.BufferedWriter;
 import java.io.File;
@@ -236,10 +235,7 @@ public class ASMLauncher extends LaunchConfigurationDelegate {
 
         var project = program.getProject();
         var store = ProjectPropertyHelper.getStore(project);
-        var sourceDir = ProjectPropertyHelper.getSourceDir(store);
-        var input = ProjectPropertyHelper.getInput(store);
-        var file = new File(makeAbsolute(project, sourceDir, input));
-        return ASMUtils.findFile(file);
+        return ProjectPropertyHelper.getInputFile(project, store);
     }
 
     

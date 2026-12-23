@@ -17,14 +17,14 @@ public class ProjectSourceFilter implements Predicate<IPath> {
     
     public ProjectSourceFilter(IProject project) {
         var store = ProjectPropertyHelper.getStore(project);
-        var sourceDir = ProjectPropertyHelper.getSourceDir(store);
+        var sourceDir = ProjectPropertyHelper.getSourceFolder(project, store);
         // project relative path
-        prefix = IPath.fromOSString(sourceDir);
+        prefix = sourceDir != null ? sourceDir.getFullPath() : null;
     }
     
     @Override
     public boolean test(IPath path) {
-        return prefix.isPrefixOf(path);
+        return prefix != null && prefix.isPrefixOf(path);
     }
 
 }

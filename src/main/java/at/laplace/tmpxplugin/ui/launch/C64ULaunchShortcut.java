@@ -43,7 +43,6 @@ import org.eclipse.jface.viewers.StructuredSelection;
 import org.eclipse.ui.IEditorInput;
 import org.eclipse.ui.IEditorPart;
 
-import at.laplace.tmpxplugin.ASMUtils;
 import at.laplace.tmpxplugin.Activator;
 import at.laplace.tmpxplugin.Constants;
 import at.laplace.tmpxplugin.Messages;
@@ -115,21 +114,17 @@ public class C64ULaunchShortcut implements ILaunchShortcut {
         
         // 2. check if a .prg-file with the same name exists in build-directory
         var scope = ProjectPropertyHelper.getStore(project);
-        var buildDir = ProjectPropertyHelper.getBuildDir(scope);
+        var buildDir = ProjectPropertyHelper.getBuildFolder(project, scope);
         var programName = createProgramName(file.getName());
-        var candidate = ProjectPropertyHelper.makeAbsoluteFile(project, buildDir, programName);
-        if (candidate.isFile()) {
-            var programFile = ASMUtils.findFile(candidate);
-            if (programFile != null) {
-                return programFile;
-            }
+        var candidate = buildDir.getFile(programName);
+        if (candidate != null && candidate.isAccessible()) {
+            return candidate;
         }
         
         // 3. check if a configured .prg-file exists in the project
-        var output = ProjectPropertyHelper.getOutput(scope);
-        candidate = ProjectPropertyHelper.makeAbsoluteFile(project, buildDir, output);
-        if (candidate.isFile()) {
-            return ASMUtils.findFile(candidate);
+        var output = ProjectPropertyHelper.getOutputFile(project, scope);
+        if (output != null && output.isAccessible()) {
+            return output;
         }
         return null;
     }

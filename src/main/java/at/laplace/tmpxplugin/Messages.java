@@ -258,8 +258,9 @@ public class Messages extends NLS {
 	public static String LAUNCH_EXECFILE;
 
 	public static String LAUNCH_SELECT_FILE;
-    public static String LAUNCH_SELECT_FOLDER;
 	public static String LAUNCH_SELECT_FILE_DESC;
+    public static String LAUNCH_SELECT_FOLDER;
+    public static String LAUNCH_SELECT_FOLDER_DESC;
     public static String LAUNCH_USE_VICE_MONITOR;
     public static String LAUNCH_LIST_FILE;
     public static String LAUNCH_LIST_FILE_DESC;

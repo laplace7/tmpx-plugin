@@ -82,12 +82,8 @@ public class ASMUtils {
             return null;
         }
 
-        var sourceDir = ProjectPropertyHelper.getSourceDir(store);
-        final var sourceFolder = project.getFolder(sourceDir);
-        if (!sourceFolder.exists()) {
-            return null;
-        }
-        return sourceFolder;
+        var sourceDir = ProjectPropertyHelper.getSourceFolder(project, store);
+        return sourceDir;
     }
     
     public static IFile findFile(File file) {

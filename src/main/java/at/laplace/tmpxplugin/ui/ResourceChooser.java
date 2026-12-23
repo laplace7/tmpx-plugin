@@ -18,6 +18,7 @@ import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Event;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Listener;
+import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Text;
 import org.eclipse.ui.dialogs.ElementTreeSelectionDialog;
 import org.eclipse.ui.dialogs.ISelectionStatusValidator;
@@ -30,8 +31,8 @@ import at.laplace.tmpxplugin.Messages;
 
 public class ResourceChooser {
 
-    private static IResourceFilter FILE_FILTER = new FileFilter();
-    private static IResourceFilter FOLDER_FILTER = new FolderFilter();
+    public static IResourceFilter FILE_FILTER = new FileFilter();
+    public static IResourceFilter FOLDER_FILTER = new FolderFilter();
 
     public static Text forFile(String labelText, String title, String message,
             Composite parent) {
@@ -55,53 +56,59 @@ public class ResourceChooser {
         button.setText(Messages.BROWSE);
         button.addListener(SWT.Selection, new Listener() {
             public void handleEvent(Event event) {
-                var dialog = new ElementTreeSelectionDialog(parent.getShell(),
-                        new WorkbenchLabelProvider(),
-                        new WorkbenchContentProvider());
-
-                dialog.setTitle(title);
-                dialog.setMessage(message);
-                dialog.setInput(ResourcesPlugin.getWorkspace().getRoot());
-                var path = Path.fromPortableString(text.getText());
-                var member = ResourcesPlugin.getWorkspace().getRoot()
-                        .findMember(path);
-                if (member != null) {
-                    dialog.setInitialSelection(member);
-                }
-                dialog.setComparator(
-                        new ResourceComparator(ResourceComparator.NAME));
-                dialog.setAllowMultiple(false);
-                dialog.setValidator(new ISelectionStatusValidator() {
-                    public IStatus validate(Object[] selection) {
-                        if ((selection != null) && (selection.length != 0)
-                                && filter.resourceFilter(selection[0])) {
-                            return new Status(IStatus.OK, Constants.PLUGIN_ID,
-                                    IStatus.OK, "", null);
-                        }
-
-                        return new Status(IStatus.ERROR, Constants.PLUGIN_ID,
-                                IStatus.ERROR, "", null);
-                    }
-                });
-                dialog.addFilter(new ViewerFilter() {
-
-                    @Override
-                    public boolean select(Viewer viewer, Object parentElement,
-                            Object element) {
-                        return filter.viewerFilter(parentElement, element);
-                    }
-                });
-
-                if (dialog.open() == Window.OK) {
-                    var resource = (IResource) dialog.getFirstResult();
-                    var value = resource != null
-                            ? resource.getFullPath().toPortableString()
-                            : "";
-                    text.setText(value);
+                var newText = open(parent.getShell(), title, message, text.getText(), filter);
+                if (newText != null) {
+                    text.setText(newText);
                 }
             }
         });
         return text;
+    }
+    
+    public static String open(Shell shell, String title, String message, String current, IResourceFilter filter) {
+        var dialog = new ElementTreeSelectionDialog(shell,
+                new WorkbenchLabelProvider(),
+                new WorkbenchContentProvider());
+
+        dialog.setTitle(title);
+        dialog.setMessage(message);
+        dialog.setInput(ResourcesPlugin.getWorkspace().getRoot());
+        var path = Path.fromPortableString(current);
+        var member = ResourcesPlugin.getWorkspace().getRoot()
+                .findMember(path);
+        if (member != null) {
+            dialog.setInitialSelection(member);
+        }
+        dialog.setComparator(
+                new ResourceComparator(ResourceComparator.NAME));
+        dialog.setAllowMultiple(false);
+        dialog.setValidator(new ISelectionStatusValidator() {
+            public IStatus validate(Object[] selection) {
+                if ((selection != null) && (selection.length != 0)
+                        && filter.resourceFilter(selection[0])) {
+                    return new Status(IStatus.OK, Constants.PLUGIN_ID,
+                            IStatus.OK, "", null);
+                }
+
+                return new Status(IStatus.ERROR, Constants.PLUGIN_ID,
+                        IStatus.ERROR, "", null);
+            }
+        });
+        dialog.addFilter(new ViewerFilter() {
+
+            @Override
+            public boolean select(Viewer viewer, Object parentElement,
+                    Object element) {
+                return filter.viewerFilter(parentElement, element);
+            }
+        });
+
+        String result = null;
+        if (dialog.open() == Window.OK) {
+            var resource = (IResource) dialog.getFirstResult();
+            result = resource != null ? resource.getFullPath().toPortableString() : "";
+        }
+        return result;
     }
 
     public static interface IResourceFilter {

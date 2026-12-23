@@ -23,7 +23,6 @@ package at.laplace.tmpxplugin.ui.launch;
 
 import static at.laplace.tmpxplugin.ui.launch.LaunchConfigUtils.equalsResource;
 import static at.laplace.tmpxplugin.ui.launch.LaunchConfigUtils.setResource;
-import static at.laplace.tmpxplugin.ui.properties.ProjectPropertyHelper.makeAbsoluteFile;
 
 import java.io.FileNotFoundException;
 
@@ -45,7 +44,6 @@ import org.eclipse.ui.IEditorInput;
 import org.eclipse.ui.IEditorPart;
 import org.eclipse.ui.statushandlers.StatusManager;
 
-import at.laplace.tmpxplugin.ASMUtils;
 import at.laplace.tmpxplugin.Activator;
 import at.laplace.tmpxplugin.Constants;
 import at.laplace.tmpxplugin.Messages;
@@ -90,13 +88,9 @@ public class ASMLaunchShortcut implements ILaunchShortcut {
 
         var project = file.getProject();
         var settings = ProjectPropertyHelper.getStore(project);
-        String buildDir = ProjectPropertyHelper.getBuildDir(settings);        
-        var output = ProjectPropertyHelper.getOutput(settings);
-        var list = ProjectPropertyHelper.getListFile(settings);
-        
-        var buildFolder = ASMUtils.findFolder(makeAbsoluteFile(project, buildDir));
-        var outputFile = ASMUtils.findFile(makeAbsoluteFile(project, buildDir, output));
-        var listFile = ASMUtils.findFile(makeAbsoluteFile(project, buildDir, list));
+        IFolder buildFolder = ProjectPropertyHelper.getBuildFolder(project, settings);        
+        IFile outputFile = ProjectPropertyHelper.getOutputFile(project, settings);
+        IFile listFile = ProjectPropertyHelper.getListFile(project, settings);
         
         if (buildFolder == null || outputFile == null || listFile == null) {
             Status status = new Status(Status.ERROR, Constants.PLUGIN_ID, Messages.LAUNCH_CONFIG_ERROR);
@@ -107,7 +101,7 @@ public class ASMLaunchShortcut implements ILaunchShortcut {
 		try {
 		    var config = findLaunchConfig(buildFolder, outputFile, listFile);
 		    if (config == null) {
-		        var name = Messages.EMULATOR_LAUNCH_CONFIG_NAME.formatted(output, project.getName());
+		        var name = Messages.EMULATOR_LAUNCH_CONFIG_NAME.formatted(outputFile.getName(), project.getName());
 		        config = createLaunchConfig(name, buildFolder, outputFile, listFile);
 		    }
 			DebugUITools.launch(config, mode);
