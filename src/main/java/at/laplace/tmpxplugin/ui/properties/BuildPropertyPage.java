@@ -17,7 +17,7 @@ import org.eclipse.ui.preferences.ScopedPreferenceStore;
 
 import at.laplace.tmpxplugin.Constants;
 import at.laplace.tmpxplugin.Messages;
-import at.laplace.tmpxplugin.ui.ResourceChooser;
+import at.laplace.tmpxplugin.ui.ResourceChooser.IResourceFilter;
 
 public class BuildPropertyPage extends PropertyPage {
 
@@ -97,7 +97,7 @@ public class BuildPropertyPage extends PropertyPage {
         var directory = new ResourceFieldEditor(prefsKey, label, project, container);
         
         directory.setChooser(Messages.LAUNCH_SELECT_FOLDER, Messages.LAUNCH_SELECT_FOLDER_DESC);
-        directory.setFilter(ResourceChooser.FOLDER_FILTER);
+        directory.setFilter(IResourceFilter.projectFolder(project));
         directory.setPreferenceStore(store);
         directory.load();
         return directory;
@@ -109,7 +109,7 @@ public class BuildPropertyPage extends PropertyPage {
         var file = new ResourceFieldEditor(prefsKey, label, project, container);
         
         file.setChooser(Messages.LAUNCH_SELECT_FILE, Messages.LAUNCH_SELECT_FILE_DESC);
-        file.setFilter(ResourceChooser.FILE_FILTER);
+        file.setFilter(IResourceFilter.projectFile(project));
         file.setEmptyStringAllowed(true);
         file.setPreferenceStore(store);
         file.load();     

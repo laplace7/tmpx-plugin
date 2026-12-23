@@ -31,8 +31,8 @@ import at.laplace.tmpxplugin.Messages;
 
 public class ResourceChooser {
 
-    public static IResourceFilter FILE_FILTER = new FileFilter();
-    public static IResourceFilter FOLDER_FILTER = new FolderFilter();
+    private static IResourceFilter FILE_FILTER = new FileFilter();
+    private static IResourceFilter FOLDER_FILTER = new FolderFilter();
 
     public static Text forFile(String labelText, String title, String message,
             Composite parent) {
@@ -115,6 +115,22 @@ public class ResourceChooser {
         boolean viewerFilter(Object parentElement, Object element);
 
         boolean resourceFilter(Object resource);
+        
+        public static IResourceFilter folder() {
+            return FOLDER_FILTER;
+        }
+        
+        public static IResourceFilter file() {
+            return FILE_FILTER;
+        }
+        
+        public static IResourceFilter projectFile(IProject project) {
+            return new ProjectFileFilter(project);
+        }
+        
+        public static IResourceFilter projectFolder(IProject project) {
+            return new ProjectFolderFilter(project);
+        }
     }
 
     static class FileFilter implements IResourceFilter {
@@ -144,4 +160,55 @@ public class ResourceChooser {
         }
 
     }
+    
+
+    static class ProjectFileFilter implements IResourceFilter {
+        
+        private final IProject project;
+        
+        ProjectFileFilter(IProject project) {
+            this.project = project;
+        }
+
+        @Override
+        public boolean viewerFilter(Object parentElement, Object element) {
+            if (element instanceof IProject project) {
+                return this.project.equals(project);
+            }
+            return true;
+        }
+
+        @Override
+        public boolean resourceFilter(Object resource) {
+            return resource instanceof IFile;
+        }
+
+    }
+
+    static class ProjectFolderFilter implements IResourceFilter {
+
+        private final IProject project;
+        
+        ProjectFolderFilter(IProject project) {
+            this.project = project;
+        }
+
+        @Override
+        public boolean viewerFilter(Object parentElement, Object element) {
+            if (element instanceof IFolder) {
+                return true;
+            }
+            if (element instanceof IProject project) {
+                return this.project.equals(project);
+            }
+            return false;
+        }
+
+        @Override
+        public boolean resourceFilter(Object resource) {
+            return resource instanceof IFolder;
+        }
+
+    }
+
 }
