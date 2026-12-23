@@ -27,7 +27,6 @@ public class WatchExpressionDelegate implements IWatchExpressionDelegate {
     public void evaluateExpression(String expression, IDebugElement context,
             IWatchExpressionListener listener) {
         if (context instanceof ViceStackFrame stackFrame) {
-            System.out.println(expression);
             createResult(expression, stackFrame, listener);
         }
     }
