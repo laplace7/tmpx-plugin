@@ -21,6 +21,10 @@ import at.laplace.tmpxplugin.ui.properties.ProjectPropertyHelper;
 
 public class ASMUtils {
 
+    public static File toFile(IResource resource) {
+        return resource.getLocation().toFile();
+    }
+    
     public static IFile getFileFromEditor(ITextEditor editor) {
         if (editor == null) {
             return null;
@@ -92,6 +96,17 @@ public class ASMUtils {
                 .findFilesForLocationURI(fileUri)) {
             if (resource.exists() && resource instanceof IFile fileResource) {
                 return fileResource;
+            }
+        }
+        return null;
+    }
+    
+    public static IFolder findFolder(File file) {
+        URI fileUri = file.toURI();
+        for (var resource : ResourcesPlugin.getWorkspace().getRoot()
+                .findContainersForLocationURI(fileUri)) {
+            if (resource.exists() && resource instanceof IFolder folder) {
+                return folder;
             }
         }
         return null;

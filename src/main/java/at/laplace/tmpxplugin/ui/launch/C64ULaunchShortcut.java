@@ -21,6 +21,9 @@
  */
 package at.laplace.tmpxplugin.ui.launch;
 
+import static at.laplace.tmpxplugin.ui.launch.LaunchConfigUtils.equalsResource;
+import static at.laplace.tmpxplugin.ui.launch.LaunchConfigUtils.setResource;
+
 import java.io.FileNotFoundException;
 
 import org.eclipse.core.resources.IFile;
@@ -82,11 +85,10 @@ public class C64ULaunchShortcut implements ILaunchShortcut {
         }
 
         try {
-            var program = programFile.getLocation().toString();
-            var config = findLaunchConfig(program);
+            var config = findLaunchConfig(programFile);
             if (config == null) {
                 var name = Messages.C64U_LAUNCH_CONFIG_NAME.formatted(programFile.getName(), project.getName());
-                config = createLaunchConfig(name, program);
+                config = createLaunchConfig(name, programFile);
             }
             DebugUITools.launch(config, mode);
         } catch (CoreException e) {
@@ -140,22 +142,21 @@ public class C64ULaunchShortcut implements ILaunchShortcut {
         return name + ".prg";
     }
 
-    private ILaunchConfiguration findLaunchConfig(String output) throws CoreException {
+    private ILaunchConfiguration findLaunchConfig(IFile programFile) throws CoreException {
         ILaunchManager manager = DebugPlugin.getDefault().getLaunchManager();
         ILaunchConfigurationType type = manager.getLaunchConfigurationType(
                 Constants.C64U_LAUNCH_CONFIG_TYPE_ID);
         ILaunchConfiguration[] configs = manager.getLaunchConfigurations(type);
 
         for (ILaunchConfiguration config : configs) {
-            if (config.getAttribute(Constants.LAUNCH_FILE, "")
-                    .equalsIgnoreCase(output)) {
+            if (equalsResource(config, Constants.LAUNCH_FILE, programFile)) {
                 return config;
             }
         }
         return null;
     }
 
-    private ILaunchConfiguration createLaunchConfig(String name, String output) throws CoreException {
+    private ILaunchConfiguration createLaunchConfig(String name, IFile programFile) throws CoreException {
         ILaunchManager manager = DebugPlugin.getDefault().getLaunchManager();
         ILaunchConfigurationType type = manager.getLaunchConfigurationType(
                 Constants.C64U_LAUNCH_CONFIG_TYPE_ID);
@@ -165,7 +166,7 @@ public class C64ULaunchShortcut implements ILaunchShortcut {
         IPreferenceStore store = Activator.getDefault().getPreferenceStore();
         var host = store.getString(Constants.PREFERENCES_C64U_HOST);            
         copy.setAttribute(Constants.LAUNCH_HOST, host);
-        copy.setAttribute(Constants.LAUNCH_FILE, output);
+        setResource(copy, Constants.LAUNCH_FILE, programFile);
         copy.setAttribute(Constants.LAUNCH_ARGUMENTS, "");
         ILaunchConfiguration config = copy.doSave();
         return config;

@@ -257,16 +257,15 @@ public class Messages extends NLS {
 	 */
 	public static String LAUNCH_EXECFILE;
 
-	/**
-	 * Text for select execute file.
-	 */
-	public static String LAUNCH_SELFILE;
+	public static String LAUNCH_SELECT_FILE;
+    public static String LAUNCH_SELECT_FOLDER;
+	public static String LAUNCH_SELECT_FILE_DESC;
+    public static String LAUNCH_USE_VICE_MONITOR;
+    public static String LAUNCH_LIST_FILE;
+    public static String LAUNCH_LIST_FILE_DESC;
+    public static String LAUNCH_ARGUMENTS;
 
-	/**
-	 * Text for select execute file description.
-	 */
-	public static String LAUNCH_SELFILE_DESC;
-
+	
 	/**
 	 * Text for OK.
 	 */

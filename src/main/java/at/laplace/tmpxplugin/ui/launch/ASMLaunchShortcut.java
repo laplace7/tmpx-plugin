@@ -21,9 +21,14 @@
  */ 
 package at.laplace.tmpxplugin.ui.launch;
 
+import static at.laplace.tmpxplugin.ui.launch.LaunchConfigUtils.equalsResource;
+import static at.laplace.tmpxplugin.ui.launch.LaunchConfigUtils.setResource;
+import static at.laplace.tmpxplugin.ui.properties.ProjectPropertyHelper.makeAbsoluteFile;
+
 import java.io.FileNotFoundException;
 
 import org.eclipse.core.resources.IFile;
+import org.eclipse.core.resources.IFolder;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.Status;
 import org.eclipse.debug.core.DebugPlugin;
@@ -40,6 +45,7 @@ import org.eclipse.ui.IEditorInput;
 import org.eclipse.ui.IEditorPart;
 import org.eclipse.ui.statushandlers.StatusManager;
 
+import at.laplace.tmpxplugin.ASMUtils;
 import at.laplace.tmpxplugin.Activator;
 import at.laplace.tmpxplugin.Constants;
 import at.laplace.tmpxplugin.Messages;
@@ -86,21 +92,23 @@ public class ASMLaunchShortcut implements ILaunchShortcut {
         var settings = ProjectPropertyHelper.getStore(project);
         String buildDir = ProjectPropertyHelper.getBuildDir(settings);        
         var output = ProjectPropertyHelper.getOutput(settings);
+        var list = ProjectPropertyHelper.getListFile(settings);
         
-        var absBuildDir = ProjectPropertyHelper.makeAbsolute(project, buildDir);
-        var absOutputFile = ProjectPropertyHelper.makeAbsolute(project, buildDir, output);
+        var buildFolder = ASMUtils.findFolder(makeAbsoluteFile(project, buildDir));
+        var outputFile = ASMUtils.findFile(makeAbsoluteFile(project, buildDir, output));
+        var listFile = ASMUtils.findFile(makeAbsoluteFile(project, buildDir, list));
         
-        if (buildDir.isEmpty() || output.isEmpty()) {
+        if (buildFolder == null || outputFile == null || listFile == null) {
             Status status = new Status(Status.ERROR, Constants.PLUGIN_ID, Messages.LAUNCH_CONFIG_ERROR);
             StatusManager.getManager().handle(status,StatusManager.SHOW);
             return;
         }
 
 		try {
-		    var config = findLaunchConfig(absBuildDir, absOutputFile);
+		    var config = findLaunchConfig(buildFolder, outputFile, listFile);
 		    if (config == null) {
 		        var name = Messages.EMULATOR_LAUNCH_CONFIG_NAME.formatted(output, project.getName());
-		        config = createLaunchConfig(name, absBuildDir, absOutputFile);
+		        config = createLaunchConfig(name, buildFolder, outputFile, listFile);
 		    }
 			DebugUITools.launch(config, mode);
 		} catch (CoreException e) {
@@ -110,29 +118,31 @@ public class ASMLaunchShortcut implements ILaunchShortcut {
 		}
 	}
 	
-	private ILaunchConfiguration findLaunchConfig(String buildDir, String output) throws CoreException {
+	private ILaunchConfiguration findLaunchConfig(IFolder buildDir, IFile output, IFile list) throws CoreException {
         ILaunchManager manager = DebugPlugin.getDefault().getLaunchManager();
         ILaunchConfigurationType type = manager.getLaunchConfigurationType(Constants.LAUNCH_EMULATOR_CONFIG_TYPE_ID);
         ILaunchConfiguration[] configs = manager.getLaunchConfigurations(type);
 
         for (ILaunchConfiguration config : configs) {
-            if (config.getAttribute(Constants.LAUNCH_FILE, "").equalsIgnoreCase(output) &&
-                config.getAttribute(Constants.LAUNCH_WORKING_DIRECTORY,"").equalsIgnoreCase(buildDir)
-                    ) {
+            if (equalsResource(config, Constants.LAUNCH_FILE, output) &&
+                equalsResource(config, Constants.LAUNCH_WORKING_DIRECTORY,buildDir) &&
+                equalsResource(config, Constants.LAUNCH_LIST_FILE, list)) {
                 return config;
             }
         }
         return null;
 	}
 	
-	private ILaunchConfiguration createLaunchConfig(String name, String buildDir, String output) throws CoreException {
+	private ILaunchConfiguration createLaunchConfig(String name, IFolder buildDir, IFile output, IFile list) throws CoreException {
         ILaunchManager manager = DebugPlugin.getDefault().getLaunchManager();
         ILaunchConfigurationType type = manager.getLaunchConfigurationType(Constants.LAUNCH_EMULATOR_CONFIG_TYPE_ID);
         ILaunchConfigurationWorkingCopy copy = type.newInstance(
                 null,
                 manager.generateLaunchConfigurationName(name));
-        copy.setAttribute(Constants.LAUNCH_FILE, output);
-        copy.setAttribute(Constants.LAUNCH_WORKING_DIRECTORY, buildDir);
+        setResource(copy, Constants.LAUNCH_FILE, output);
+        setResource(copy, Constants.LAUNCH_WORKING_DIRECTORY, buildDir);
+        setResource(copy, Constants.LAUNCH_LIST_FILE, list);
+        copy.setAttribute(Constants.LAUNCH_DEBUG_USE_VICE_MONITOR, false);
         copy.setAttribute(Constants.LAUNCH_ARGUMENTS, Constants.DEFAULT_LAUNCH_ARGUMENTS);
         ILaunchConfiguration config = copy.doSave();
         return config;
