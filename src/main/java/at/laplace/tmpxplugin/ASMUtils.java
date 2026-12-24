@@ -87,10 +87,14 @@ public class ASMUtils {
     }
     
     public static IFile findFile(File file) {
+        return findFile(file, true);
+    }
+    
+    public static IFile findFile(File file, boolean exists) {
         URI fileUri = file.toURI();
         for (var resource : ResourcesPlugin.getWorkspace().getRoot()
                 .findFilesForLocationURI(fileUri)) {
-            if (resource.exists() && resource instanceof IFile fileResource) {
+            if (resource instanceof IFile fileResource && (!exists || resource.exists())) {
                 return fileResource;
             }
         }
@@ -98,10 +102,14 @@ public class ASMUtils {
     }
     
     public static IFolder findFolder(File file) {
+        return findFolder(file, true);
+    }
+    
+    public static IFolder findFolder(File file, boolean exists) {
         URI fileUri = file.toURI();
         for (var resource : ResourcesPlugin.getWorkspace().getRoot()
                 .findContainersForLocationURI(fileUri)) {
-            if (resource.exists() && resource instanceof IFolder folder) {
+            if (resource instanceof IFolder folder && (!exists || resource.exists())) {
                 return folder;
             }
         }

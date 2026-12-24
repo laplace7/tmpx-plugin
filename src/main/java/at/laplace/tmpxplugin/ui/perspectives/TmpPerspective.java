@@ -98,6 +98,7 @@ public class TmpPerspective implements IPerspectiveFactory {
         factory.addShowViewShortcut(IPageLayout.ID_OUTLINE);
         factory.addShowViewShortcut(IDebugUIConstants.ID_BREAKPOINT_VIEW);
         factory.addShowViewShortcut(IConsoleConstants.ID_CONSOLE_VIEW);
+        factory.addShowViewShortcut(IDebugUIConstants.ID_EXPRESSION_VIEW);        
         factory.addShowViewShortcut(IDebugUIConstants.ID_MEMORY_VIEW);
         factory.addShowViewShortcut(IDebugUIConstants.ID_REGISTER_VIEW);
         factory.addShowViewShortcut(IDebugUIConstants.ID_VARIABLE_VIEW);

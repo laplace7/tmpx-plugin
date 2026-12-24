@@ -87,6 +87,12 @@ public class ASMLauncher extends LaunchConfigurationDelegate {
             throw new CoreException(status);
         }
         
+        if (ILaunchManager.DEBUG_MODE.equals(mode)) {
+            IFile listFile = getFile(configuration, Constants.LAUNCH_LIST_FILE);
+            var scope = new DebugSymbols().read(listFile, monitor);
+            DebugSymbols.replaceSymbols(listFile.getProject(), scope);
+        }
+        
         boolean useViceMonitor = configuration.getAttribute(Constants.LAUNCH_DEBUG_USE_VICE_MONITOR, false);
         if (useViceMonitor) {
             launchInRunMode(debugger, configuration, mode, launch, monitor);
@@ -246,14 +252,15 @@ public class ASMLauncher extends LaunchConfigurationDelegate {
             return false;
         }
 
+        boolean result;
         try (var fileWriter = new FileWriter(file);
                 var writer = new BufferedWriter(fileWriter)) {
 
-            for (var constant : scope.constants) {
+            for (var constant : scope.constants()) {
                 writer.write("al %s .%s%n".formatted(constant.value(), constant.name()));
             }
             
-            for (var label : scope.labels) {
+            for (var label : scope.labels()) {
                 if (!label.valueIsAddress()) {
                     continue;
                 }
@@ -265,12 +272,23 @@ public class ASMLauncher extends LaunchConfigurationDelegate {
             }
             
             writer.flush();
-            return true;
+            result = true;
         } catch (IOException e) {
             Activator.getDefault().getLog().log(new Status(Status.INFO,
                     Constants.PLUGIN_ID, "Error" + e.getMessage()));
-            return false;
+            result = false;
         }
+
+        try {
+            var resource = ASMUtils.findFile(file, false);
+            if (resource != null) {
+                resource.refreshLocal(0, monitor);
+            }
+        } catch (CoreException e) {
+            // ignored
+        }
+        
+        return result;
     }
 
 }

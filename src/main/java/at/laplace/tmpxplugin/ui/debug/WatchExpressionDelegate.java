@@ -23,6 +23,7 @@ public class WatchExpressionDelegate implements IWatchExpressionDelegate {
     static final Pattern TYPE_AND_SIZE_PATTERN = Pattern
             .compile("^([A-Za-z_][A-Za-z0-9_]*)(?:\\[((\\$|0x)?[0-9a-zA-Z]+)\\])?$");
 
+    
     @Override
     public void evaluateExpression(String expression, IDebugElement context,
             IWatchExpressionListener listener) {
@@ -30,7 +31,7 @@ public class WatchExpressionDelegate implements IWatchExpressionDelegate {
             createResult(expression, stackFrame, listener);
         }
     }
-
+    
     void createResult(String sourceExpression, ViceStackFrame context,
             IWatchExpressionListener listener) {
         var expression = sourceExpression.trim();
@@ -39,9 +40,16 @@ public class WatchExpressionDelegate implements IWatchExpressionDelegate {
         var parts = expression.split(expression.contains(":") ? ":" : ",");
         expression = parts[0];
 
-        int address;
+        Integer address = null;
+        var symbol = context.findSymbol(expression);
+        if (symbol != null) {
+            address = symbol.value();
+        }
+        
         try {
-            address = parseNumber(expression);
+            if (address == null) {
+                address = ExpressionParser.valueOf(expression);
+            }
         } catch (NumberFormatException e) {
             listener.watchEvaluationFinished(
                     new Result(sourceExpression, "Invalid address", null));
@@ -92,22 +100,6 @@ public class WatchExpressionDelegate implements IWatchExpressionDelegate {
         return new Value(target, "", "");
     }
 
-    static int parseNumber(String expression) {
-        boolean hex = false;
-        if (expression.toLowerCase().startsWith("0x")) {
-            expression = expression.substring(2);
-            hex = true;
-        } else if (expression.toLowerCase().startsWith("$")) {
-            expression = expression.substring(1);
-            hex = true;
-        }
-
-        if (hex) {
-            return Integer.valueOf(expression, 16);
-        }
-        return Integer.valueOf(expression);
-    }
-
     static TypeInfo parseType(String text) {
         if (text == null || text.isBlank()) {
             return new TypeInfo(Type.UINT8, 1);
@@ -123,7 +115,7 @@ public class WatchExpressionDelegate implements IWatchExpressionDelegate {
             throw new IllegalArgumentException("Invalid type: " + typeName);
         }
         String sizeStr = matcher.group(2);
-        int size = (sizeStr != null) ? parseNumber(sizeStr) : 1;
+        int size = (sizeStr != null) ? ExpressionParser.valueOf(sizeStr) : 1;
         if (size <= 0) {
             throw new IllegalArgumentException(
                     "Array size must be > 0: " + size);

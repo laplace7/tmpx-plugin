@@ -1,5 +1,6 @@
 package at.laplace.tmpxplugin.ui.debug;
 
+import org.eclipse.core.resources.IProject;
 import org.eclipse.core.runtime.PlatformObject;
 import org.eclipse.debug.core.DebugEvent;
 import org.eclipse.debug.core.DebugPlugin;
@@ -8,6 +9,8 @@ import org.eclipse.debug.core.model.IDebugElement;
 import org.eclipse.debug.core.model.IDebugTarget;
 
 import at.laplace.tmpxplugin.Constants;
+import at.laplace.tmpxplugin.symbols.DebugSymbols;
+import at.laplace.tmpxplugin.symbols.DebugSymbols.DebugSymbol;
 
 public abstract class ViceDebugElement extends PlatformObject
         implements IDebugElement {
@@ -58,5 +61,17 @@ public abstract class ViceDebugElement extends PlatformObject
         if (manager != null) {
             manager.fireDebugEventSet(new DebugEvent[] { event });
         }
+    }
+    
+    public IProject getProject() {
+        return target.getProject();
+    }
+    
+    public DebugSymbol findSymbol(String expression) {
+        var project = getProject();
+        if (project != null) {
+            return DebugSymbols.findSymbol(project, expression);
+        }
+        return null;
     }
 }

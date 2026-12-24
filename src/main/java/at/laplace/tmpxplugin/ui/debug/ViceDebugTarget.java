@@ -6,10 +6,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.regex.Pattern;
 
 import org.eclipse.core.resources.IFile;
 import org.eclipse.core.resources.IMarkerDelta;
+import org.eclipse.core.resources.IProject;
 import org.eclipse.core.runtime.CoreException;
+import org.eclipse.core.runtime.Status;
 import org.eclipse.debug.core.DebugEvent;
 import org.eclipse.debug.core.DebugException;
 import org.eclipse.debug.core.DebugPlugin;
@@ -20,21 +23,32 @@ import org.eclipse.debug.core.model.IBreakpoint;
 import org.eclipse.debug.core.model.IDebugTarget;
 import org.eclipse.debug.core.model.ILineBreakpoint;
 import org.eclipse.debug.core.model.IMemoryBlock;
-import org.eclipse.debug.core.model.IMemoryBlockRetrieval;
+import org.eclipse.debug.core.model.IMemoryBlockExtension;
+import org.eclipse.debug.core.model.IMemoryBlockRetrievalExtension;
 import org.eclipse.debug.core.model.IProcess;
 import org.eclipse.debug.core.model.IThread;
 
 import at.laplace.tmpxplugin.Constants;
 import at.laplace.tmpxplugin.ui.debug.ViceBinaryMonitorClient.CpuRegisters;
+import at.laplace.tmpxplugin.ui.launch.LaunchConfigUtils;
 
 public class ViceDebugTarget extends ViceDebugElement
-        implements IDebugTarget, IBreakpointListener, IMemoryBlockRetrieval {
-
+        implements IDebugTarget, IBreakpointListener, IMemoryBlockRetrievalExtension {
+    
+    // label
+    // label2[]
+    // label2[size]
+    private static final Pattern EXPR_AND_SIZE_PATTERN = Pattern.compile("^([\\$%A-Za-z0-9._]+)(?:\\[([\\$%A-Za-z0-9.]+)\\])?$");
+    
     private final ILaunch launch;
     private final IProcess process;
     private final ViceBinaryMonitorClient client;
     private final ListingSourceMap sourceMap;
     private final ViceThread mainThread;
+    
+    private boolean projectInit;
+    private IProject project;
+
 
     // Maps Eclipse-Breakpoints to VICE-Checkpoint-IDs
     private final Map<IBreakpoint, List<Integer>> breakpointCheckpoints = new ConcurrentHashMap<>();
@@ -277,9 +291,95 @@ public class ViceDebugTarget extends ViceDebugElement
 
     @Override
     public IMemoryBlock getMemoryBlock(long startAddress, long length) {
-        ViceMemoryBlock block = new ViceMemoryBlock(this, startAddress, length);
+        var exprresion = "$%04X[%d]".formatted(startAddress, length);
+        ViceMemoryBlock block = new ViceMemoryBlock(this, exprresion, startAddress, length);
         memoryBlocks.add(block);
         block.refresh();
         return block;
     }
+
+    @Override
+    public IMemoryBlockExtension getExtendedMemoryBlock(String expression,
+            Object context) throws DebugException {
+        var parts = extractExpressionAndSize(expression);
+        if (parts.length == 0) {
+            throw new DebugException(Status.error("Missing expression"));
+        }
+        var start = parts[0];
+        var startAddress = evaluate(parts[0]);
+        if (startAddress == null) {
+            throw new DebugException(Status.error("Invalid number or symbol does not exist: '%s'".formatted(start)));
+        }
+        int size = 1;
+        if (parts.length > 1) {
+            var length = parts[1];
+            var value = evaluate(length);
+            if (value == null) {
+                throw new DebugException(Status.error("Invalid number or symbol does not exist: '%s'".formatted(length)));                
+            }
+            size = value;
+        }
+        var block = new ViceMemoryBlock(this, expression, startAddress, size);
+        memoryBlocks.add(block);
+        block.refresh();
+        return block;
+    }
+
+    public void removeMemoryBlock(ViceMemoryBlock viceMemoryBlock) {
+        memoryBlocks.remove(viceMemoryBlock);
+    }
+
+    // label optionally followed by ":" size or "[" size "]"
+    private String[] extractExpressionAndSize(String input) {
+        if (input.contains(":")) {
+            return input.split(":");
+        }
+        var matcher = EXPR_AND_SIZE_PATTERN.matcher(input.trim());
+        if (matcher.matches()) {
+            var expr = matcher.group(1);
+            if (expr == null) {
+                return new String[] { input };
+            }
+            var size = matcher.group(2);
+            if (size == null) {
+                return new String[] { expr };
+            }
+            return new String[] { expr, size };
+        }
+        return new String[] { input };
+    }
+    
+    public Integer evaluate(String expression) {
+        var symbol = findSymbol(expression);
+        if (symbol != null) {
+            return symbol.value();
+        }
+        try {
+            return ExpressionParser.valueOf(expression);
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+    
+    public IProject getProject() {
+        if (projectInit) {
+            return project;
+        }
+        
+        var launch = getLaunch();
+        var config = launch.getLaunchConfiguration();
+        if (config == null) {
+            return null;
+        }
+        
+        projectInit = true;
+        try {
+            var file = LaunchConfigUtils.getFile(config, Constants.LAUNCH_FILE);
+            project = file.getProject();
+        } catch (CoreException e) {
+            // ignored
+        }
+        return project;
+    }
+
 }

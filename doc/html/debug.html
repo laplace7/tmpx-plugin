@@ -50,10 +50,13 @@
     <h2>Memory View</h2>
     <p>
         Inspect C64 memory ranges in the Eclipse <strong>Memory</strong> view by adding a memory monitor
-        for an address (e.g., <code>0800</code>). The custom renderer displays hex bytes alongside text
+        for an address or a symbol (e.g., <code>$0800</code> or <code>screen_ram</code>). Optionally specify a length
+        after <code>:</code> or in brackets (e.g., <code>screen_ram[1000]</code>, <code>screen_ram:1000</code>, 
+        <code>screen_ram[screen_ram_size]</code>). 
+        The custom renderer displays hex bytes alongside text
         and lets you switch between <strong>PETSCII</strong> and <strong>Screen Code</strong>.
     </p>
-
+    
     <h2>Watch Expressions</h2>
     <p>
         Use the <strong>Expressions</strong> view to inspect symbols, fixed addresses, pointers, and arrays

@@ -25,6 +25,8 @@ import org.eclipse.debug.ui.AbstractLaunchConfigurationTab;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.events.ModifyEvent;
 import org.eclipse.swt.events.ModifyListener;
+import org.eclipse.swt.events.SelectionAdapter;
+import org.eclipse.swt.events.SelectionEvent;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Button;
@@ -86,6 +88,15 @@ public abstract class AbstractTab extends AbstractLaunchConfigurationTab {
         data.horizontalSpan = 3;
         button.setLayoutData(data);
         button.setText(label);
+        button.addSelectionListener(new SelectionAdapter() {
+            
+            @Override
+            public void widgetSelected(SelectionEvent e) {
+                if (useListener) {
+                    updateLaunchConfigurationDialog();
+                }
+            }
+        });
         return button;
     }
 
