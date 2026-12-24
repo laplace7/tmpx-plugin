@@ -6,6 +6,8 @@ import org.eclipse.jface.preference.IPreferenceStore;
 import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.widgets.Display;
 
+import at.laplace.tmpxplugin.ui.debug.TextMode;
+
 public class PreferencesInitializer extends AbstractPreferenceInitializer {
     
     private static final String DEFAULT_DEBUGGER = Platform.OS.isWindows()
@@ -54,6 +56,7 @@ public class PreferencesInitializer extends AbstractPreferenceInitializer {
         store.setDefault(Constants.PREFERENCES_OUTLINE_SORTED, true);
         
         store.setDefault(Constants.PREFERENCES_CONSOLE_REVEAL, true);
+        store.setDefault(Constants.PREFERENCES_MEMORY_TEXT_MODE, TextMode.SCREEN_CODE.name());
         
     }
 

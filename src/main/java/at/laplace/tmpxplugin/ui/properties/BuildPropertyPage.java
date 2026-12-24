@@ -5,7 +5,6 @@ import java.io.File;
 import java.io.IOException;
 
 import org.eclipse.core.resources.IProject;
-import org.eclipse.jface.preference.DirectoryFieldEditor;
 import org.eclipse.jface.preference.FileFieldEditor;
 import org.eclipse.jface.preference.StringFieldEditor;
 import org.eclipse.swt.SWT;
@@ -18,6 +17,7 @@ import org.eclipse.ui.preferences.ScopedPreferenceStore;
 
 import at.laplace.tmpxplugin.Constants;
 import at.laplace.tmpxplugin.Messages;
+import at.laplace.tmpxplugin.ui.ResourceChooser.IResourceFilter;
 
 public class BuildPropertyPage extends PropertyPage {
 
@@ -26,35 +26,33 @@ public class BuildPropertyPage extends PropertyPage {
 	private ScopedPreferenceStore store;
 
 	private FileFieldEditor compiler;
-    private DirectoryFieldEditor sourceDir;
-    private StringFieldEditor inputFile;
-    private DirectoryFieldEditor buildDir;
-    private StringFieldEditor outputFile;
-    private StringFieldEditor listFile;
+    private ResourceFieldEditor sourceDir;
+    private ResourceFieldEditor inputFile;
+    private ResourceFieldEditor buildDir;
+    private ResourceFieldEditor outputFile;
+    private ResourceFieldEditor listFile;
     private StringFieldEditor options;
 	
 	@Override
 	protected Control createContents(Composite parent) {
 		final IProject project = (IProject) super.getElement();
 
-		final String projectPath = project.getLocation().toOSString();
-
 		store = ProjectPropertyHelper.getStore(project);
-    	compiler = createProjectRelativeFile(Constants.PROJECT_PREFS_COMPILER_KEY, Messages.COMPILER_NAME, parent, projectPath, COMPILER_EXTENSIONS);
+    	compiler = createFileEditor(Constants.PROJECT_PREFS_COMPILER_KEY, Messages.COMPILER_NAME, parent, COMPILER_EXTENSIONS);
         createLabel(Messages.COMPILER_DESCRIPTION, parent);
         
-    	sourceDir = createProjectRelateiveDirectory(Constants.PROJECT_PREFS_SOURCE_DIR_KEY, Messages.COMPILER_SOURCE_DIR, parent, projectPath);
+    	sourceDir = createWorkspaceFolderEditor(Constants.PROJECT_PREFS_SOURCE_DIR_KEY, Messages.COMPILER_SOURCE_DIR, project, parent);
         createLabel(Messages.COMPILER_SOURCE_DIR_DESCRIPTION, parent);
         
-    	inputFile = createStringField(Constants.PROJECT_PREFS_INPUT_KEY, Messages.COMPILER_INPUT, parent);
+    	inputFile = createWorkspaceFileEditor(Constants.PROJECT_PREFS_INPUT_KEY, Messages.COMPILER_INPUT, project, parent);
         createLabel(Messages.COMPILER_INPUT_DESCRIPTION, parent);
         
-    	buildDir = createProjectRelateiveDirectory(Constants.PROJECT_PREFS_BUILD_DIRECTORY_KEY, Messages.COMPILER_BUILD_DIR, parent, projectPath);
+    	buildDir = createWorkspaceFileEditor(Constants.PROJECT_PREFS_BUILD_DIRECTORY_KEY, Messages.COMPILER_BUILD_DIR, project, parent);
         createLabel(Messages.COMPILER_BUILD_DIR_DESCRIPTION, parent);
         
-        outputFile = createStringField(Constants.PROJECT_PREFS_OUTPUT_KEY, Messages.COMPILER_OUTPUT, parent);
+        outputFile = createWorkspaceFileEditor(Constants.PROJECT_PREFS_OUTPUT_KEY, Messages.COMPILER_OUTPUT, project, parent);
         
-        listFile = createStringField(Constants.PROJECT_PREFS_LIST_FILE_KEY, Messages.COMPILER_LIST_FILE, parent);
+        listFile = createWorkspaceFileEditor(Constants.PROJECT_PREFS_LIST_FILE_KEY, Messages.COMPILER_LIST_FILE, project, parent);
         createLabel(Messages.COMPILER_LIST_FILE_DESCRIPTION, parent);
         
     	options = createStringField(Constants.PROJECT_PREFS_OPTIONS_KEY, Messages.COMPILER_OPTIONS, parent);
@@ -80,42 +78,39 @@ public class BuildPropertyPage extends PropertyPage {
 
         return container;
 	}
-    
-    private DirectoryFieldEditor createProjectRelateiveDirectory(String prefsKey, String label, Composite parent, String projectPath) {
+	
+    private FileFieldEditor createFileEditor(String prefsKey, String label, Composite parent, String[] extensions) {
+        var container = createContainer(parent);
+        
+        var file = new FileFieldEditor(prefsKey, label, true, container);
+        
+        file.setEmptyStringAllowed(true);
+        file.setFileExtensions(extensions);
+        file.setPreferenceStore(store);
+        file.load();     
+        return file;
+    }
+
+    private ResourceFieldEditor createWorkspaceFolderEditor(String prefsKey, String label, IProject project, Composite parent) {
         var container = createContainer(parent);
 
-        var directory = new DirectoryFieldEditor(prefsKey, label, container) {
-            
-            @Override
-            public void setStringValue(String value) {
-                value = tryMakeRelative(projectPath, value);
-                super.setStringValue(value);
-            }
-            
-        };
-
-        directory.setFilterPath(new File(projectPath));
+        var directory = new ResourceFieldEditor(prefsKey, label, project, container);
+        
+        directory.setChooser(Messages.LAUNCH_SELECT_FOLDER, Messages.LAUNCH_SELECT_FOLDER_DESC);
+        directory.setFilter(IResourceFilter.projectFolder(project));
         directory.setPreferenceStore(store);
         directory.load();
         return directory;
     }
     
-    private FileFieldEditor createProjectRelativeFile(String prefsKey, String label, Composite parent, String projectPath, String[] extensions) {
+    private ResourceFieldEditor createWorkspaceFileEditor(String prefsKey, String label, IProject project, Composite parent) {
         var container = createContainer(parent);
         
-        var file = new FileFieldEditor(prefsKey, label, true, container) {
-            @Override
-            public void setStringValue(
-                    String value) {
-                value = tryMakeRelative(projectPath, value);
-                super.setStringValue(value);
-            }
-            
-        };
+        var file = new ResourceFieldEditor(prefsKey, label, project, container);
         
+        file.setChooser(Messages.LAUNCH_SELECT_FILE, Messages.LAUNCH_SELECT_FILE_DESC);
+        file.setFilter(IResourceFilter.projectFile(project));
         file.setEmptyStringAllowed(true);
-        file.setFileExtensions(extensions);
-        file.setFilterPath(new File(projectPath));
         file.setPreferenceStore(store);
         file.load();     
         return file;

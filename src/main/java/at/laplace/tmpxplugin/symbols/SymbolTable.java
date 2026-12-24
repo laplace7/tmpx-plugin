@@ -60,7 +60,7 @@ public class SymbolTable {
         Map<IPath, FileSymbolTable> files = byProject
                 .get(file.getProject().getName());
         if (files != null) {
-            files.remove(file.getProjectRelativePath());
+            files.remove(file.getFullPath());
         }
     }
 
@@ -87,11 +87,11 @@ public class SymbolTable {
 
                     IFile file = (IFile) resource;
                     FileSymbolTable existing = byFile
-                            .get(file.getProjectRelativePath());
+                            .get(file.getFullPath());
                     if (existing == null || existing.modificationStamp() != file
                             .getModificationStamp()) {
                         List<SymbolLocation> symbols = parseFile(file);
-                        var filePath = file.getProjectRelativePath();
+                        var filePath = file.getFullPath();
                         byFile.put(filePath, new FileSymbolTable(filePath,
                                 file.getModificationStamp(), symbols));
                     }

@@ -18,7 +18,7 @@ public class SymbolTableInvalidator implements IResourceChangeListener, IResourc
                 var resource = event.getResource();
                 if (resource.getType() == IResource.PROJECT) {
                     SymbolTable.getInstance().removeProject((IProject)resource);
-                    
+                    DebugSymbols.removeSymbols((IProject)resource);
                 }
             }
             var delta = event.getDelta();
@@ -38,6 +38,7 @@ public class SymbolTableInvalidator implements IResourceChangeListener, IResourc
             } else if (resource.getType() == IResource.PROJECT) {
                 var project = (IProject) resource;
                 SymbolTable.getInstance().removeProject(project);
+                DebugSymbols.removeSymbols((IProject)resource);                
             }
         }
         return true;

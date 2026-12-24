@@ -47,7 +47,7 @@ public class Constants {
     public static final String TEMPLATE_TYPE_ID = "at.laplace.tmpxplugin.templateType";
     public static final String CONTEXT_ID = "at.laplace.tmpxplugin.editorScope";
     public static final String NAVIGATOR_ID = "at.laplace.tmpxplugin.navigator";
-    
+    public static final String DEBUG_MODEL_ID = "at.laplace.tmpxplugin.debug.model";
     
     public static final String TRIGGER_BUILD_ACTION_ID = "trigger.build";
     public static final String TRIGGER_BUILD_ACTION_DEF_ID = "at.laplace.tmpxplugin.trigger.build";
@@ -126,6 +126,7 @@ public class Constants {
 
     public static final String PREFERENCES_CONSOLE_REVEAL = "preferences.console.reveal";
 
+    public static final String PREFERENCES_MEMORY_TEXT_MODE = "preferences.memory.textMode";
     
     // Partition names.
 
@@ -149,27 +150,17 @@ public class Constants {
 
     // Launch
 
-    /**
-     * Name of the argument attribute in the LaunchConfiguration.
-     */
-    public static final String LAUNCH_ARGUMENTS = "launch.arguments";
+    public static final String LAUNCH_FILE = "launch.file";
+    public static final String LAUNCH_LIST_FILE = "launch.listFile";
+    public static final String LAUNCH_DEBUG_USE_VICE_MONITOR = "launch.debug.useViceMonitor";    
     public static final String LAUNCH_HOST = "launch.host";
-
+    public static final String LAUNCH_ARGUMENTS = "launch.arguments";
     public static final String DEFAULT_LAUNCH_ARGUMENTS = """
             -autostartprgmode
             1
             -autostart
             """;
-
-    /**
-     * Name of the working directory attribute in the LaunchConfiguration.
-     */
     public static final String LAUNCH_WORKING_DIRECTORY = "launch.working.directory";
-
-    /**
-     * Name of the file attribute in the LaunchConfiguration.
-     */
-    public static final String LAUNCH_FILE = "launch.file";
 
     /**
      * Build output-directory.

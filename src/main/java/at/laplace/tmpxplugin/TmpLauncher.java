@@ -22,26 +22,23 @@
 package at.laplace.tmpxplugin;
 
 import java.io.BufferedReader;
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.net.URI;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import org.eclipse.core.resources.IFolder;
 import org.eclipse.core.resources.IMarker;
 import org.eclipse.core.resources.IProject;
-import org.eclipse.core.resources.ResourcesPlugin;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.IProgressMonitor;
 
 public class TmpLauncher {
 
-    public void launch(String cwd, String[] args, IProject project,
+    public void launch(IFolder cwd, String[] args, IProject project,
             IProgressMonitor monitor) throws CoreException {
 
         final var problems = new ArrayList<Problem>();
@@ -54,7 +51,7 @@ public class TmpLauncher {
             Problems.deleteMarkers(project);
 
             ProcessBuilder pb = new ProcessBuilder(args);
-            pb.directory(new File(cwd));
+            pb.directory(cwd.getLocation().toFile());
             pb.redirectErrorStream(true);
 
             Process process = pb.start();
@@ -117,14 +114,12 @@ public class TmpLauncher {
         }
     }
     
-    public static void markProblems(IProject project, String cwd,
+    public static void markProblems(IProject project, IFolder cwd,
             List<Problem> problems) throws CoreException {
         for (var problem : problems) {
-            URI fileUri = Paths.get(cwd + File.separator + problem.file())
-                    .toUri();
-            for (var resource : ResourcesPlugin.getWorkspace().getRoot()
-                    .findFilesForLocationURI(fileUri)) {
-                Problems.createMarker(resource, problem.message(), problem.line(),
+            var member = cwd.findMember(problem.file);
+            if (member != null) {
+                Problems.createMarker(member, problem.message(), problem.line(),
                         problem.col(), problem.error(), IMarker.SEVERITY_ERROR);
             }
         }

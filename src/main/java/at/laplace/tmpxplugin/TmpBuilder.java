@@ -21,15 +21,12 @@
  */
 package at.laplace.tmpxplugin;
 
-import static at.laplace.tmpxplugin.ui.properties.ProjectPropertyHelper.makeAbsolute;
-
 import java.io.File;
 import java.io.IOException;
-import java.net.URI;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Map;
 
+import org.eclipse.core.resources.IFile;
 import org.eclipse.core.resources.IFolder;
 import org.eclipse.core.resources.IMarker;
 import org.eclipse.core.resources.IProject;
@@ -37,8 +34,8 @@ import org.eclipse.core.resources.IResource;
 import org.eclipse.core.resources.IResourceDelta;
 import org.eclipse.core.resources.IResourceDeltaVisitor;
 import org.eclipse.core.resources.IncrementalProjectBuilder;
-import org.eclipse.core.resources.ResourcesPlugin;
 import org.eclipse.core.runtime.CoreException;
+import org.eclipse.core.runtime.IPath;
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.core.runtime.Status;
 import org.eclipse.jface.preference.IPreferenceStore;
@@ -111,30 +108,23 @@ public class TmpBuilder extends IncrementalProjectBuilder {
     protected void clean(IProgressMonitor monitor) throws CoreException {
         var project = getProject();
         var settings = ProjectPropertyHelper.getStore(project);
-        String buildDir = ProjectPropertyHelper.getBuildDir(settings);
-        var output = ProjectPropertyHelper.getOutput(settings);
+        IFile output = ProjectPropertyHelper.getOutputFile(project, settings);
 
         // only try to delete the known output and list file
-        if (!output.isEmpty()) {
-            var file = makeAbsolute(project, buildDir, output);
-            deleteFile(file, monitor);
+        if (output != null) {
+            deleteFile(output, monitor);
         }
 
-        var listFile = ProjectPropertyHelper.getListFile(settings).trim();
-        if (!listFile.isEmpty()) {
-            var file = makeAbsolute(project, buildDir, listFile);
-            deleteFile(file, monitor);
+        IFile listFile = ProjectPropertyHelper.getListFile(project, settings);
+        if (listFile != null) {
+            deleteFile(listFile, monitor);
         }
     }
 
-    private void deleteFile(String file, IProgressMonitor monitor)
+    private void deleteFile(IFile file, IProgressMonitor monitor)
             throws CoreException {
-        URI fileUri = Paths.get(file).toUri();
-        for (var resource : ResourcesPlugin.getWorkspace().getRoot()
-                .findFilesForLocationURI(fileUri)) {
-            if (resource.exists()) {
-                resource.delete(true, monitor);
-            }
+        if (file.exists()) {
+            file.delete(true, monitor);
         }
     }
 
@@ -172,8 +162,7 @@ public class TmpBuilder extends IncrementalProjectBuilder {
     private void compileProject(IProject project) throws CoreException {
 
         var settings = ProjectPropertyHelper.getStore(project);
-        String buildDir = ProjectPropertyHelper.getBuildDir(settings);
-        IFolder destFolder = project.getFolder(buildDir);
+        IFolder destFolder = ProjectPropertyHelper.getBuildFolder(project, settings);
 
         try {
             destFolder.refreshLocal(IFolder.NONE, null);
@@ -191,7 +180,7 @@ public class TmpBuilder extends IncrementalProjectBuilder {
             return;
         }
 
-        var sourceDir = makeAbsolute(project, ProjectPropertyHelper.getSourceDir(settings));
+        IFolder sourceDir = ProjectPropertyHelper.getSourceFolder(project, settings);
         new TmpLauncher().launch(sourceDir, cmdLine, project, monitor);
         try {
             destFolder.refreshLocal(IResource.DEPTH_INFINITE, null);
@@ -217,18 +206,18 @@ public class TmpBuilder extends IncrementalProjectBuilder {
         if (!f.exists() || !f.canRead())
             return null;
 
-        String buildDir = ProjectPropertyHelper.getBuildDir(settings);
-        if (buildDir == null || buildDir.trim().isEmpty()) {
+        IPath buildDir = ProjectPropertyHelper.getBuildPath(project, settings);
+        if (buildDir == null) {
             return null;
         }
 
-        var input = ProjectPropertyHelper.getInput(settings);
-        if (input == null || input.trim().isEmpty()) {
+        IPath input = ProjectPropertyHelper.getInputPath(project, settings);
+        if (input == null) {
             return null;
         }
 
-        var output = ProjectPropertyHelper.getOutput(settings);
-        if (output == null || output.trim().isEmpty()) {
+        IPath output = ProjectPropertyHelper.getOutputPath(project, settings);
+        if (output == null) {
             return null;
         }
 
@@ -237,18 +226,16 @@ public class TmpBuilder extends IncrementalProjectBuilder {
         cmdArray.add(compiler);
 
         cmdArray.add("-i");
-        cmdArray.add(input);
+        cmdArray.add(input.toOSString());
 
-        var listFile = ProjectPropertyHelper.getListFile(settings);
-        if (!listFile.trim().isEmpty()) {
-            var list = makeAbsolute(project, buildDir, listFile);
+        IPath listFile = ProjectPropertyHelper.getListPath(project, settings);
+        if (listFile != null) {
             cmdArray.add("-l");
-            cmdArray.add(list);
+            cmdArray.add(listFile.toOSString());
         }
 
         cmdArray.add("-o");
-        var target = makeAbsolute(project, buildDir, output);
-        cmdArray.add(makeAbsolute(project, target));
+        cmdArray.add(output.toOSString());
 
         var options = ProjectPropertyHelper.getOptions(settings).trim();
         if (!options.isEmpty()) {

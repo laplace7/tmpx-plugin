@@ -21,6 +21,9 @@
  */
 package at.laplace.tmpxplugin.ui.launch;
 
+import static at.laplace.tmpxplugin.ui.launch.LaunchConfigUtils.equalsResource;
+import static at.laplace.tmpxplugin.ui.launch.LaunchConfigUtils.setResource;
+
 import java.io.FileNotFoundException;
 
 import org.eclipse.core.resources.IFile;
@@ -40,7 +43,6 @@ import org.eclipse.jface.viewers.StructuredSelection;
 import org.eclipse.ui.IEditorInput;
 import org.eclipse.ui.IEditorPart;
 
-import at.laplace.tmpxplugin.ASMUtils;
 import at.laplace.tmpxplugin.Activator;
 import at.laplace.tmpxplugin.Constants;
 import at.laplace.tmpxplugin.Messages;
@@ -82,11 +84,10 @@ public class C64ULaunchShortcut implements ILaunchShortcut {
         }
 
         try {
-            var program = programFile.getLocation().toString();
-            var config = findLaunchConfig(program);
+            var config = findLaunchConfig(programFile);
             if (config == null) {
                 var name = Messages.C64U_LAUNCH_CONFIG_NAME.formatted(programFile.getName(), project.getName());
-                config = createLaunchConfig(name, program);
+                config = createLaunchConfig(name, programFile);
             }
             DebugUITools.launch(config, mode);
         } catch (CoreException e) {
@@ -113,21 +114,17 @@ public class C64ULaunchShortcut implements ILaunchShortcut {
         
         // 2. check if a .prg-file with the same name exists in build-directory
         var scope = ProjectPropertyHelper.getStore(project);
-        var buildDir = ProjectPropertyHelper.getBuildDir(scope);
+        var buildDir = ProjectPropertyHelper.getBuildFolder(project, scope);
         var programName = createProgramName(file.getName());
-        var candidate = ProjectPropertyHelper.makeAbsoluteFile(project, buildDir, programName);
-        if (candidate.isFile()) {
-            var programFile = ASMUtils.findFile(candidate);
-            if (programFile != null) {
-                return programFile;
-            }
+        var candidate = buildDir.getFile(programName);
+        if (candidate != null && candidate.isAccessible()) {
+            return candidate;
         }
         
         // 3. check if a configured .prg-file exists in the project
-        var output = ProjectPropertyHelper.getOutput(scope);
-        candidate = ProjectPropertyHelper.makeAbsoluteFile(project, buildDir, output);
-        if (candidate.isFile()) {
-            return ASMUtils.findFile(candidate);
+        var output = ProjectPropertyHelper.getOutputFile(project, scope);
+        if (output != null && output.isAccessible()) {
+            return output;
         }
         return null;
     }
@@ -140,22 +137,21 @@ public class C64ULaunchShortcut implements ILaunchShortcut {
         return name + ".prg";
     }
 
-    private ILaunchConfiguration findLaunchConfig(String output) throws CoreException {
+    private ILaunchConfiguration findLaunchConfig(IFile programFile) throws CoreException {
         ILaunchManager manager = DebugPlugin.getDefault().getLaunchManager();
         ILaunchConfigurationType type = manager.getLaunchConfigurationType(
                 Constants.C64U_LAUNCH_CONFIG_TYPE_ID);
         ILaunchConfiguration[] configs = manager.getLaunchConfigurations(type);
 
         for (ILaunchConfiguration config : configs) {
-            if (config.getAttribute(Constants.LAUNCH_FILE, "")
-                    .equalsIgnoreCase(output)) {
+            if (equalsResource(config, Constants.LAUNCH_FILE, programFile)) {
                 return config;
             }
         }
         return null;
     }
 
-    private ILaunchConfiguration createLaunchConfig(String name, String output) throws CoreException {
+    private ILaunchConfiguration createLaunchConfig(String name, IFile programFile) throws CoreException {
         ILaunchManager manager = DebugPlugin.getDefault().getLaunchManager();
         ILaunchConfigurationType type = manager.getLaunchConfigurationType(
                 Constants.C64U_LAUNCH_CONFIG_TYPE_ID);
@@ -165,7 +161,7 @@ public class C64ULaunchShortcut implements ILaunchShortcut {
         IPreferenceStore store = Activator.getDefault().getPreferenceStore();
         var host = store.getString(Constants.PREFERENCES_C64U_HOST);            
         copy.setAttribute(Constants.LAUNCH_HOST, host);
-        copy.setAttribute(Constants.LAUNCH_FILE, output);
+        setResource(copy, Constants.LAUNCH_FILE, programFile);
         copy.setAttribute(Constants.LAUNCH_ARGUMENTS, "");
         ILaunchConfiguration config = copy.doSave();
         return config;

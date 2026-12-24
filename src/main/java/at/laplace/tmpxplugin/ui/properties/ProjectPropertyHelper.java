@@ -1,11 +1,11 @@
 package at.laplace.tmpxplugin.ui.properties;
 
-import java.io.File;
-import java.util.LinkedList;
-import java.util.stream.Collectors;
-
+import org.eclipse.core.resources.IFile;
+import org.eclipse.core.resources.IFolder;
 import org.eclipse.core.resources.IProject;
+import org.eclipse.core.resources.IResource;
 import org.eclipse.core.resources.ProjectScope;
+import org.eclipse.core.runtime.IPath;
 import org.eclipse.jface.preference.IPreferenceStore;
 import org.eclipse.ui.preferences.ScopedPreferenceStore;
 
@@ -19,67 +19,92 @@ public class ProjectPropertyHelper {
 				
 		ScopedPreferenceStore store = new ScopedPreferenceStore(projectScope, Constants.PLUGIN_ID);
         store.setDefault(Constants.PROJECT_PREFS_SOURCE_DIR_KEY, "src");
-        store.setDefault(Constants.PROJECT_PREFS_INPUT_KEY, "main.asm");
+        store.setDefault(Constants.PROJECT_PREFS_INPUT_KEY, "src/main.asm");
         store.setDefault(Constants.PROJECT_PREFS_BUILD_DIRECTORY_KEY, "build");
-        store.setDefault(Constants.PROJECT_PREFS_OUTPUT_KEY, "program.prg");
-        store.setDefault(Constants.PROJECT_PREFS_LIST_FILE_KEY, "program.lst");
+        store.setDefault(Constants.PROJECT_PREFS_OUTPUT_KEY, "build/program.prg");
+        store.setDefault(Constants.PROJECT_PREFS_LIST_FILE_KEY, "build/program.lst");
         store.setDefault(Constants.PROJECT_PREFS_OPTIONS_KEY, "");
 		return store;
 	}
 	
 	public static String getCompiler(IPreferenceStore store) {
-	    return store.getString(Constants.PROJECT_PREFS_COMPILER_KEY).trim();
+	    return store.getString(Constants.PROJECT_PREFS_COMPILER_KEY);
 	}
 
-	public static String getSourceDir(IPreferenceStore store) {
-        return store.getString(Constants.PROJECT_PREFS_SOURCE_DIR_KEY).trim();
+	public static IFolder getSourceFolder(IProject project, IPreferenceStore store) {
+        return getFolder(project, store, Constants.PROJECT_PREFS_SOURCE_DIR_KEY);
     }
 	
-    public static String getInput(IPreferenceStore store) {
-        return store.getString(Constants.PROJECT_PREFS_INPUT_KEY).trim();
+    public static IPath getSourcePath(IProject project, IPreferenceStore store) {
+        return getPath(project, store, Constants.PROJECT_PREFS_SOURCE_DIR_KEY);
+    }
+	
+    public static IFile getInputFile(IProject project, IPreferenceStore store) {
+        return getFile(project, store, Constants.PROJECT_PREFS_INPUT_KEY);
+    }
+
+    public static IPath getInputPath(IProject project, IPreferenceStore store) {
+        return getPath(project, store, Constants.PROJECT_PREFS_INPUT_KEY);
     }
     
-    public static String getBuildDir(IPreferenceStore store) {
-        return store.getString(Constants.PROJECT_PREFS_BUILD_DIRECTORY_KEY).trim();
+    public static IFolder getBuildFolder(IProject project, IPreferenceStore store) {
+        return getFolder(project, store, Constants.PROJECT_PREFS_BUILD_DIRECTORY_KEY);
     }
-    
-    public static String getOutput(IPreferenceStore store) {
-        return store.getString(Constants.PROJECT_PREFS_OUTPUT_KEY).trim();
+
+    public static IPath getBuildPath(IProject project, IPreferenceStore store) {
+        return getPath(project, store, Constants.PROJECT_PREFS_BUILD_DIRECTORY_KEY);
     }
-    
-    public static String getListFile(IPreferenceStore store) {
-        return store.getString(Constants.PROJECT_PREFS_LIST_FILE_KEY).trim();
+
+    public static IFile getOutputFile(IProject project, IPreferenceStore store) {
+        return getFile(project, store, Constants.PROJECT_PREFS_OUTPUT_KEY);
+    }
+
+    public static IPath getOutputPath(IProject project, IPreferenceStore store) {
+        return getPath(project, store, Constants.PROJECT_PREFS_OUTPUT_KEY);
+    }
+
+    public static IFile getListFile(IProject project, IPreferenceStore store) {
+        return getFile(project, store, Constants.PROJECT_PREFS_LIST_FILE_KEY);
+    }
+
+    public static IPath getListPath(IProject project, IPreferenceStore store) {
+        return getPath(project, store, Constants.PROJECT_PREFS_LIST_FILE_KEY);
     }
     
     public static String getOptions(IPreferenceStore store) {
-        return store.getString(Constants.PROJECT_PREFS_OPTIONS_KEY).trim();
-    }
-    public static String makeAbsolute(IProject project, String... parts) {
-        int length = parts.length;
-        if (length == 0) {
-            throw new IllegalArgumentException("Missing parts");
-        }
-        var location = project.getLocation();
-        var base = location.toFile();
-        var relativeParts = new LinkedList<String>();
-        for (int i = length - 1; i >= 0; i --) {
-            var part = new File(parts[i]);
-            if (part.isAbsolute()) {
-                base = part;
-                break;
-            } else {
-                relativeParts.add(0, parts[i]);
-            }
-        }
-        
-        if (relativeParts.isEmpty()) {
-            return base.toString();
-        }
-        return base + File.separator + relativeParts.stream().collect(Collectors.joining(File.separator));
+        return store.getString(Constants.PROJECT_PREFS_OPTIONS_KEY);
     }
     
-    public static File makeAbsoluteFile(IProject project, String... parts) {
-        return new File(makeAbsolute(project, parts));
+    public static IFile getFile(IProject project, IPreferenceStore store, String key) {
+        var resource = getResource(project, store, key);
+        if (resource instanceof IFile file) {
+            return file;
+        }
+        return null;
+    }
+    
+    public static IFolder getFolder(IProject project, IPreferenceStore store, String key) {
+        var resource = getResource(project, store, key);
+        if (resource instanceof IFolder file) {
+            return file;
+        }
+        return null;
+    }
+    
+    public static IResource getResource(IProject project, IPreferenceStore store, String key) {
+        var path = store.getString(key);
+        if (path == null) {
+            return null;
+        }
+        return project.findMember(path);
+    }
+    
+    public static IPath getPath(IProject project, IPreferenceStore store, String key) {
+        var path = store.getString(key);
+        if (path == null) {
+            return null;
+        }
+        return project.getLocation().append(path);
     }
     
 }

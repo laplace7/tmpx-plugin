@@ -21,11 +21,9 @@
  */
 package at.laplace.tmpxplugin.ui.launch;
 
-import java.io.File;
 import java.net.URI;
 
 import org.eclipse.core.resources.IFile;
-import org.eclipse.core.resources.ResourcesPlugin;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.debug.core.DebugException;
@@ -36,6 +34,7 @@ import org.eclipse.debug.core.model.IStreamsProxy;
 import org.eclipse.debug.core.model.LaunchConfigurationDelegate;
 import org.eclipse.jface.preference.IPreferenceStore;
 
+import at.laplace.tmpxplugin.ASMUtils;
 import at.laplace.tmpxplugin.Activator;
 import at.laplace.tmpxplugin.Constants;
 
@@ -61,20 +60,14 @@ public class C64ULauncher extends LaunchConfigurationDelegate {
             var request = "http://%s/v1/runners:run_prg".formatted(host);
             label = "POST " + request;
             var uri = new URI(request);
-            var launchFile = configuration.getAttribute(Constants.LAUNCH_FILE, "");
-            var resource = ResourcesPlugin.getWorkspace().getRoot().findMember(launchFile);
-            var file = new File(launchFile);
-            if (file.exists() && file.isFile()) {
+            try {
+                IFile launchFile = LaunchConfigUtils.getFile(configuration, Constants.LAUNCH_FILE);
+                var file = ASMUtils.toFile(launchFile);
                 var uploader = new BinaryUploader();
                 uploader.postBinaryFile(uri, file.toPath());
                 label += " success!";
-            } else if (resource instanceof IFile workspaceFile) {
-                var uploader = new BinaryUploader();
-                var location = workspaceFile.getLocation();
-                uploader.postBinaryFile(uri, location.toPath());
-                label += " success!";
-            } else {
-                label = "File not found " + launchFile;
+            } catch (CoreException e) {
+                label = "File not found " + configuration.getAttribute(Constants.LAUNCH_FILE, "");
             }
         } catch (Exception e) {
             exitCode = 2;
