@@ -85,8 +85,17 @@ In **Project Explorer**, open the context menu on your `.prg` file and select **
 * `Ctrl+F11` (`Cmd+F11` on macOS): Run the compiled binary in VICE.
 * `Shift+Ctrl+F11` (`Shift+Cmd+F11` on macOS): Start VICE with breakpoints attached (debug mode).
 
-### Debugging with Breakpoints
-Labels starting with `breakpoint` trigger a break in VICE when launched in Debug mode (you can also pass custom command-line arguments to VICE). Only global labels are exported to VICE; labels inside `.block`/`.bend` and `.macro`/`.endm` are local and not exported to avoid name clashes. Labels starting with `breakpoint` are always exported—make sure to give each one a unique name.
+### Debugging with Breakpoints in VICE Monitor
+Check the **Use VICE monitor for debugging** checkbox in the launch configuration.
+Labels starting with `breakpoint` trigger a break in VICE when launched in Debug mode (you can also pass custom command-line arguments to VICE). Only global labels are exported to VICE; labels inside `.block`/`.bend` and `.macro`/`.endm` are local and are not exported to avoid name clashes. Labels starting with `breakpoint` are always exported—make sure each one has a unique name.
+
+### Integrated Debugging
+Uncheck the **Use VICE monitor for debugging** checkbox in the launch configuration.
+Double-click the left ruler of the editor to set or clear a breakpoint.
+Step into, out of, or over a subroutine or macro, and resume execution.
+Inspect memory in the **Memory** view, registers in the **Variables** and **Registers** views, and expression values in the **Expressions** view.
+Hover over a label in the editor to display its address.
+
 
 ### Run Program on C64 Ultimate
 In **Project Explorer**, open the context menu on your `.prg` file and select **Run As > C64U Program** to create a launch configuration (if one does not already exist) that sends and starts your program on your C64 Ultimate.
@@ -97,3 +106,12 @@ Many. Pull requests are welcome.
 ## Disclaimer
 This project is not operated by, sponsored by, endorsed by, or affiliated with either Turbo Macro Pro Cross Assembler or VICE in any way.
 
+## Screenshots
+
+### Editor
+
+![Editor Perspective](/images/editor.png)
+
+### Debug
+
+![Debugging](/images/debug.png)
