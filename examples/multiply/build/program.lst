@@ -1,0 +1,715 @@
+   1                           *= $0801
+   2                   
+   3                           .include "includes/basicheader.inc"
+   1                   ; SYS2061
+   2 0801 0b 08 ea 07          .byte $0b,$08,$ea,$07,$9e
+     0805 9e 
+   3 0806 32 30 36 31          .byte $32,$30,$36,$31,0,0,0
+     080a 00 00 00 
+   4                   
+   4                           .include "includes/defines.inc"
+   1                   color    = $d800  ; color buffer
+   2                   charrom_uc = $d000 ; upper case
+   3                   charrom_lc = $d800 ; lower case
+   4                   charrom  = charrom_lc
+   5                   
+   6                   sprite_x1    = $d000
+   7                   sprite_y1    = $d001
+   8                   sprite_x2    = $d002
+   9                   sprite_y2    = $d003
+  10                   sprite_x3    = $d004
+  11                   sprite_y3    = $d005
+  12                   sprite_x4    = $d006
+  13                   sprite_y4    = $d007
+  14                   sprite_x5    = $d008
+  15                   sprite_y5    = $d009
+  16                   sprite_x6    = $d00a
+  17                   sprite_y6    = $d00b
+  18                   sprite_x7    = $d00c
+  19                   sprite_y7    = $d00d
+  20                   sprite_x8    = $d00e
+  21                   sprite_y8    = $d00f
+  22                   sprite_xhi   = $d010
+  23                   vic_ctrl1 = $d011
+  24                   vic_ctrl2 = $d016
+  25                   rasterhi = vic_ctrl1
+  26                   raster   = $d012
+  27                   sprite_enable = $d015
+  28                   vic_base  = $d018
+  29                   vic_irr   = $d019
+  30                   vic_imr   = $d01a
+  31                   border   = $d020
+  32                   sprite_color = $d027
+  33                   background = $d021
+  34                   
+  35                   sprite_width = 24
+  36                   sprite_height = 21
+  37                   
+  38                   sid      = $d400
+  39                   sid1_freq = $d400
+  40                   sid1_pulse = $d402
+  41                   sid1_ctrl = $d404
+  42                   sid1_ad   = $d405
+  43                   sid1_sr   = $d406
+  44                   
+  45                   sid2_freq = $d407
+  46                   sid2_pulse = $d409
+  47                   sid2_ctrl = $d40b
+  48                   sid2_ad   = $d40c
+  49                   sid2_sr   = $d40d
+  50                   
+  51                   sid3_freq = $d40e
+  52                   sid3_pulse = $d410
+  53                   sid3_ctrl = $d412
+  54                   sid3_ad   = $d413
+  55                   sid3_sr   = $d414
+  56                   
+  57                   sid_vol   = $d418
+  58                   sid3_osc  = $d41b
+  59                   sid3_hul  = $d41c
+  60                   
+  61                   sid_adc1  = $d419
+  62                   sid_adc2  = $d41a
+  63                   
+  64                   joy2     = $dc00
+  65                   joy1     = $dc01
+  66                   joy2ddr  = $dc02
+  67                   joy1ddr  = $dc03
+  68                   
+  69                   irq      = $0314
+  70                   nmi      = $0318
+  71                   tmp      = $0140 ; return to TMP
+  72                   
+  73                   keycode  = $cb
+  74                   ctrlkeys = $028d ; shift, cmd, ctrl
+  75                   
+  76                   ; rom
+  77                   ; BASIN = $ffcf
+  78                   ; BSOUT = $ffd2
+  79                   GETIN = $ffe4
+  80                   putchar  = $e10c ; write ascii to screen
+  81                   irqexit  = $ea81
+  82                   reset    = $fce2
+  83                   
+  84                   home     = 19
+  85                   clear    = 147
+  86                   
+  87                   black    = 0
+  88                   white    = 1
+  89                   red      = 2
+  90                   cyan     = 3
+  91                   purple   = 4
+  92                   green    = 5
+  93                   blue     = 6
+  94                   yellow   = 7
+  95                   orange   = 8
+  96                   brown    = 9
+  97                   lred     = 10
+  98                   gray1    = 11 ; dark
+  99                   gray2    = 12
+ 100                   lgreen   = 13
+ 101                   lblue    = 14
+ 102                   gray3    = 15 ; light
+ 103                   
+ 104                   jup      = 1
+ 105                   jdown    = 2
+ 106                   jleft    = 4
+ 107                   jright   = 8
+ 108                   jbtn1    = 16   ; Right SHIFT
+ 109                   jbtn2    = 32   ; RUN/STOP
+ 110                   jbtn3    = 64   ; SPACE
+ 111                   jbtn4    = 128  ; RETURN
+ 112                   
+ 113                   ; zero-page variables
+ 114                   
+ 115                   zp0lo    = $08
+ 116                   zp0hi    = $09
+ 117                   zp1lo    = $22
+ 118                   zp1hi    = $23
+ 119                   zp2lo    = $24
+ 120                   zp2hi    = $25
+ 121                   lptrlo   = $d1 ; screen ptr to line
+ 122                   lptrhi   = $d2 ; containing crsr
+ 123                   cptrlo   = $f3 ; color ptr to line
+ 124                   cptrhi   = $f4 ; containgin crsr
+ 125                   zp3lo    = $fb
+ 126                   zp3hi    = $fc
+ 127                   zp4lo    = $fd
+ 128                   zp4hi    = $fe
+ 129                   
+ 130                   ; numbers
+ 131                   m1       = $ff ; -1
+ 132                   
+   5                           .include "includes/memory.inc"
+   1                   set8    .macro
+   2                           lda #\2
+   3                           sta \1
+   4                           .endm
+   5                   
+   6                   set16   .macro
+   7                           lda #<\2
+   8                           sta \1
+   9                           lda #>\2
+  10                           sta \1+1
+  11                           .endm
+  12                   
+  13                   setxy   .macro
+  14                           ldx #<\1
+  15                           ldy #>\1
+  16                           .endm
+  17                   
+   6                   
+   7                   main    .block
+   8 080d 20 96 09             jsr init_mult_table
+   9                   
+  10                           #setxy s_mult_table_low
+  14 0810 a2 87                ldx #<\1
+  15 0812 a0 0b                ldy #>\1
+  11 0814 20 aa 08             jsr puts
+  12                           #set16 zp0lo, mult_table_low
+   7 0817 a9 bf                lda #<\2
+   8 0819 85 08                sta \1
+   9 081b a9 0a                lda #>\2
+  10 081d 85 09                sta \1+1
+  13 081f 20 d2 09             jsr print_mult_table
+  14                   
+  15                           #setxy s_mult_table_hi
+  14 0822 a2 9e                ldx #<\1
+  15 0824 a0 0b                ldy #>\1
+  16 0826 20 aa 08             jsr puts
+  17                           #set16 zp0lo, mult_table_hi
+   7 0829 a9 23                lda #<\2
+   8 082b 85 08                sta \1
+   9 082d a9 0b                lda #>\2
+  10 082f 85 09                sta \1+1
+  18 0831 20 d2 09             jsr print_mult_table
+  19                   
+  20                           #setxy s_number
+  14 0834 a2 b5                ldx #<\1
+  15 0836 a0 0b                ldy #>\1
+  21 0838 20 aa 08             jsr puts
+  22                           #set16 zp0lo, n1
+   7 083b a9 65                lda #<\2
+   8 083d 85 08                sta \1
+   9 083f a9 0a                lda #>\2
+  10 0841 85 09                sta \1+1
+  23 0843 20 2c 09             jsr read_number
+  24                   
+  25                           #setxy s_number
+  14 0846 a2 b5                ldx #<\1
+  15 0848 a0 0b                ldy #>\1
+  26 084a 20 aa 08             jsr puts
+  27                           #set16 zp0lo, n2
+   7 084d a9 79                lda #<\2
+   8 084f 85 08                sta \1
+   9 0851 a9 0a                lda #>\2
+  10 0853 85 09                sta \1+1
+  28 0855 20 2c 09             jsr read_number
+  29                   
+  30                           #set16 zp0lo, n1
+   7 0858 a9 65                lda #<\2
+   8 085a 85 08                sta \1
+   9 085c a9 0a                lda #>\2
+  10 085e 85 09                sta \1+1
+  31 0860 20 80 09             jsr print_number
+  32 0863 a9 2a                lda #"*"
+  33 0865 20 0c e1             jsr putchar
+  34                           #set16 zp0lo, n2
+   7 0868 a9 79                lda #<\2
+   8 086a 85 08                sta \1
+   9 086c a9 0a                lda #>\2
+  10 086e 85 09                sta \1+1
+  35 0870 20 80 09             jsr print_number
+  36 0873 a9 3d                lda #"="
+  37 0875 20 0c e1             jsr putchar
+  38                   
+  39                           #set16 zp0lo, n1
+   7 0878 a9 65                lda #<\2
+   8 087a 85 08                sta \1
+   9 087c a9 0a                lda #>\2
+  10 087e 85 09                sta \1+1
+  40                           #set16 zp1lo, n2
+   7 0880 a9 79                lda #<\2
+   8 0882 85 22                sta \1
+   9 0884 a9 0a                lda #>\2
+  10 0886 85 23                sta \1+1
+  41                           #set16 zp2lo, result
+   7 0888 a9 8d                lda #<\2
+   8 088a 85 24                sta \1
+   9 088c a9 0a                lda #>\2
+  10 088e 85 25                sta \1+1
+  42 0890 20 df 09             jsr multiply
+  43                   
+  44                           #set16 zp0lo, result
+   7 0893 a9 8d                lda #<\2
+   8 0895 85 08                sta \1
+   9 0897 a9 0a                lda #>\2
+  10 0899 85 09                sta \1+1
+  45 089b 20 80 09             jsr print_number
+  46                   
+  47 089e 60                   rts
+  48                           .bend
+  49                   
+  50                   debug_print_input
+  51                           .block
+  52 089f 20 e4 ff     loop    jsr GETIN
+  53 08a2 f0 fb                beq loop
+  54 08a4 20 01 09             jsr print_hex4
+  55 08a7 4c 9f 08             jmp loop
+  56                           .bend
+  57                   
+  58                   
+  59                           .include "io/puts.inc"
+   1                   puts    .block
+   2 08aa 86 08                stx zp0lo
+   3 08ac 84 09                sty zp0hi
+   4 08ae a0 00                ldy #0
+   5 08b0 f0 04                beq end_loop
+   6                   next
+   7 08b2 20 0c e1             jsr putchar
+   8 08b5 c8                   iny
+   9                   end_loop
+  10 08b6 b1 08                lda (zp0lo), y
+  11 08b8 d0 f8                bne next
+  12                   done
+  13 08ba 60                   rts
+  14                           .bend
+  15                   
+  16                   
+  60                           .include "io/print.inc"
+   1                   ; a:  value
+   2                   print_hex8
+   3                           .block
+   4 08bb 8d 18 09             sta hexa
+   5 08be 8e 19 09             stx hexx
+   6                   
+   7 08c1 a9 24                lda #"$"
+   8 08c3 20 0c e1             jsr putchar
+   9                   
+  10 08c6 ad 18 09             lda hexa
+  11                   
+  12 08c9 20 01 09             jsr print_hex4
+  13                   
+  14 08cc a9 20                lda #" "
+  15 08ce 20 0c e1             jsr putchar
+  16                   
+  17 08d1 ad 18 09             lda hexa
+  18 08d4 ae 19 09             ldx hexx
+  19 08d7 60                   rts
+  20                           .bend
+  21                   
+  22                   print_hex16 ; a/x hi/lo
+  23                           .block
+  24 08d8 8d 18 09             sta hexa
+  25 08db 8e 19 09             stx hexx
+  26 08de 8c 1a 09             sty hexy
+  27                   
+  28 08e1 a9 24                lda #"$"
+  29 08e3 20 1b 09             jsr putcpos
+  30                   
+  31 08e6 ad 18 09             lda hexa
+  32 08e9 20 01 09             jsr print_hex4
+  33                   
+  34 08ec ad 19 09             lda hexx
+  35 08ef 20 01 09             jsr print_hex4
+  36                   
+  37 08f2 a9 20                lda #" "
+  38 08f4 20 0c e1             jsr putchar
+  39                   
+  40 08f7 ad 18 09             lda hexa
+  41 08fa ae 19 09             ldx hexx
+  42 08fd ac 1a 09             ldy hexy
+  43 0900 60                   rts
+  44                           .bend
+  45                   
+  46                   print_hex4
+  47                           .block
+  48 0901 48                   pha
+  49 0902 4a                   lsr a
+  50 0903 4a                   lsr a
+  51 0904 4a                   lsr a
+  52 0905 4a                   lsr a
+  53 0906 aa                   tax
+  54 0907 bd 1c 09             lda hex,x
+  55 090a 20 0c e1             jsr putchar
+  56                   
+  57 090d 68                   pla
+  58 090e 29 0f                and #$0f
+  59 0910 aa                   tax
+  60 0911 bd 1c 09             lda hex,x
+  61 0914 20 0c e1             jsr putchar
+  62 0917 60                   rts
+  63                           .bend
+  64                   
+  65 0918 00           hexa     .byte 0
+  66 0919 00           hexx     .byte 0
+  67 091a 00           hexy     .byte 0
+  68                   
+  69 091b 00           putcpos  .byte 0
+  70                   
+  71 091c 30 31 32 33  hex      .text "0123456789abcdef"
+     0920 34 35 36 37 
+     0924 38 39 41 42 
+     0928 43 44 45 46 
+  72                   
+  61                           .include "number.asm"
+   1                   read_number
+   2                           .block
+   3                   ptr .var zp0lo
+   4                   
+   5                   start .var zp1lo
+   6                   end .var zp1hi
+   7                   
+   8 092c a0 00                ldy #0
+   9 092e f0 06                beq wait_key_press
+  10                   next_char
+  11 0930 38                   sec
+  12 0931 e9 30                sbc #"0"
+  13 0933 91 08                sta (ptr), y
+  14 0935 c8                   iny
+  15                   wait_key_press
+  16 0936 84 22                sty zp1lo
+  17 0938 20 e4 ff             jsr GETIN
+  18 093b f0 f9                beq wait_key_press
+  19 093d a4 22                ldy zp1lo
+  20 093f 20 0c e1             jsr putchar
+  21 0942 c9 0d                cmp #$0d
+  22 0944 d0 ea                bne next_char
+  23                   
+  24 0946 a9 ff                lda #$ff
+  25 0948 91 08                sta (ptr), y
+  26                   
+  27 094a 88                   dey
+  28 094b f0 22                beq done
+  29                           
+  30 094d 84 23                sty end
+  31 094f a0 00                ldy #0
+  32 0951 84 22                sty start
+  33 0953 f0 14                beq end_reverse
+  34                           
+  35 0955 b1 08        reverse lda (ptr), y ; end
+  36 0957 aa                   tax
+  37                   
+  38 0958 a4 22                ldy start
+  39 095a b1 08                lda (ptr), y ; start
+  40 095c a4 23                ldy end
+  41 095e 91 08                sta (ptr), y
+  42                   
+  43 0960 a4 22                ldy start
+  44 0962 8a                   txa
+  45 0963 91 08                sta (ptr), y
+  46                   
+  47 0965 e6 22                inc start
+  48 0967 c6 23                dec end
+  49                   end_reverse
+  50 0969 a4 23                ldy end
+  51 096b c4 22                cpy start 
+  52 096d b0 e6                bcs reverse ; while end >= start
+  53                   done
+  54 096f 60                   rts
+  55                           .bend
+  56                   
+  57                   print_number2
+  58                           .block
+  59                   ptr .var zp0lo
+  60                   
+  61 0970 a0 00                ldy #0
+  62 0972 f0 07                beq end_loop
+  63 0974 c8           printx   iny
+  64 0975 18                   clc
+  65 0976 69 30                adc #"0"
+  66 0978 20 0c e1             jsr putchar
+  67                   end_loop
+  68 097b b1 08                lda (ptr), y
+  69 097d 10 f5                bpl printx
+  70 097f 60                   rts
+  71                           .bend
+  72                   
+  73                   print_number
+  74                           .block
+  75                   ptr .var zp0lo
+  76                   
+  77 0980 a0 00                ldy #0
+  78 0982 f0 01                beq end_length
+  79                   compute_length
+  80 0984 c8                   iny
+  81                   end_length
+  82 0985 b1 08                lda (ptr), y
+  83 0987 10 fb                bpl compute_length
+  84                   
+  85 0989 88                   dey
+  86                   print_digit
+  87 098a b1 08                lda (ptr), y
+  88 098c 18                   clc
+  89 098d 69 30                adc #"0"
+  90 098f 20 0c e1             jsr putchar
+  91 0992 88                   dey
+  92 0993 10 f5                bpl print_digit
+  93 0995 60                   rts
+  94                           .bend
+  95                   
+  62                           .include "mult.asm"
+   1                   init_mult_table
+   2                           .block
+   3 0996 f8                   sed                            ; binary decimal mode
+   4 0997 a2 00                ldx #0
+   5 0999 8e d1 09             stx summand
+   6                   
+   7                   next_row
+   8 099c a9 00                lda #0
+   9 099e a0 0a                ldy #10
+  10                   store
+  11 09a0 9d 23 0b             sta mult_table_hi, x
+  12 09a3 18                   clc
+  13 09a4 6d d1 09             adc summand
+  14 09a7 e8                   inx
+  15 09a8 88                   dey
+  16 09a9 d0 f5                bne store
+  17                   
+  18 09ab ad d1 09             lda summand
+  19 09ae 18                   clc
+  20 09af 69 01                adc #1
+  21 09b1 8d d1 09             sta summand
+  22 09b4 e0 64                cpx #100
+  23 09b6 d0 e4                bne next_row
+  24                   
+  25 09b8 a2 63                ldx #99
+  26                   extract_digits
+  27 09ba bd 23 0b             lda mult_table_hi, x
+  28 09bd 29 0f                and #$0f
+  29 09bf 9d bf 0a             sta mult_table_low, x
+  30 09c2 bd 23 0b             lda mult_table_hi, x
+  31 09c5 4a                   lsr a
+  32 09c6 4a                   lsr a
+  33 09c7 4a                   lsr a
+  34 09c8 4a                   lsr a
+  35 09c9 9d 23 0b             sta mult_table_hi, x
+  36 09cc ca                   dex
+  37 09cd 10 eb                bpl extract_digits
+  38 09cf d8                   cld
+  39 09d0 60                   rts
+  40 09d1 00           summand .byte 0
+  41                           .bend
+  42                   
+  43                   print_mult_table
+  44                           .block
+  45 09d2 a0 00                ldy #0
+  46                   loop
+  47 09d4 b1 08                lda (zp0lo), y
+  48 09d6 20 bb 08             jsr print_hex8
+  49 09d9 c8                   iny
+  50 09da c0 64                cpy #100
+  51 09dc d0 f6                bne loop
+  52 09de 60                   rts
+  53                           .bend
+  54                   
+  55                   multiply
+  56                           .block
+  57                   i1 .var zp0lo
+  58                   i2 .var zp1lo
+  59                   r .var zp2lo
+  60                   
+  61                   i1_i .var zp3lo
+  62                   i2_i .var zp3hi
+  63                   r_i .var zp4lo
+  64                   
+  65                   clear_result
+  66                   
+  67 09df a0 00                ldy #0
+  68 09e1 f0 01                beq end_i1_length
+  69                   i1_length
+  70 09e3 c8                   iny
+  71                   end_i1_length
+  72 09e4 b1 08                lda (i1), y
+  73 09e6 10 fb                bpl i1_length
+  74 09e8 84 fd                sty r_i                        ; r_i = length(i1)
+  75                   
+  76 09ea a0 00                ldy #0
+  77 09ec f0 01                beq end_i2_length
+  78                   i2_length
+  79 09ee c8                   iny
+  80                   end_i2_length
+  81 09ef b1 22                lda (i2), y
+  82 09f1 10 fb                bpl i2_length
+  83                   
+  84 09f3 98                   tya                            ; y = length(i2)
+  85 09f4 18                   clc
+  86 09f5 65 fd                adc r_i
+  87 09f7 a8                   tay                            ; y = length(i1) + length(i2)
+  88                   
+  89 09f8 a9 00                lda #0
+  90                   zero_r
+  91 09fa 91 24                sta (r), y
+  92 09fc 88                   dey
+  93 09fd 10 fb                bpl zero_r
+  94                   
+  95                   ; breakpoint
+  96 09ff a9 00                lda #0
+  97 0a01 85 fb                sta i1_i
+  98 0a03 f0 4f                beq end_i1
+  99                   
+ 100                   mult_row
+ 101 0a05 84 fd                sty r_i
+ 102 0a07 8d 63 0a             sta factor
+ 103                   
+ 104 0a0a a0 00                ldy #0
+ 105 0a0c 84 fc                sty i2_i
+ 106 0a0e 8c 64 0a             sty overflow
+ 107 0a11 f0 31                beq end_i2
+ 108                   
+ 109                   next_digit
+ 110                           ; product = factor * i2[y]
+ 111 0a13 18                   clc
+ 112                           ; lda (i2), y
+ 113 0a14 ae 63 0a             ldx factor
+ 114 0a17 7d b5 0a             adc mult_offset, x
+ 115 0a1a 8d 62 0a             sta product_index
+ 116 0a1d aa                   tax
+ 117 0a1e bd bf 0a             lda mult_table_low, x
+ 118                   
+ 119 0a21 a4 fd                ldy r_i
+ 120                           ; clear carry not necessary
+ 121                           ; last addition cannot produce an overflow
+ 122 0a23 f8                   sed
+ 123 0a24 71 24                adc (r), y
+ 124 0a26 6d 64 0a             adc overflow
+ 125 0a29 d8                   cld
+ 126 0a2a aa                   tax
+ 127 0a2b 29 0f                and #$0f
+ 128 0a2d 91 24                sta (r), y                     ; r[y] = (r[y] + product + overflow) & $0f
+ 129                   
+ 130 0a2f 8a                   txa
+ 131                           ; overflow
+ 132 0a30 4a                   lsr a
+ 133 0a31 4a                   lsr a
+ 134 0a32 4a                   lsr a
+ 135 0a33 4a                   lsr a
+ 136 0a34 ae 62 0a             ldx product_index
+ 137 0a37 18                   clc
+ 138 0a38 7d 23 0b             adc mult_table_hi, x
+ 139 0a3b 8d 64 0a             sta overflow
+ 140                   
+ 141 0a3e e6 fd                inc r_i
+ 142 0a40 e6 fc                inc i2_i
+ 143 0a42 a4 fc                ldy i2_i
+ 144                   end_i2
+ 145 0a44 b1 22                lda (i2), y
+ 146 0a46 10 cb                bpl next_digit
+ 147                   
+ 148 0a48 a4 fd                ldy r_i
+ 149 0a4a 18                   clc
+ 150 0a4b ad 64 0a             lda overflow
+ 151 0a4e 71 24                adc (r), y
+ 152 0a50 91 24                sta (r), y
+ 153                   
+ 154 0a52 e6 fb                inc i1_i
+ 155                   end_i1
+ 156 0a54 a4 fb                ldy i1_i
+ 157 0a56 b1 08                lda (i1), y                    ; a := i1[y]
+ 158 0a58 10 ab                bpl mult_row
+ 159                   
+ 160 0a5a a9 ff                lda #$ff
+ 161 0a5c a4 fd                ldy r_i
+ 162 0a5e c8                   iny
+ 163 0a5f 91 24                sta (r), y
+ 164 0a61 60                   rts
+ 165                   
+ 166 0a62 00           product_index .byte 0
+ 167 0a63 00           factor  .byte 0
+ 168 0a64 00           overflow .byte 0
+ 169                           .bend
+ 170                   
+ 171 0a65 00 00 00 00  n1      .repeat 20, 0
+     0a69 00 00 00 00 
+     0a6d 00 00 00 00 
+     0a71 00 00 00 00 
+     0a75 00 00 00 00 
+ 172 0a79 00 00 00 00  n2      .repeat 20, 0
+     0a7d 00 00 00 00 
+     0a81 00 00 00 00 
+     0a85 00 00 00 00 
+     0a89 00 00 00 00 
+ 173 0a8d 00 00 00 00  result  .repeat 40, 0
+     0a91 00 00 00 00 
+     0a95 00 00 00 00 
+     0a99 00 00 00 00 
+     0a9d 00 00 00 00 
+     0aa1 00 00 00 00 
+     0aa5 00 00 00 00 
+     0aa9 00 00 00 00 
+     0aad 00 00 00 00 
+     0ab1 00 00 00 00 
+ 174                   
+ 175 0ab5 00 0a 14 1e  mult_offset .byte 0, 10, 20, 30, 40, 50, 60, 70, 80, 90
+     0ab9 28 32 3c 46 
+     0abd 50 5a 
+ 176 0abf 00 00 00 00  mult_table_low .repeat 100, 0
+     0ac3 00 00 00 00 
+     0ac7 00 00 00 00 
+     0acb 00 00 00 00 
+     0acf 00 00 00 00 
+     0ad3 00 00 00 00 
+     0ad7 00 00 00 00 
+     0adb 00 00 00 00 
+     0adf 00 00 00 00 
+     0ae3 00 00 00 00 
+     0ae7 00 00 00 00 
+     0aeb 00 00 00 00 
+     0aef 00 00 00 00 
+     0af3 00 00 00 00 
+     0af7 00 00 00 00 
+     0afb 00 00 00 00 
+     0aff 00 00 00 00 
+     0b03 00 00 00 00 
+     0b07 00 00 00 00 
+     0b0b 00 00 00 00 
+     0b0f 00 00 00 00 
+     0b13 00 00 00 00 
+     0b17 00 00 00 00 
+     0b1b 00 00 00 00 
+     0b1f 00 00 00 00 
+ 177 0b23 00 00 00 00  mult_table_hi .repeat 100, 0
+     0b27 00 00 00 00 
+     0b2b 00 00 00 00 
+     0b2f 00 00 00 00 
+     0b33 00 00 00 00 
+     0b37 00 00 00 00 
+     0b3b 00 00 00 00 
+     0b3f 00 00 00 00 
+     0b43 00 00 00 00 
+     0b47 00 00 00 00 
+     0b4b 00 00 00 00 
+     0b4f 00 00 00 00 
+     0b53 00 00 00 00 
+     0b57 00 00 00 00 
+     0b5b 00 00 00 00 
+     0b5f 00 00 00 00 
+     0b63 00 00 00 00 
+     0b67 00 00 00 00 
+     0b6b 00 00 00 00 
+     0b6f 00 00 00 00 
+     0b73 00 00 00 00 
+     0b77 00 00 00 00 
+     0b7b 00 00 00 00 
+     0b7f 00 00 00 00 
+     0b83 00 00 00 00 
+ 178                   
+  63                   
+  64 0b87 4d 55 4c 54  s_mult_table_low .text "mult table 1. stelle:{return}{null}"
+     0b8b 20 54 41 42 
+     0b8f 4c 45 20 31 
+     0b93 2e 20 53 54 
+     0b97 45 4c 4c 45 
+     0b9b 3a 0d 00 
+  65 0b9e 4d 55 4c 54  s_mult_table_hi .text "mult table 2. stelle:{return}{null}"
+     0ba2 20 54 41 42 
+     0ba6 4c 45 20 32 
+     0baa 2e 20 53 54 
+     0bae 45 4c 4c 45 
+     0bb2 3a 0d 00 
+  66 0bb5 4e 55 4d 42  s_number .text "number? {null}"
+     0bb9 45 52 3f 20 
+     0bbd 00 
+  67                   
+  68                   
+  69                   

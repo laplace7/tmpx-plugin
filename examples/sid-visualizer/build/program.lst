@@ -1,0 +1,1646 @@
+   1                   release  = 1
+   2                   
+   3                            .ifne release
+   4                            *= $0801
+   5                            ; SYS2061
+   6 0801 0b 08 ea 07           .byte $0b,$08,$ea,$07,$9e
+     0805 9e 
+   7 0806 32 30 36 31           .byte $32,$30,$36,$31,0,0,0
+     080a 00 00 00 
+   8                            .endif
+   9                   
+  10                            .ifeq release
+  11                            *= $c000
+  12                            .endif
+  13                   
+  14                   ; RUN/STOP ... close program
+  15                   ; RESTORE ... return to TMP
+  16                   ; marks: 8 debug, 9 data, 0 defines
+  17                   
+  18                   dbg_frame = 0 ; sync top of frame
+  19                   dbg_trace  = 0 ; show exec time
+  20                   
+  21                   screen   = $0400  ; text buffer
+  22                   sprite_pointer   = screen+$03f8
+  23                   sprite_data  = screen+$0400
+  24                   video    = $2000  ; frame buffer
+  25                   color    = $d800  ; color buffer
+  26                   charrom_uc = $d000 ; upper case
+  27                   charrom_lc = $d800 ; lower case
+  28                   charrom  = charrom_lc
+  29                   chardata = $4000  ; copy of charrom
+  30                   
+  31                   sprite_x1    = $d000
+  32                   sprite_y1    = $d001
+  33                   sprite_x2    = $d002
+  34                   sprite_y2    = $d003
+  35                   sprite_xhi   = $d010
+  36                   vic_ctrl1 = $d011
+  37                   vic_ctrl2 = $d016
+  38                   rasterhi = vic_ctrl1
+  39                   raster   = $d012
+  40                   sprite_enable = $d015
+  41                   vic_base  = $d018
+  42                   vic_irr   = $d019
+  43                   vic_imr   = $d01a
+  44                   border   = $d020
+  45                   sprite_color = $d027
+  46                   background = $d021
+  47                   
+  48                   sid      = $d400
+  49                   sid1_freq = $d400
+  50                   sid1_pulse = $d402
+  51                   sid1_ctrl = $d404
+  52                   sid1_ad   = $d405
+  53                   sid1_sr   = $d406
+  54                   
+  55                   sid2_freq = $d407
+  56                   sid2_pulse = $d409
+  57                   sid2_ctrl = $d40b
+  58                   sid2_ad   = $d40c
+  59                   sid2_sr   = $d40d
+  60                   
+  61                   sid3_freq = $d40e
+  62                   sid3_pulse = $d410
+  63                   sid3_ctrl = $d412
+  64                   sid3_ad   = $d413
+  65                   sid3_sr   = $d414
+  66                   
+  67                   sid_vol   = $d418
+  68                   sid3_osc  = $d41b
+  69                   sid3_hul  = $d41c
+  70                   
+  71                   sid_adc1  = $d419
+  72                   sid_adc2  = $d41a
+  73                   
+  74                   jup      = 1
+  75                   jdown    = 2
+  76                   jleft    = 4
+  77                   jright   = 8
+  78                   jbtn1    = 16   ; Right SHIFT
+  79                   jbtn2    = 32   ; RUN/STOP
+  80                   jbtn3    = 64   ; SPACE
+  81                   jbtn4    = 128  ; RETURN
+  82                   
+  83                   joy2     = $dc00
+  84                   joy1     = $dc01
+  85                   joy2ddr  = $dc02
+  86                   joy1ddr  = $dc03
+  87                   
+  88                   irq      = $0314
+  89                   nmi      = $0318
+  90                   tmp      = $0140 ; return to TMP
+  91                   
+  92                   keycode  = $cb
+  93                   ctrlkeys = $028d ; shift, cmd, ctrl
+  94                   
+  95                   ; rom
+  96                   putchar  = $e10c ; write ascii to screen
+  97                   irqexit  = $ea81
+  98                   reset    = $fce2
+  99                   
+ 100                   ; zero-page variables
+ 101                   
+ 102                   zp0lo    = $08
+ 103                   zp0hi    = $09
+ 104                   zp1lo    = $22
+ 105                   zp1hi    = $23
+ 106                   zp2lo    = $24
+ 107                   zp2hi    = $25
+ 108                   lptrlo   = $d1 ; screen ptr to line
+ 109                   lptrhi   = $d2 ; containing crsr
+ 110                   cptrlo   = $f3 ; color ptr to line
+ 111                   cptrhi   = $f4 ; containgin crsr
+ 112                   zp3lo    = $fb
+ 113                   zp3hi    = $fc
+ 114                   zp4lo    = $fd
+ 115                   zp4hi    = $fe
+ 116                   
+ 117                   home     = 19
+ 118                   clear    = 147
+ 119                   
+ 120                   black    = 0
+ 121                   white    = 1
+ 122                   red      = 2
+ 123                   cyan     = 3
+ 124                   purple   = 4
+ 125                   green    = 5
+ 126                   blue     = 6
+ 127                   yellow   = 7
+ 128                   orange   = 8
+ 129                   brown    = 9
+ 130                   lred     = 10
+ 131                   gray1    = 11 ; dark
+ 132                   gray2    = 12
+ 133                   lgreen   = 13
+ 134                   lblue    = 14
+ 135                   gray3    = 15 ; light
+ 136                   
+ 137                   gfxtop   = 0
+ 138                   gfxbottom = 16
+ 139                   
+ 140                   ; 50 top of first line
+ 141                   ; 250 bottom of last line
+ 142                   ; gfxon
+ 143                   raster_top_line     = 251 ; gfxon
+ 144                   ; gfxoff
+ 145                   raster_bottom_line  = 250-(8*(25-gfxbottom))
+ 146                   
+ 147                   outrow   = 23
+ 148                   output   = outrow*40+screen
+ 149                   outcol   = outrow*40+color
+ 150                   
+ 151                   textcol  = lblue
+ 152                   crsrcol  = yellow
+ 153                   
+ 154                   trace     .macro
+ 155                            .ifne dbg_trace
+ 156                            lda #\1
+ 157                            sta border
+ 158                            .endif
+ 159                            .endm
+ 160                   
+ 161 080d 20 fe 0c              jsr init
+ 162                   
+ 163                   out      .macro
+ 164                            lda #(\1-"@")
+ 165                            jsr putc
+ 166                            .endm
+ 167                   
+ 168                   mainloop
+ 169                            .block
+ 170                            .if dbg_frame
+ 171                            jsr waitframe
+ 172                            .endif
+ 173                   
+ 174                            #trace white
+ 155                            .ifne dbg_trace
+ 156                            lda #\1
+ 157                            sta border
+ 158                            .endif
+ 175 0810 20 f0 0d              jsr graphupdate
+ 176                            #trace lblue
+ 155                            .ifne dbg_trace
+ 156                            lda #\1
+ 157                            sta border
+ 158                            .endif
+ 177                   
+ 178 0813 4c 10 08              jmp mainloop
+ 179                            .bend
+ 180                   
+ 181                   set_lptr_to_row  .macro
+ 182                            lda #<\1
+ 183                            sta lptrlo
+ 184                            lda #>\1
+ 185                            sta lptrhi
+ 186                            .endm
+ 187                   
+ 188                   setpos   .macro
+ 189                            lda #\1
+ 190                            sta putcpos
+ 191                            .endm
+ 192                   
+ 193                   puts     .macro
+ 194                   source   .var \1
+ 195                            ldx #0
+ 196                            beq endloop1
+ 197                   output1
+ 198                            jsr ascii2scr
+ 199                            jsr putc
+ 200                            inx
+ 201                   endloop1
+ 202                            lda source,x
+ 203                            cmp #$ff
+ 204                            bne output1
+ 205                            .endm
+ 206                   
+ 207                   uiinit
+ 208                            .block
+ 209                            #set_lptr_to_row screen+(16*40)
+ 182 0816 a9 80                 lda #<\1
+ 183 0818 85 d1                 sta lptrlo
+ 184 081a a9 06                 lda #>\1
+ 185 081c 85 d2                 sta lptrhi
+ 210                            #setpos 10
+ 189 081e a9 0a                 lda #\1
+ 190 0820 8d d8 0f              sta putcpos
+ 211                            #puts intro1
+ 194                   source   .var \1
+ 195 0823 a2 00                 ldx #0
+ 196 0825 f0 07                 beq endloop1
+ 197                   output1
+ 198 0827 20 e6 09              jsr ascii2scr
+ 199 082a 20 a8 0f              jsr putc
+ 200 082d e8                    inx
+ 201                   endloop1
+ 202 082e bd e5 08              lda source,x
+ 203 0831 c9 ff                 cmp #$ff
+ 204 0833 d0 f2                 bne output1
+ 212                            #setpos 40
+ 189 0835 a9 28                 lda #\1
+ 190 0837 8d d8 0f              sta putcpos
+ 213                            #puts intro2
+ 194                   source   .var \1
+ 195 083a a2 00                 ldx #0
+ 196 083c f0 07                 beq endloop1
+ 197                   output1
+ 198 083e 20 e6 09              jsr ascii2scr
+ 199 0841 20 a8 0f              jsr putc
+ 200 0844 e8                    inx
+ 201                   endloop1
+ 202 0845 bd fc 08              lda source,x
+ 203 0848 c9 ff                 cmp #$ff
+ 204 084a d0 f2                 bne output1
+ 214                            #setpos 80
+ 189 084c a9 50                 lda #\1
+ 190 084e 8d d8 0f              sta putcpos
+ 215                            #puts intro3
+ 194                   source   .var \1
+ 195 0851 a2 00                 ldx #0
+ 196 0853 f0 07                 beq endloop1
+ 197                   output1
+ 198 0855 20 e6 09              jsr ascii2scr
+ 199 0858 20 a8 0f              jsr putc
+ 200 085b e8                    inx
+ 201                   endloop1
+ 202 085c bd 2c 09              lda source,x
+ 203 085f c9 ff                 cmp #$ff
+ 204 0861 d0 f2                 bne output1
+ 216                            #setpos 120
+ 189 0863 a9 78                 lda #\1
+ 190 0865 8d d8 0f              sta putcpos
+ 217                            #puts intro4
+ 194                   source   .var \1
+ 195 0868 a2 00                 ldx #0
+ 196 086a f0 07                 beq endloop1
+ 197                   output1
+ 198 086c 20 e6 09              jsr ascii2scr
+ 199 086f 20 a8 0f              jsr putc
+ 200 0872 e8                    inx
+ 201                   endloop1
+ 202 0873 bd 14 09              lda source,x
+ 203 0876 c9 ff                 cmp #$ff
+ 204 0878 d0 f2                 bne output1
+ 218                            #setpos 160
+ 189 087a a9 a0                 lda #\1
+ 190 087c 8d d8 0f              sta putcpos
+ 219                            #puts intro5
+ 194                   source   .var \1
+ 195 087f a2 00                 ldx #0
+ 196 0881 f0 07                 beq endloop1
+ 197                   output1
+ 198 0883 20 e6 09              jsr ascii2scr
+ 199 0886 20 a8 0f              jsr putc
+ 200 0889 e8                    inx
+ 201                   endloop1
+ 202 088a bd 49 09              lda source,x
+ 203 088d c9 ff                 cmp #$ff
+ 204 088f d0 f2                 bne output1
+ 220                            #setpos 200
+ 189 0891 a9 c8                 lda #\1
+ 190 0893 8d d8 0f              sta putcpos
+ 221                            #puts intro6
+ 194                   source   .var \1
+ 195 0896 a2 00                 ldx #0
+ 196 0898 f0 07                 beq endloop1
+ 197                   output1
+ 198 089a 20 e6 09              jsr ascii2scr
+ 199 089d 20 a8 0f              jsr putc
+ 200 08a0 e8                    inx
+ 201                   endloop1
+ 202 08a1 bd 71 09              lda source,x
+ 203 08a4 c9 ff                 cmp #$ff
+ 204 08a6 d0 f2                 bne output1
+ 222                   
+ 223                            #set_lptr_to_row output
+ 182 08a8 a9 98                 lda #<\1
+ 183 08aa 85 d1                 sta lptrlo
+ 184 08ac a9 07                 lda #>\1
+ 185 08ae 85 d2                 sta lptrhi
+ 224                            #setpos 0
+ 189 08b0 a9 00                 lda #\1
+ 190 08b2 8d d8 0f              sta putcpos
+ 225                            #puts line1
+ 194                   source   .var \1
+ 195 08b5 a2 00                 ldx #0
+ 196 08b7 f0 07                 beq endloop1
+ 197                   output1
+ 198 08b9 20 e6 09              jsr ascii2scr
+ 199 08bc 20 a8 0f              jsr putc
+ 200 08bf e8                    inx
+ 201                   endloop1
+ 202 08c0 bd 8d 09              lda source,x
+ 203 08c3 c9 ff                 cmp #$ff
+ 204 08c5 d0 f2                 bne output1
+ 226                            #setpos 40
+ 189 08c7 a9 28                 lda #\1
+ 190 08c9 8d d8 0f              sta putcpos
+ 227                            #puts line2
+ 194                   source   .var \1
+ 195 08cc a2 00                 ldx #0
+ 196 08ce f0 07                 beq endloop1
+ 197                   output1
+ 198 08d0 20 e6 09              jsr ascii2scr
+ 199 08d3 20 a8 0f              jsr putc
+ 200 08d6 e8                    inx
+ 201                   endloop1
+ 202 08d7 bd b3 09              lda source,x
+ 203 08da c9 ff                 cmp #$ff
+ 204 08dc d0 f2                 bne output1
+ 228 08de 20 f3 09              jsr ui
+ 229 08e1 20 b7 0a              jsr crsrset
+ 230 08e4 60                    rts
+ 231                   
+ 232 08e5 53 49 44 20  intro1   .text "sid voice 3 visualizer"
+     08e9 56 4f 49 43 
+     08ed 45 20 33 20 
+     08f1 56 49 53 55 
+     08f5 41 4c 49 5a 
+     08f9 45 52 
+ 233 08fb ff                    .byte $ff
+ 234                   ; intro2   .text "keys:"
+ 235                   ;          .byte $ff
+ 236 08fc 41 2f 44 3a  intro2   .text "a/d: cursor left/right "
+     0900 20 43 55 52 
+     0904 53 4f 52 20 
+     0908 4c 45 46 54 
+     090c 2f 52 49 47 
+     0910 48 54 20 
+ 237 0913 ff                    .byte $ff
+ 238                   
+ 239 0914 52 45 54 55  intro4   .text "return: play/stop sound"
+     0918 52 4e 3a 20 
+     091c 50 4c 41 59 
+     0920 2f 53 54 4f 
+     0924 50 20 53 4f 
+     0928 55 4e 44 
+ 240 092b ff                    .byte $ff
+ 241                   
+ 242 092c 57 2f 53 3a  intro3   .text "w/s: increase/decrease "
+     0930 20 49 4e 43 
+     0934 52 45 41 53 
+     0938 45 2f 44 45 
+     093c 43 52 45 41 
+     0940 53 45 20 
+ 243 0943 56 41 4c 55           .text "value"
+     0947 45 
+ 244 0948 ff                    .byte $ff
+ 245                   
+ 246 0949 53 50 41 43  intro5   .text "space: toggle display"
+     094d 45 3a 20 54 
+     0951 4f 47 47 4c 
+     0955 45 20 44 49 
+     0959 53 50 4c 41 
+     095d 59 
+ 247 095e 20 28 4f 53           .text " (oscillator/hull)"
+     0962 43 49 4c 4c 
+     0966 41 54 4f 52 
+     096a 2f 48 55 4c 
+     096e 4c 29 
+ 248 0970 ff                    .byte $ff
+ 249                   
+ 250 0971 53 48 49 46  intro6   .text "shift: fast cursor "
+     0975 54 3a 20 46 
+     0979 41 53 54 20 
+     097d 43 55 52 53 
+     0981 4f 52 20 
+ 251 0984 4d 4f 56 45           .text "movement"
+     0988 4d 45 4e 54 
+ 252 098c ff                    .byte $ff
+ 253                   
+ 254 098d 46 52 45 51  line1    .text "freq: $0000   w:$00 "
+     0991 3a 20 24 30 
+     0995 30 30 30 20 
+     0999 20 20 57 3a 
+     099d 24 30 30 20 
+ 255 09a1 41 44 53 52           .text "adsr:$0000 "
+     09a5 3a 24 30 30 
+     09a9 30 30 20 
+ 256 09ac 4f 4e 3a 24           .text "on:$00"
+     09b0 30 30 
+ 257 09b2 ff                    .byte $ff
+ 258 09b3 50 55 4c 53  line2    .text "pulse:$0000 vol:$00"
+     09b7 45 3a 24 30 
+     09bb 30 30 30 20 
+     09bf 56 4f 4c 3a 
+     09c3 24 30 30 
+ 259 09c6 20 44 49 53           .text " display:"
+     09ca 50 4c 41 59 
+     09ce 3a 
+ 260 09cf ff                    .byte $ff
+ 261                            .bend
+ 262                   
+ 263 09d0 4f 53 43 49  tosci    .text "oscillator"
+     09d4 4c 4c 41 54 
+     09d8 4f 52 
+ 264 09da ff                    .byte $ff
+ 265 09db 48 55 4c 4c  thull    .text "hull      "
+     09df 20 20 20 20 
+     09e3 20 20 
+ 266 09e5 ff                    .byte $ff
+ 267                   
+ 268                   ascii2scr
+ 269                            .block
+ 270 09e6 c9 40                 cmp #64
+ 271 09e8 30 08                 bmi done
+ 272 09ea c9 5b                 cmp #91
+ 273 09ec 10 04                 bpl done
+ 274 09ee 38                    sec
+ 275 09ef e9 40                 sbc #"@"
+ 276 09f1 60                    rts
+ 277                   done
+ 278 09f2 60                    rts
+ 279                            .bend
+ 280                   
+ 281                   ui
+ 282                            .block
+ 283                            #setpos 6
+ 189 09f3 a9 06                 lda #\1
+ 190 09f5 8d d8 0f              sta putcpos
+ 284                   
+ 285 09f8 ad dc 0b              lda sfreq+1
+ 286 09fb ae db 0b              ldx sfreq
+ 287 09fe 20 68 0f              jsr hexout16
+ 288                   
+ 289                            #setpos 16
+ 189 0a01 a9 10                 lda #\1
+ 190 0a03 8d d8 0f              sta putcpos
+ 290 0a06 ad dd 0b              lda swave
+ 291 0a09 20 4b 0f              jsr hexout8
+ 292                   
+ 293                            #setpos 25
+ 189 0a0c a9 19                 lda #\1
+ 190 0a0e 8d d8 0f              sta putcpos
+ 294 0a11 ad df 0b              lda sadsr+1
+ 295 0a14 ae de 0b              ldx sadsr
+ 296 0a17 20 68 0f              jsr hexout16
+ 297                   
+ 298                            #setpos 34
+ 189 0a1a a9 22                 lda #\1
+ 190 0a1c 8d d8 0f              sta putcpos
+ 299 0a1f ad 21 0c              lda sndon
+ 300 0a22 20 4b 0f              jsr hexout8
+ 301                   
+ 302                            #setpos 46
+ 189 0a25 a9 2e                 lda #\1
+ 190 0a27 8d d8 0f              sta putcpos
+ 303 0a2a ad e1 0b              lda spulse+1
+ 304 0a2d ae e0 0b              ldx spulse
+ 305 0a30 20 68 0f              jsr hexout16
+ 306                   
+ 307                   
+ 308                            #setpos 56
+ 189 0a33 a9 38                 lda #\1
+ 190 0a35 8d d8 0f              sta putcpos
+ 309 0a38 ad e2 0b              lda svol
+ 310 0a3b 20 4b 0f              jsr hexout8
+ 311                   
+ 312                            #setpos 68
+ 189 0a3e a9 44                 lda #\1
+ 190 0a40 8d d8 0f              sta putcpos
+ 313 0a43 ad 15 0e              lda sidindex
+ 314 0a46 f0 13                 beq osci
+ 315                            #puts thull
+ 194                   source   .var \1
+ 195 0a48 a2 00                 ldx #0
+ 196 0a4a f0 07                 beq endloop1
+ 197                   output1
+ 198 0a4c 20 e6 09              jsr ascii2scr
+ 199 0a4f 20 a8 0f              jsr putc
+ 200 0a52 e8                    inx
+ 201                   endloop1
+ 202 0a53 bd db 09              lda source,x
+ 203 0a56 c9 ff                 cmp #$ff
+ 204 0a58 d0 f2                 bne output1
+ 316 0a5a 60                    rts
+ 317                   osci
+ 318                            #puts tosci
+ 194                   source   .var \1
+ 195 0a5b a2 00                 ldx #0
+ 196 0a5d f0 07                 beq endloop1
+ 197                   output1
+ 198 0a5f 20 e6 09              jsr ascii2scr
+ 199 0a62 20 a8 0f              jsr putc
+ 200 0a65 e8                    inx
+ 201                   endloop1
+ 202 0a66 bd d0 09              lda source,x
+ 203 0a69 c9 ff                 cmp #$ff
+ 204 0a6b d0 f2                 bne output1
+ 319 0a6d 60                    rts
+ 320                            .bend
+ 321                   
+ 322 0a6e 00           maski    .byte 0
+ 323 0a6f 07 09 11     maskpos  .byte 7,9,17
+ 324 0a72 1a 1b 1c 1d 
+ 325 0a76 2f 30 31 32           .byte 47,48,49,50,57,$ff
+     0a7a 39 ff 
+ 326 0a7c 0b           masklast .byte 11
+ 327                   ; byte: 0
+ 328                   ; lo/hi nibble: 1/2
+ 329                   ; max value: 8.bit + max value (0..63)
+ 330                   ; 1/2 chars: 7.bit clear/set
+ 331 0a7d 00 00 83     maskkind .byte 0,0,128+3
+ 332 0a80 42 41 42 41 
+ 333 0a84 42 41 42 41 
+ 334 0a88 8f                    .byte 128+15
+ 335 0a89 dc 0b db 0b  maskdata .word sfreq+1,sfreq,swave
+     0a8d dd 0b 
+ 336 0a8f df 0b df 0b 
+ 337 0a93 de 0b de 0b 
+ 338 0a97 e1 0b e1 0b 
+ 339 0a9b e0 0b e0 0b 
+ 340 0a9f e2 0b                 .word svol
+ 341                   
+ 342                   crsrpaint
+ 343                            .block
+ 344 0aa1 ae 6e 0a              ldx maski
+ 345 0aa4 bc 7d 0a              ldy maskkind,x
+ 346 0aa7 84 fd                 sty zp4lo
+ 347 0aa9 bc 6f 0a              ldy maskpos,x
+ 348 0aac 99 98 db              sta outcol,y
+ 349 0aaf 24 fd                 bit zp4lo
+ 350 0ab1 70 03                 bvs done
+ 351 0ab3 99 99 db              sta outcol+1,y
+ 352 0ab6 60           done     rts
+ 353                            .bend
+ 354                   
+ 355                   crsrset
+ 356                            .block
+ 357 0ab7 a9 07                 lda #crsrcol
+ 358 0ab9 4c a1 0a              jmp crsrpaint
+ 359                            .bend
+ 360                   
+ 361                   crsrclear
+ 362                            .block
+ 363 0abc a9 0e                 lda #textcol
+ 364 0abe 4c a1 0a              jmp crsrpaint
+ 365                            .bend
+ 366                   
+ 367                   left
+ 368                            .block
+ 369 0ac1 20 bc 0a              jsr crsrclear
+ 370 0ac4 ae 6e 0a              ldx maski
+ 371 0ac7 f0 06                 beq wrap
+ 372 0ac9 ce 6e 0a              dec maski
+ 373 0acc 4c b7 0a              jmp crsrset
+ 374 0acf ad 7c 0a     wrap     lda masklast
+ 375 0ad2 8d 6e 0a              sta maski
+ 376 0ad5 4c b7 0a              jmp crsrset
+ 377                            .bend
+ 378                   
+ 379                   right
+ 380                            .block
+ 381 0ad8 20 bc 0a              jsr crsrclear
+ 382 0adb ae 6e 0a              ldx maski
+ 383 0ade e8                    inx
+ 384 0adf bd 6f 0a              lda maskpos,x
+ 385 0ae2 c9 ff                 cmp #$ff
+ 386 0ae4 f0 06                 beq wrap
+ 387 0ae6 ee 6e 0a              inc maski
+ 388 0ae9 4c b7 0a              jmp crsrset
+ 389 0aec a9 00        wrap     lda #0
+ 390 0aee 8d 6e 0a              sta maski
+ 391 0af1 4c b7 0a              jmp crsrset
+ 392                            .bend
+ 393                   
+ 394                   maskload
+ 395                            .block
+ 396 0af4 ae 6e 0a              ldx maski
+ 397 0af7 8a                    txa
+ 398 0af8 0a                    asl a
+ 399 0af9 aa                    tax
+ 400 0afa bd 89 0a              lda maskdata,x
+ 401 0afd 85 fb                 sta zp3lo
+ 402 0aff bd 8a 0a              lda maskdata+1,x
+ 403 0b02 85 fc                 sta zp3hi
+ 404 0b04 60                    rts
+ 405                            .bend
+ 406                   
+ 407                   up
+ 408                            .block
+ 409 0b05 20 f4 0a              jsr maskload
+ 410 0b08 20 0e 0b              jsr maskinc
+ 411 0b0b 4c e6 0b              jmp sndupdate
+ 412                            .bend
+ 413                   
+ 414                   maskinc
+ 415                            .block
+ 416 0b0e ae 6e 0a              ldx maski
+ 417 0b11 bd 7d 0a              lda maskkind,x
+ 418 0b14 85 fd                 sta zp4lo      ; flags
+ 419 0b16 29 3f                 and #%00111111 ; max value
+ 420 0b18 d0 03                 bne nibblelo
+ 421 0b1a 4c 3e 0b              jmp incbyte
+ 422 0b1d c9 01        nibblelo cmp #1
+ 423 0b1f d0 03                 bne nibblehi
+ 424 0b21 4c 48 0b              jmp incnl
+ 425 0b24 c9 02        nibblehi cmp #2
+ 426 0b26 d0 03                 bne limit
+ 427 0b28 4c 5b 0b              jmp incnh
+ 428 0b2b a0 00        limit    ldy #0
+ 429 0b2d d1 fb                 cmp (zp3lo),y
+ 430 0b2f f0 08                 beq wrap
+ 431 0b31 18                    clc
+ 432 0b32 b1 fb                 lda (zp3lo),y
+ 433 0b34 69 01                 adc #1
+ 434 0b36 91 fb                 sta (zp3lo),y
+ 435 0b38 60                    rts
+ 436 0b39 a9 00        wrap     lda #0
+ 437 0b3b 91 fb                 sta (zp3lo),y
+ 438 0b3d 60                    rts
+ 439                            .bend
+ 440                   
+ 441                   incbyte
+ 442                            .block
+ 443 0b3e a0 00                 ldy #0
+ 444 0b40 18                    clc
+ 445 0b41 b1 fb                 lda (zp3lo),y
+ 446 0b43 69 01                 adc #1
+ 447 0b45 91 fb                 sta (zp3lo),y
+ 448 0b47 60                    rts
+ 449                            .bend
+ 450                   
+ 451                   incnl
+ 452                            .block
+ 453 0b48 a0 00                 ldy #0
+ 454 0b4a b1 fb                 lda (zp3lo),y
+ 455 0b4c aa                    tax
+ 456 0b4d 29 f0                 and #$f0
+ 457 0b4f 8d 57 0b              sta nh+1 ; high nibble
+ 458 0b52 e8                    inx
+ 459 0b53 8a                    txa
+ 460 0b54 29 0f                 and #$0f
+ 461 0b56 09 00        nh       ora #0
+ 462 0b58 91 fb                 sta (zp3lo),y
+ 463 0b5a 60                    rts
+ 464                            .bend
+ 465                   
+ 466                   incnh
+ 467                            .block
+ 468 0b5b a0 00                 ldy #0
+ 469 0b5d b1 fb                 lda (zp3lo),y
+ 470 0b5f aa                    tax
+ 471 0b60 29 0f                 and #$0f ; low nibble
+ 472 0b62 8d 6c 0b              sta nl+1
+ 473 0b65 8a                    txa
+ 474 0b66 18                    clc
+ 475 0b67 69 10                 adc #$10
+ 476 0b69 29 f0                 and #$f0
+ 477 0b6b 09 00        nl       ora #0
+ 478 0b6d 91 fb                 sta (zp3lo),y
+ 479 0b6f 60                    rts
+ 480                            .bend
+ 481                   
+ 482                   down
+ 483                            .block
+ 484 0b70 20 f4 0a              jsr maskload
+ 485 0b73 20 79 0b              jsr maskdec
+ 486 0b76 4c e6 0b              jmp sndupdate
+ 487                            .bend
+ 488                   
+ 489                   maskdec
+ 490                            .block
+ 491 0b79 ae 6e 0a              ldx maski
+ 492 0b7c bd 7d 0a              lda maskkind,x
+ 493 0b7f 85 fd                 sta zp4lo      ; flags
+ 494 0b81 29 3f                 and #%00111111 ; max value
+ 495 0b83 d0 03                 bne nibblelo
+ 496 0b85 4c a9 0b              jmp decbyte
+ 497 0b88 c9 01        nibblelo cmp #1
+ 498 0b8a d0 03                 bne nibblehi
+ 499 0b8c 4c b3 0b              jmp decnl
+ 500 0b8f c9 02        nibblehi cmp #2
+ 501 0b91 d0 03                 bne limit
+ 502 0b93 4c c6 0b              jmp decnh
+ 503 0b96 a0 00        limit    ldy #0
+ 504 0b98 aa                    tax ; backup max value
+ 505 0b99 b1 fb                 lda (zp3lo),y
+ 506 0b9b f0 08                 beq wrap
+ 507 0b9d 38                    sec
+ 508 0b9e b1 fb                 lda (zp3lo),y
+ 509 0ba0 e9 01                 sbc #1
+ 510 0ba2 91 fb                 sta (zp3lo),y
+ 511 0ba4 60                    rts
+ 512 0ba5 8a           wrap     txa
+ 513 0ba6 91 fb                 sta (zp3lo),y
+ 514 0ba8 60                    rts
+ 515                            .bend
+ 516                   
+ 517                   decbyte
+ 518                            .block
+ 519 0ba9 a0 00                 ldy #0
+ 520 0bab 38                    sec
+ 521 0bac b1 fb                 lda (zp3lo),y
+ 522 0bae e9 01                 sbc #1
+ 523 0bb0 91 fb                 sta (zp3lo),y
+ 524 0bb2 60                    rts
+ 525                            .bend
+ 526                   
+ 527                   decnl
+ 528                            .block
+ 529 0bb3 a0 00                 ldy #0
+ 530 0bb5 b1 fb                 lda (zp3lo),y
+ 531 0bb7 aa                    tax
+ 532 0bb8 29 f0                 and #$f0
+ 533 0bba 8d c2 0b              sta nh+1 ; high nibble
+ 534 0bbd ca                    dex
+ 535 0bbe 8a                    txa
+ 536 0bbf 29 0f                 and #$0f
+ 537 0bc1 09 00        nh       ora #0
+ 538 0bc3 91 fb                 sta (zp3lo),y
+ 539 0bc5 60                    rts
+ 540                            .bend
+ 541                   
+ 542                   decnh
+ 543                            .block
+ 544 0bc6 a0 00                 ldy #0
+ 545 0bc8 b1 fb                 lda (zp3lo),y
+ 546 0bca aa                    tax
+ 547 0bcb 29 0f                 and #$0f ; low nibble
+ 548 0bcd 8d d7 0b              sta nl+1
+ 549 0bd0 8a                    txa
+ 550 0bd1 38                    sec
+ 551 0bd2 e9 10                 sbc #$10
+ 552 0bd4 29 f0                 and #$f0
+ 553 0bd6 09 00        nl       ora #0
+ 554 0bd8 91 fb                 sta (zp3lo),y
+ 555 0bda 60                    rts
+ 556                            .bend
+ 557                   
+ 558 0bdb 00 04        sfreq    .word $0400
+ 559 0bdd 01           swave    .byte 1
+ 560 0bde 85 24        sadsr    .word $2485
+ 561 0be0 00 08        spulse   .word $0800
+ 562 0be2 0f           svol     .byte 15
+ 563                   
+ 564                   sndopen
+ 565                            .block
+ 566 0be3 4c e6 0b              jmp sndupdate
+ 567                            .bend
+ 568                   
+ 569                   sndupdate
+ 570                            .block
+ 571 0be6 ad e2 0b              lda svol
+ 572 0be9 8d 18 d4              sta sid_vol
+ 573 0bec ad df 0b              lda sadsr+1
+ 574                            ; jsr swapnibble
+ 575 0bef 8d 13 d4              sta sid3_ad
+ 576 0bf2 ad de 0b              lda sadsr
+ 577                            ; jsr swapnibble
+ 578 0bf5 8d 14 d4              sta sid3_sr
+ 579 0bf8 ae db 0b              ldx sfreq
+ 580 0bfb ac dc 0b              ldy sfreq+1
+ 581 0bfe 8e 0e d4              stx sid3_freq
+ 582 0c01 8c 0f d4              sty sid3_freq+1
+ 583 0c04 ae e0 0b              ldx spulse
+ 584 0c07 ac e1 0b              ldy spulse+1
+ 585 0c0a 8e 10 d4              stx sid3_pulse
+ 586 0c0d 8c 11 d4              sty sid3_pulse+1
+ 587                   
+ 588 0c10 ae dd 0b              ldx swave
+ 589 0c13 20 44 0c              jsr sndvoice
+ 590                   
+ 591 0c16 ad 20 0c              lda sndwave
+ 592 0c19 0d 21 0c              ora sndon
+ 593 0c1c 8d 12 d4              sta sid3_ctrl
+ 594 0c1f 60                    rts
+ 595                            .bend
+ 596                   
+ 597 0c20 20           sndwave  .byte %00100000
+ 598 0c21 00           sndon    .byte 0
+ 599                   
+ 600                   sndplay
+ 601                            .block
+ 602 0c22 a9 01                 lda #1
+ 603 0c24 8d 21 0c              sta sndon
+ 604 0c27 4c e6 0b              jmp sndupdate
+ 605                            .bend
+ 606                   
+ 607                   sndstop
+ 608                            .block
+ 609 0c2a a9 00                 lda #0
+ 610 0c2c 8d 21 0c              sta sndon
+ 611 0c2f 4c e6 0b              jmp sndupdate
+ 612                            .bend
+ 613                   
+ 614                   sndtoggle
+ 615                            .block
+ 616 0c32 ad 21 0c              lda sndon
+ 617 0c35 49 01                 eor #1
+ 618 0c37 8d 21 0c              sta sndon
+ 619 0c3a 4c e6 0b              jmp sndupdate
+ 620                            .bend
+ 621                   
+ 622                   sndfreq
+ 623                            .block
+ 624 0c3d 8e 0e d4              stx sid3_freq
+ 625 0c40 8c 0f d4              sty sid3_freq+1
+ 626 0c43 60                    rts
+ 627                            .bend
+ 628                   
+ 629                   sndvoice
+ 630                            .block
+ 631 0c44 a9 08                 lda #8
+ 632 0c46 e8                    inx
+ 633 0c47 0a           shift    asl a
+ 634 0c48 ca                    dex
+ 635 0c49 d0 fc                 bne shift
+ 636 0c4b 8d 20 0c              sta sndwave
+ 637 0c4e 60                    rts
+ 638                            .bend
+ 639                   
+ 640                   sndclose
+ 641                            .block
+ 642 0c4f a9 00                 lda #0
+ 643 0c51 8d 18 d4              sta sid_vol
+ 644 0c54 a9 00                 lda #0
+ 645 0c56 8d 12 d4              sta sid3_ctrl
+ 646 0c59 60                    rts
+ 647                            .bend
+ 648                   
+ 649                   virtualpad
+ 650                            .block
+ 651 0c5a a9 ff                 lda #$ff
+ 652 0c5c 8d 02 dc              sta joy2ddr ; set as output
+ 653                   
+ 654 0c5f a0 00                 ldy #0 ; new value for pad
+ 655 0c61 8c 00 dc              sty joy2 ; output 1 to all bits
+ 656                   
+ 657 0c64 ad 01 dc              lda joy1 ; read keys
+ 658 0c67 c9 ff                 cmp #$ff ; no key pressed?
+ 659 0c69 f0 20                 beq done
+ 660                   
+ 661 0c6b a2 00                 ldx #0
+ 662 0c6d f0 17                 beq nextrow    ; jump
+ 663                   
+ 664                   checkrow
+ 665 0c6f 8d 00 dc              sta joy2
+ 666 0c72 d0 0b                 bne nextcolumn ; jump
+ 667                   
+ 668                   checkcolumn
+ 669 0c74 e8                    inx
+ 670 0c75 2d 01 dc              and joy1
+ 671 0c78 d0 05                 bne nextcolumn
+ 672                   
+ 673 0c7a 98                    tya
+ 674 0c7b 1d e2 0f              ora keytable,x
+ 675 0c7e a8                    tay
+ 676                   
+ 677                   nextcolumn
+ 678 0c7f e8                    inx
+ 679                   
+ 680 0c80 bd e2 0f              lda keytable,x
+ 681 0c83 d0 ef                 bne checkcolumn
+ 682                   
+ 683 0c85 e8                    inx
+ 684                   nextrow
+ 685 0c86 bd e2 0f              lda keytable,x
+ 686 0c89 d0 e4                 bne checkrow
+ 687                   done
+ 688 0c8b a9 00                 lda #0
+ 689 0c8d 8d 02 dc              sta joy2ddr ; set as input
+ 690                   
+ 691 0c90 98                    tya
+ 692                            ; low active for joystick
+ 693                            ; compatibility
+ 694 0c91 49 ff                 eor #$ff
+ 695 0c93 60                    rts
+ 696                   
+ 697                            .bend
+ 698                   
+ 699                   input
+ 700                            .block
+ 701 0c94 ad d5 0f              lda keydelay
+ 702 0c97 f0 03                 beq skipdec
+ 703 0c99 ce d5 0f              dec keydelay
+ 704                   skipdec
+ 705 0c9c ad d4 0f              lda pad
+ 706 0c9f c9 ff                 cmp #$ff
+ 707 0ca1 f0 16                 beq done
+ 708                   
+ 709 0ca3 a2 00                 ldx #0
+ 710 0ca5 f0 0d                 beq endloop ; jump
+ 711                   next
+ 712 0ca7 2d d4 0f              and pad
+ 713 0caa d0 07                 bne skip
+ 714 0cac 8a                    txa
+ 715 0cad 48                    pha
+ 716 0cae 20 ba 0c              jsr action
+ 717 0cb1 68                    pla
+ 718 0cb2 aa                    tax
+ 719                   skip
+ 720 0cb3 e8                    inx
+ 721                   endloop
+ 722 0cb4 bd bb 0f              lda padmasks,x
+ 723 0cb7 d0 ee                 bne next
+ 724                   done
+ 725 0cb9 60                    rts
+ 726                            .bend
+ 727                   
+ 728                   action
+ 729                            .block
+ 730 0cba 20 d5 0c              jsr keypress
+ 731 0cbd d0 15                 bne done
+ 732 0cbf 8a                    txa
+ 733 0cc0 0a                    asl a
+ 734 0cc1 aa                    tax
+ 735 0cc2 bd c4 0f              lda actions,x
+ 736 0cc5 8d cf 0c              sta target+1
+ 737 0cc8 bd c5 0f              lda actions+1,x
+ 738 0ccb 8d d0 0c              sta target+2
+ 739 0cce 20 ff ff     target   jsr $ffff
+ 740 0cd1 4c f3 09              jmp ui
+ 741 0cd4 60           done     rts
+ 742                            .bend
+ 743                   
+ 744                   keypress ; zero to consume key
+ 745                            .block
+ 746 0cd5 ad d4 0f              lda pad
+ 747 0cd8 29 10                 and #jbtn1
+ 748 0cda f0 0c                 beq done
+ 749 0cdc ad d5 0f              lda keydelay
+ 750 0cdf d0 07                 bne done
+ 751 0ce1 a9 04                 lda #4
+ 752 0ce3 8d d5 0f              sta keydelay
+ 753 0ce6 a9 00                 lda #0
+ 754 0ce8 60           done     rts
+ 755                            .bend
+ 756                   
+ 757                   button1  ; SHIFT
+ 758                            .block
+ 759 0ce9 60                    rts
+ 760                            .bend
+ 761                   
+ 762                   button2  ; RETURN
+ 763                            .block
+ 764 0cea 4c 32 0c              jmp sndtoggle
+ 765                            .bend
+ 766                   
+ 767                   button3  ; SPACE
+ 768                            .block
+ 769 0ced ad 15 0e              lda sidindex
+ 770 0cf0 49 01                 eor #1
+ 771 0cf2 8d 15 0e              sta sidindex
+ 772 0cf5 4c f3 09              jmp ui
+ 773                            .bend
+ 774                   
+ 775                   button4  ; RUN/STOP
+ 776                            .block
+ 777 0cf8 20 4f 0c              jsr sndclose
+ 778                            .ifne release
+ 779 0cfb 4c e2 fc              jmp reset
+ 780                            .endif
+ 781                            .ifeq release
+ 782                            jmp tmp ; exit to tmp
+ 783                            .endif
+ 784                            .bend
+ 785                   
+ 786                   init
+ 787                            .block
+ 788 0cfe a9 93                 lda #clear
+ 789 0d00 20 0c e1              jsr putchar
+ 790                   
+ 791 0d03 a9 06                 lda #blue
+ 792 0d05 8d 20 d0              sta border
+ 793                   
+ 794 0d08 a9 06                 lda #blue
+ 795 0d0a 8d 21 d0              sta background
+ 796                   
+ 797 0d0d 20 d0 0e              jsr inittables
+ 798                   
+ 799 0d10 a9 10                 lda #(16*white+black)
+ 800 0d12 20 45 0e              jsr gfxcolor
+ 801 0d15 20 2c 0e              jsr gfxclr
+ 802 0d18 20 e3 0b              jsr sndopen
+ 803 0d1b 20 bd 0d              jsr graphinit
+ 804 0d1e 20 16 08              jsr uiinit
+ 805                   
+ 806                            .ifeq release
+ 807                            jsr nmi2tmp
+ 808                            .endif
+ 809                   
+ 810 0d21 20 32 0d              jsr initirq
+ 811                   
+ 812 0d24 60                    rts
+ 813                            .bend
+ 814                   
+ 815                   nmi2tmp
+ 816                            .block
+ 817 0d25 78                    sei
+ 818 0d26 a9 40                 lda #<tmp
+ 819 0d28 8d 18 03              sta nmi
+ 820 0d2b a9 01                 lda #>tmp
+ 821 0d2d 8d 19 03              sta nmi+1
+ 822 0d30 58                    cli
+ 823 0d31 60                    rts
+ 824                            .bend
+ 825                   
+ 826                            ; line, handler
+ 827                   irqset   .macro
+ 828                            lda #<\2
+ 829                            sta irq
+ 830                            lda #>\2
+ 831                            sta irq+1
+ 832                            lda #\1
+ 833                            sta raster
+ 834                            .endm
+ 835                   
+ 836                   initirq
+ 837                            .block
+ 838 0d32 78                    sei
+ 839                            #irqset raster_bottom_line,irqbottom
+ 828 0d33 a9 93                 lda #<\2
+ 829 0d35 8d 14 03              sta irq
+ 830 0d38 a9 0d                 lda #>\2
+ 831 0d3a 8d 15 03              sta irq+1
+ 832 0d3d a9 b2                 lda #\1
+ 833 0d3f 8d 12 d0              sta raster
+ 840 0d42 ad 11 d0              lda rasterhi
+ 841 0d45 29 7f                 and #$7f
+ 842 0d47 8d 11 d0              sta rasterhi
+ 843                   
+ 844                            ; enable raster irq
+ 845 0d4a a9 f1                 lda #$f1
+ 846 0d4c 8d 1a d0              sta vic_imr
+ 847                   
+ 848                            ; disable timer irq
+ 849 0d4f a9 7f                 lda #%01111111
+ 850 0d51 8d 0d dc              sta $dc0d
+ 851                   
+ 852 0d54 58                    cli
+ 853 0d55 60                    rts
+ 854                            .bend
+ 855                   
+ 856                   irqack   .macro
+ 857                            lda vic_irr
+ 858                            sta vic_irr
+ 859                            .endm
+ 860                   
+ 861                   rdelay   .macro
+ 862                            ; switch gfx on/off after
+ 863                            ; begin of right border
+ 864                            nop
+ 865                            nop
+ 866                            nop
+ 867                            nop
+ 868                            .endm
+ 869                   
+ 870                   startframe .macro
+ 871                            lda #1
+ 872                            sta newframe
+ 873                            .endm
+ 874                   
+ 875                   irqtop
+ 876                            .block
+ 877                            #rdelay 
+ 862                            ; switch gfx on/off after
+ 863                            ; begin of right border
+ 864 0d56 ea                    nop
+ 865 0d57 ea                    nop
+ 866 0d58 ea                    nop
+ 867 0d59 ea                    nop
+ 878                   
+ 879 0d5a 20 16 0e              jsr gfxon
+ 880                            #trace red
+ 155                            .ifne dbg_trace
+ 156                            lda #\1
+ 157                            sta border
+ 158                            .endif
+ 881                   
+ 882 0d5d 20 5a 0c              jsr virtualpad
+ 883 0d60 8d d4 0f              sta pad
+ 884                   
+ 885 0d63 a9 00                 lda #$00
+ 886 0d65 8d 02 dc              sta joy2ddr
+ 887 0d68 ad 00 dc              lda joy2
+ 888 0d6b 09 e0                 ora #%11100000
+ 889 0d6d 2d d4 0f              and pad
+ 890 0d70 8d d4 0f              sta pad
+ 891                   
+ 892                            #trace green
+ 155                            .ifne dbg_trace
+ 156                            lda #\1
+ 157                            sta border
+ 158                            .endif
+ 893 0d73 20 94 0c              jsr input
+ 894                   done
+ 895                   
+ 896                            #irqack 
+ 857 0d76 ad 19 d0              lda vic_irr
+ 858 0d79 8d 19 d0              sta vic_irr
+ 897                            #irqset raster_bottom_line,irqbottom
+ 828 0d7c a9 93                 lda #<\2
+ 829 0d7e 8d 14 03              sta irq
+ 830 0d81 a9 0d                 lda #>\2
+ 831 0d83 8d 15 03              sta irq+1
+ 832 0d86 a9 b2                 lda #\1
+ 833 0d88 8d 12 d0              sta raster
+ 898                            #startframe 
+ 871 0d8b a9 01                 lda #1
+ 872 0d8d 8d d9 0f              sta newframe
+ 899                            #trace lblue
+ 155                            .ifne dbg_trace
+ 156                            lda #\1
+ 157                            sta border
+ 158                            .endif
+ 900 0d90 4c 81 ea              jmp irqexit
+ 901                            .bend
+ 902                   
+ 903                   irqbottom
+ 904                            .block
+ 905                            #rdelay 
+ 862                            ; switch gfx on/off after
+ 863                            ; begin of right border
+ 864 0d93 ea                    nop
+ 865 0d94 ea                    nop
+ 866 0d95 ea                    nop
+ 867 0d96 ea                    nop
+ 906                   
+ 907 0d97 20 21 0e              jsr gfxoff
+ 908                            #trace green
+ 155                            .ifne dbg_trace
+ 156                            lda #\1
+ 157                            sta border
+ 158                            .endif
+ 909                   
+ 910                            #irqack 
+ 857 0d9a ad 19 d0              lda vic_irr
+ 858 0d9d 8d 19 d0              sta vic_irr
+ 911                            #irqset raster_top_line,irqtop
+ 828 0da0 a9 56                 lda #<\2
+ 829 0da2 8d 14 03              sta irq
+ 830 0da5 a9 0d                 lda #>\2
+ 831 0da7 8d 15 03              sta irq+1
+ 832 0daa a9 fb                 lda #\1
+ 833 0dac 8d 12 d0              sta raster
+ 912                            #trace lblue
+ 155                            .ifne dbg_trace
+ 156                            lda #\1
+ 157                            sta border
+ 158                            .endif
+ 913 0daf 4c 81 ea              jmp irqexit
+ 914                            .bend
+ 915                   
+ 916                   waitframe
+ 917                            .block
+ 918                            ; wait for irq to set
+ 919                            ; newframe to 1
+ 920 0db2 ad d9 0f     loop     lda newframe
+ 921 0db5 f0 fb                 beq loop
+ 922 0db7 a9 00                 lda #0
+ 923 0db9 8d d9 0f              sta newframe
+ 924 0dbc 60                    rts
+ 925                            .bend
+ 926                   
+ 927                   graphtop = 16
+ 928                   
+ 929                   graphinit
+ 930                            .block
+ 931 0dbd a9 10                 lda #graphtop
+ 932 0dbf a2 a0                 ldx #160
+ 933 0dc1 9d 92 10     fill     sta graph-1,x
+ 934 0dc4 9d 32 11              sta graph+160-1,x
+ 935 0dc7 ca                    dex
+ 936 0dc8 d0 f7                 bne fill
+ 937                   
+ 938                   line     = video+(80*8)
+ 939                   
+ 940 0dca a9 80                 lda #<line
+ 941 0dcc 8d d9 0d              sta dest+1
+ 942 0dcf a9 22                 lda #>line
+ 943 0dd1 8d da 0d              sta dest+2
+ 944                   
+ 945 0dd4 a0 20                 ldy #32
+ 946                   loop
+ 947 0dd6 a9 ff                 lda #%11111111
+ 948 0dd8 8d ff ff     dest     sta $ffff
+ 949                   
+ 950 0ddb 18                    clc
+ 951 0ddc ad d9 0d              lda dest+1
+ 952 0ddf 69 08                 adc #8
+ 953 0de1 8d d9 0d              sta dest+1
+ 954 0de4 ad da 0d              lda dest+2
+ 955 0de7 69 00                 adc #0
+ 956 0de9 8d da 0d              sta dest+2
+ 957                   
+ 958 0dec 88                    dey
+ 959 0ded d0 e7                 bne loop
+ 960                   
+ 961 0def 60                    rts
+ 962                            .bend
+ 963                   
+ 964                   graphupdate
+ 965                            .block
+ 966                   
+ 967                            ; clear
+ 968 0df0 ae 14 0e              ldx posx    ; xlo
+ 969 0df3 a9 00                 lda #0      ; xhi
+ 970 0df5 bc 93 10              ldy graph,x ; y
+ 971 0df8 20 5e 0e              jsr setpixel
+ 972                   
+ 973 0dfb ae 15 0e              ldx sidindex
+ 974 0dfe bd 1b d4              lda sid3_osc,x
+ 975 0e01 49 ff                 eor #$ff
+ 976 0e03 4a                    lsr a
+ 977                   
+ 978 0e04 ae 14 0e              ldx posx
+ 979 0e07 9d 93 10              sta graph,x
+ 980 0e0a a8                    tay
+ 981                   
+ 982 0e0b a9 00                 lda #0 ; xhi
+ 983 0e0d 20 5e 0e              jsr setpixel
+ 984                   
+ 985 0e10 ee 14 0e              inc posx
+ 986 0e13 60                    rts
+ 987 0e14 00           posx     .byte 0
+ 988                            .bend
+ 989                   
+ 990 0e15 00           sidindex .byte 0
+ 991                   
+ 992                   gfxon
+ 993                            .block
+ 994 0e16 a9 3b                 lda #%00111011
+ 995 0e18 8d 11 d0              sta vic_ctrl1
+ 996 0e1b a9 18                 lda #%00011000
+ 997 0e1d 8d 18 d0              sta vic_base
+ 998 0e20 60                    rts
+ 999                            .bend
+1000                   
+1001                   gfxoff
+1002                            .block
+1003 0e21 a9 1b                 lda #%00011011
+1004 0e23 8d 11 d0              sta vic_ctrl1
+1005 0e26 a9 15                 lda #%00010101
+1006 0e28 8d 18 d0              sta vic_base
+1007 0e2b 60                    rts
+1008                            .bend
+1009                   
+1010                   gfxclr
+1011                            .block
+1012 0e2c a9 00                 lda #<video
+1013 0e2e 85 08                 sta zp0lo
+1014 0e30 a9 20                 lda #>video
+1015 0e32 85 09                 sta zp0hi
+1016 0e34 a9 00                 lda #0
+1017 0e36 a2 20                 ldx #$20
+1018 0e38 a0 00                 ldy #0
+1019 0e3a 91 08        fill     sta (zp0lo),y
+1020 0e3c c8                    iny
+1021 0e3d d0 fb                 bne fill
+1022 0e3f e6 09                 inc zp0hi
+1023 0e41 ca                    dex
+1024 0e42 d0 f6                 bne fill
+1025 0e44 60                    rts
+1026                            .bend
+1027                   
+1028                   gfxcolor
+1029                            .block
+1030 0e45 a2 00                 ldx #gfxtop
+1031                   loop
+1032 0e47 bc fd 0f              ldy screen_low,x
+1033 0e4a 84 08                 sty zp0lo
+1034 0e4c bc 16 10              ldy screen_high,x
+1035 0e4f 84 09                 sty zp0hi
+1036                   
+1037 0e51 a0 27                 ldy #39
+1038 0e53 91 08        fill     sta (zp0lo),y
+1039 0e55 88                    dey
+1040 0e56 10 fb                 bpl fill
+1041                   
+1042 0e58 e8                    inx
+1043 0e59 e0 10                 cpx #gfxbottom
+1044 0e5b d0 ea                 bne loop
+1045                   
+1046 0e5d 60                    rts
+1047                            .bend
+1048                   
+1049                   setpixel
+1050                   ; uses: zp0, zp1
+1051                            .block
+1052 0e5e 8e c2 0e              stx posx
+1053 0e61 8d c3 0e              sta posx+1
+1054 0e64 8c c4 0e              sty posy
+1055                   
+1056 0e67 ad c4 0e              lda posy
+1057 0e6a 29 07                 and #%00000111
+1058 0e6c 8d c7 0e              sta index
+1059                   
+1060 0e6f ad c3 0e              lda posx+1
+1061 0e72 4a                    lsr a
+1062 0e73 ad c2 0e              lda posx
+1063 0e76 6a                    ror a
+1064 0e77 4a                    lsr a
+1065 0e78 4a                    lsr a
+1066                   next
+1067 0e79 8d c6 0e              sta column
+1068                   
+1069 0e7c ad c4 0e              lda posy
+1070 0e7f 4a                    lsr a
+1071 0e80 4a                    lsr a
+1072 0e81 4a                    lsr a
+1073 0e82 8d c5 0e              sta row
+1074                   ; compute pixel address
+1075 0e85 ae c5 0e              ldx row
+1076 0e88 bd 61 10              lda t320_low,x
+1077 0e8b 85 08                 sta zp0lo
+1078 0e8d bd 7a 10              lda t320_high,x
+1079 0e90 85 09                 sta zp0hi
+1080                   
+1081 0e92 a9 00                 lda #0
+1082 0e94 85 23                 sta zp1hi
+1083 0e96 ad c6 0e              lda column
+1084 0e99 0a                    asl a
+1085 0e9a 26 23                 rol zp1hi
+1086 0e9c 0a                    asl a
+1087 0e9d 26 23                 rol zp1hi
+1088 0e9f 0a                    asl a
+1089 0ea0 26 23                 rol zp1hi
+1090 0ea2 85 22                 sta zp1lo
+1091                   
+1092 0ea4 18                    clc
+1093 0ea5 a5 22                 lda zp1lo
+1094 0ea7 65 08                 adc zp0lo
+1095 0ea9 85 08                 sta zp0lo
+1096 0eab a5 23                 lda zp1hi
+1097 0ead 65 09                 adc zp0hi
+1098 0eaf 85 09                 sta zp0hi
+1099                   
+1100 0eb1 ad c2 0e              lda posx
+1101 0eb4 29 07                 and #$07
+1102 0eb6 aa                    tax
+1103                   
+1104 0eb7 bd c8 0e              lda pixels,x
+1105 0eba ac c7 0e              ldy index
+1106                   xor
+1107 0ebd 51 08                 eor (zp0lo),y
+1108 0ebf 91 08                 sta (zp0lo),y
+1109 0ec1 60                    rts
+1110                   
+1111 0ec2 00 00        posx     .word 0
+1112 0ec4 00           posy     .byte 0
+1113 0ec5 00           row      .byte 0
+1114 0ec6 00           column   .byte 0
+1115 0ec7 00           index    .byte 0
+1116                            .bend
+1117                   
+1118 0ec8 80 40 20 10 
+1119 0ecc 08 04 02 01 
+1120                   
+1121                   ; init screen and color tables
+1122                   inittables
+1123                            .block
+1124 0ed0 a9 28                 lda #40
+1125 0ed2 85 fb                 sta zp3lo
+1126 0ed4 a9 00                 lda #0
+1127 0ed6 85 fc                 sta zp3hi
+1128                   
+1129 0ed8 a9 00                 lda #<screen
+1130 0eda 85 08                 sta zp0lo
+1131 0edc a9 04                 lda #>screen
+1132 0ede 85 09                 sta zp0hi
+1133 0ee0 a9 fd                 lda #<screen_low
+1134 0ee2 85 22                 sta zp1lo
+1135 0ee4 a9 0f                 lda #>screen_low
+1136 0ee6 85 23                 sta zp1hi
+1137 0ee8 a9 16                 lda #<screen_high
+1138 0eea 85 24                 sta zp2lo
+1139 0eec a9 10                 lda #>screen_high
+1140 0eee 85 25                 sta zp2hi
+1141 0ef0 20 2e 0f              jsr jumptable
+1142                   
+1143 0ef3 a9 00                 lda #<color
+1144 0ef5 85 08                 sta zp0lo
+1145 0ef7 a9 d8                 lda #>color
+1146 0ef9 85 09                 sta zp0hi
+1147 0efb a9 2f                 lda #<color_low
+1148 0efd 85 22                 sta zp1lo
+1149 0eff a9 10                 lda #>color_low
+1150 0f01 85 23                 sta zp1hi
+1151 0f03 a9 48                 lda #<color_high
+1152 0f05 85 24                 sta zp2lo
+1153 0f07 a9 10                 lda #>color_high
+1154 0f09 85 25                 sta zp2hi
+1155 0f0b 20 2e 0f              jsr jumptable
+1156                   
+1157 0f0e a9 40                 lda #<320
+1158 0f10 85 fb                 sta zp3lo
+1159 0f12 a9 01                 lda #>320
+1160 0f14 85 fc                 sta zp3hi
+1161                   
+1162 0f16 a9 00                 lda #<video
+1163 0f18 85 08                 sta zp0lo
+1164 0f1a a9 20                 lda #>video
+1165 0f1c 85 09                 sta zp0hi
+1166 0f1e a9 61                 lda #<t320_low
+1167 0f20 85 22                 sta zp1lo
+1168 0f22 a9 10                 lda #>t320_low
+1169 0f24 85 23                 sta zp1hi
+1170 0f26 a9 7a                 lda #<t320_high
+1171 0f28 85 24                 sta zp2lo
+1172 0f2a a9 10                 lda #>t320_high
+1173 0f2c 85 25                 sta zp2hi
+1174                   
+1175                   jumptable
+1176 0f2e a0 00                 ldy #0
+1177                   ; zp0 ... start
+1178                   ; zp1 ... table low
+1179                   ; zp2 ... table hi
+1180                   ; zp3 ... increment
+1181                   copy
+1182 0f30 a5 08                 lda zp0lo
+1183 0f32 91 22        lo       sta (zp1lo),y
+1184 0f34 a5 09                 lda zp0hi
+1185 0f36 91 24        hi       sta (zp2lo),y
+1186                   
+1187 0f38 18                    clc
+1188 0f39 a5 08                 lda zp0lo
+1189 0f3b 65 fb                 adc zp3lo
+1190 0f3d 85 08                 sta zp0lo
+1191 0f3f a5 09                 lda zp0hi
+1192 0f41 65 fc                 adc zp3hi
+1193 0f43 85 09                 sta zp0hi
+1194                   
+1195 0f45 c8                    iny
+1196 0f46 c0 19                 cpy #25
+1197 0f48 d0 e6                 bne copy
+1198                   
+1199 0f4a 60                    rts
+1200                            .bend
+1201                   
+1202                   ; a:  value
+1203                   hexout8
+1204                            .block
+1205 0f4b 8d b8 0f              sta hexa
+1206 0f4e 8e b9 0f              stx hexx
+1207                   
+1208 0f51 a9 24                 lda #"$"
+1209 0f53 20 a8 0f              jsr putc
+1210                   
+1211 0f56 ad b8 0f              lda hexa
+1212                   
+1213 0f59 20 91 0f              jsr hexbyte
+1214                   
+1215 0f5c a9 20                 lda #" "
+1216 0f5e 20 a8 0f              jsr putc
+1217                   
+1218 0f61 ad b8 0f              lda hexa
+1219 0f64 ae b9 0f              ldx hexx
+1220 0f67 60                    rts
+1221                            .bend
+1222                   
+1223                   hexout16 ; a/x hi/lo
+1224                            .block
+1225 0f68 8d b8 0f              sta hexa
+1226 0f6b 8e b9 0f              stx hexx
+1227 0f6e 8c ba 0f              sty hexy
+1228                   
+1229 0f71 a9 24                 lda #"$"
+1230 0f73 20 a8 0f              jsr putc
+1231                   
+1232 0f76 ad b8 0f              lda hexa
+1233 0f79 20 91 0f              jsr hexbyte
+1234                   
+1235 0f7c ad b9 0f              lda hexx
+1236 0f7f 20 91 0f              jsr hexbyte
+1237                   
+1238 0f82 a9 20                 lda #" "
+1239 0f84 20 a8 0f              jsr putc
+1240                   
+1241 0f87 ad b8 0f              lda hexa
+1242 0f8a ae b9 0f              ldx hexx
+1243 0f8d ac ba 0f              ldy hexy
+1244 0f90 60                    rts
+1245                            .bend
+1246                   
+1247                   hexbyte
+1248                            .block
+1249 0f91 48                    pha
+1250 0f92 4a                    lsr a
+1251 0f93 4a                    lsr a
+1252 0f94 4a                    lsr a
+1253 0f95 4a                    lsr a
+1254 0f96 aa                    tax
+1255 0f97 bd d3 11              lda hex,x
+1256 0f9a 20 a8 0f              jsr putc
+1257                   
+1258 0f9d 68                    pla
+1259 0f9e 29 0f                 and #$0f
+1260 0fa0 aa                    tax
+1261 0fa1 bd d3 11              lda hex,x
+1262 0fa4 20 a8 0f              jsr putc
+1263 0fa7 60                    rts
+1264                            .bend
+1265                   
+1266                   putc
+1267                            .block
+1268 0fa8 8c b7 0f              sty sy
+1269                   
+1270 0fab ac d8 0f              ldy putcpos
+1271 0fae ee d8 0f              inc putcpos
+1272 0fb1 91 d1                 sta (lptrlo),y
+1273                   
+1274 0fb3 ac b7 0f              ldy sy
+1275 0fb6 60                    rts
+1276 0fb7 00           sy       .byte 0
+1277                   
+1278                            .bend
+1279                   
+1280 0fb8 00           hexa     .byte 0
+1281 0fb9 00           hexx     .byte 0
+1282 0fba 00           hexy     .byte 0
+1283                   
+1284                   reserve  .macro
+1285                   start
+1286                            *= start+\1
+1287                            .endm
+1288                   
+1289 0fbb 04 08 01 02 
+1290 0fbf 10 20 40 80           .byte jbtn1,jbtn2,jbtn3,jbtn4,0
+     0fc3 00 
+1291                   
+1292 0fc4 c1 0a d8 0a  actions  .word left,right,up,down
+     0fc8 05 0b 70 0b 
+1293 0fcc e9 0c ea 0c           .word button1,button2,button3
+     0fd0 ed 0c 
+1294 0fd2 f8 0c                 .word button4
+1295                   
+1296                   ; virtual game pad
+1297                   ;   w         jup
+1298                   ; a s d jleft jdown jright
+1299                   ; jbtn1  jbtn2 jbtn3 jbtn4
+1300                   ; RSHIFT ENTER SPACE RUN/STOP
+1301 0fd4 ff           pad      .byte $ff
+1302                   
+1303 0fd5 00           keydelay .byte 0
+1304                   
+1305 0fd6 00 00        dummy    .word 0
+1306                   
+1307 0fd8 00           putcpos  .byte 0
+1308                   
+1309 0fd9 00           newframe .byte 0
+1310                   
+1311                   
+1312 0fda 00 0b 0c 0f 
+1313 0fde 01 0f 0c 0b 
+1314                   
+1315                   keytable
+1316                            ; row 1
+1317 0fe2 fe                    .byte %11111110
+1318 0fe3 02 20                 .byte 2,jbtn2  ; RETURN
+1319 0fe5 00                    .byte 0
+1320                   
+1321                            ; row 2
+1322 0fe6 fd                    .byte %11111101
+1323 0fe7 20 02                 .byte 32,jdown ; S
+1324 0fe9 04 04                 .byte 4,jleft  ; A
+1325 0feb 02 01                 .byte 2,jup    ; W
+1326 0fed 00                    .byte 0
+1327                   
+1328                            ; row 3
+1329 0fee fb                    .byte %11111011
+1330 0fef 04 08                 .byte 4,jright ; D
+1331 0ff1 00                    .byte 0
+1332                   
+1333                            ; row 7
+1334 0ff2 bf                    .byte %10111111
+1335 0ff3 10 10                 .byte 16,jbtn1 ; RSHIFT
+1336 0ff5 00                    .byte 0
+1337                   
+1338                            ; row 8
+1339 0ff6 7f                    .byte %01111111
+1340 0ff7 10 40                 .byte 16,jbtn3 ; SPACE
+1341 0ff9 80 80                 .byte 128,jbtn4; RUN/STOP
+1342 0ffb 00                    .byte 0
+1343                   
+1344                            ; end
+1345 0ffc 00                    .byte 0
+1346                   
+1347                   screen_low #reserve 25
+1285                   start
+1286                            *= start+\1
+1348                   screen_high #reserve 25
+1285                   start
+1286                            *= start+\1
+1349                   color_low  #reserve 25
+1285                   start
+1286                            *= start+\1
+1350                   color_high  #reserve 25
+1285                   start
+1286                            *= start+\1
+1351                   t320_low   #reserve 25
+1285                   start
+1286                            *= start+\1
+1352                   t320_high   #reserve 25
+1285                   start
+1286                            *= start+\1
+1353                   graph    #reserve 320
+1285                   start
+1286                            *= start+\1
+1354                   
+1355 11d3 30 31 32 33  hex      .text "0123456789"
+     11d7 34 35 36 37 
+     11db 38 39 
+1356 11dd 01 02 03 04           .byte 1,2,3,4,5,6 ; A-F
+     11e1 05 06 
+1357                   
+1359                   
