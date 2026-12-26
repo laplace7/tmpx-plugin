@@ -22,6 +22,7 @@
 package at.laplace.tmpxplugin;
 
 import java.io.BufferedReader;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -116,10 +117,14 @@ public class TmpLauncher {
     
     public static void markProblems(IProject project, IFolder cwd,
             List<Problem> problems) throws CoreException {
+        System.out.println("cwd: " + cwd);
         for (var problem : problems) {
-            var member = cwd.findMember(problem.file);
-            if (member != null) {
-                Problems.createMarker(member, problem.message(), problem.line(),
+            var file = cwd.findMember(problem.file);
+            if (file == null) {
+                file = ASMUtils.findFile(new File(problem.file));
+            }
+            if (file != null) {
+                Problems.createMarker(file, problem.message(), problem.line(),
                         problem.col(), problem.error(), IMarker.SEVERITY_ERROR);
             }
         }
