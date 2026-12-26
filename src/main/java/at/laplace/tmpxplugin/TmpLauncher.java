@@ -117,7 +117,6 @@ public class TmpLauncher {
     
     public static void markProblems(IProject project, IFolder cwd,
             List<Problem> problems) throws CoreException {
-        System.out.println("cwd: " + cwd);
         for (var problem : problems) {
             var file = cwd.findMember(problem.file);
             if (file == null) {
