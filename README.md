@@ -106,6 +106,12 @@ Many. Pull requests are welcome.
 ## Disclaimer
 This project is not operated by, sponsored by, endorsed by, or affiliated with either Turbo Macro Pro Cross Assembler or VICE in any way.
 
+## Example Projects
+
+See [`examples`](/examples) folder:
+- [`multiply`](/examples/multiply) multi file project. Multiply two max 10 digits numbers.
+- [`sid-visualizer`](/examples/sid-visualizer) single file project. Configure, play and draw SID VOICE 3.
+
 ## Screenshots
 
 ### Editor
