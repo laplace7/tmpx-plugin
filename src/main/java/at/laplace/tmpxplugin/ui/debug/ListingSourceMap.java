@@ -60,21 +60,29 @@ public class ListingSourceMap extends Parser {
             SourceLocation callSite) {
     }
 
+    private record ActiveMacroExpansion(SourceLocation callSite,
+            IFile macroFile, int expectedLineAfter, int expandedLines,
+            int startAddress, int lastAddress) {
+        ActiveMacroExpansion withAddress(int addr) {
+            int start = (startAddress == -1) ? addr : startAddress;
+            return new ActiveMacroExpansion(callSite, macroFile,
+                    expectedLineAfter, expandedLines + 1, start, addr);
+        }
+    }
+
     public void parse(IFile lstFile, IFile rootAsmFile,
             Map<String, SymbolLocation> macrosByName) throws IOException {
         addressToLocation.clear();
         locationToAddresses.clear();
         macroCallRanges.clear();
+        expansionToLocation.clear();
 
         List<String> lines = Files.readAllLines(lstFile.getLocation().toPath());
         Deque<FileContext> fileStack = new ArrayDeque<>();
         fileStack.push(new FileContext(rootAsmFile, 0));
 
         IFile pendingIncludeFile = null;
-        SourceLocation activeMacroCallSite = null;
-        int expectedNextLineAfterMacro = -1;
-        int macroStartAddr = -1;
-        int macroLastAddr = -1;
+        ActiveMacroExpansion activeMacro = null;
         PendingMacro pendingMacro = null;
 
         var scanner = new StringScanner();
@@ -100,25 +108,41 @@ public class ListingSourceMap extends Parser {
             Integer address = parsed.address();
             var macroName = parsed.macroName();
 
-            // 1. Check, if macro expansion termination (we are back in the
-            // calling file)
-            if (activeMacroCallSite != null
-                    && lineNum == expectedNextLineAfterMacro) {
-                if (fileStack.size() > 1) {
-                    fileStack.pop();
+            FileContext current = fileStack.peek();
+
+            // 1. Check if macro expansion has finished (only after >= 1
+            // expanded line)
+            if (activeMacro != null) {
+                boolean returnedToCallerLine = activeMacro.expandedLines() > 0
+                        && current.file().equals(activeMacro.callSite().file())
+                        && lineNum == activeMacro.expectedLineAfter();
+                boolean nextMacroStarted = macroName != null
+                        && activeMacro.expandedLines() > 0;
+                if (returnedToCallerLine || nextMacroStarted) {
+                    if (activeMacro.startAddress() != -1) {
+                        pendingMacro = new PendingMacro(
+                                activeMacro.startAddress(),
+                                activeMacro.lastAddress(),
+                                activeMacro.callSite());
+                    }
+                    // Restore caller file context so subsequent lines keep
+                    // screen.asm
+                    while (fileStack.size() > 1 && !fileStack.peek().file()
+                            .equals(activeMacro.callSite().file())) {
+                        fileStack.pop();
+                    }
+                    if (fileStack.peek().file()
+                            .equals(activeMacro.callSite().file())) {
+                        fileStack.pop();
+                        fileStack.push(
+                                new FileContext(activeMacro.callSite().file(),
+                                        activeMacro.callSite().lineNumber()));
+                    }
+                    activeMacro = null;
                 }
-                if (macroStartAddr != -1) {
-                    // Remember and wait for next code line that has an address
-                    pendingMacro = new PendingMacro(macroStartAddr,
-                            macroLastAddr, activeMacroCallSite);
-                }
-                activeMacroCallSite = null;
-                macroStartAddr = -1;
-                macroLastAddr = -1;
             }
 
-            // 2. Macro ended and we have reached the see first address below ->
-            // Close range!
+            // 2. Macro ended and we reached the next address -> close range
             if (pendingMacro != null && address != null) {
                 macroCallRanges.add(new MacroCallRange(
                         pendingMacro.startAddress(), pendingMacro.lastAddress(),
@@ -126,8 +150,8 @@ public class ListingSourceMap extends Parser {
                 pendingMacro = null;
             }
 
-            // 3. Include-Handling (outside of active makro-expansionen)
-            if (activeMacroCallSite == null) {
+            // 3. Include handling (only outside active macro expansion)
+            if (activeMacro == null) {
                 if (pendingIncludeFile != null) {
                     fileStack.push(new FileContext(pendingIncludeFile, 0));
                     pendingIncludeFile = null;
@@ -137,42 +161,39 @@ public class ListingSourceMap extends Parser {
                         fileStack.pop();
                     }
                 }
+                current = fileStack.peek();
+                fileStack.pop();
+                fileStack.push(new FileContext(current.file(), lineNum));
             }
 
-            FileContext current = fileStack.pop();
-            fileStack.push(new FileContext(current.file(), lineNum));
-
-            // 4. Check whether this line calls a macro (#macroName)
-            if (activeMacroCallSite == null && macroName != null) {
+            // 4. Macro call (#macroName)
+            if (activeMacro == null && macroName != null) {
                 SymbolLocation macroDef = macrosByName.get(macroName);
-
-                activeMacroCallSite = new SourceLocation(current.file(),
+                SourceLocation callSite = new SourceLocation(current.file(),
                         lineNum);
-                expectedNextLineAfterMacro = lineNum + 1;
-
                 IFile macroFile = (macroDef != null) ? macroDef.file()
                         : current.file();
-                fileStack.push(new FileContext(macroFile, 0));
+                activeMacro = new ActiveMacroExpansion(callSite, macroFile,
+                        lineNum + 1, 0, -1, -1);
                 continue;
             }
 
             // 5. Map addresses
             if (address != null) {
-                if (activeMacroCallSite != null) {
-                    // Call-Site für Standard-Ansicht (main.asm:12)
-                    addressToLocation.putIfAbsent(address, activeMacroCallSite);
-                    // Expansion-Zeile für Step-Into-Ansicht (memory.inc:14/15)
-                    expansionToLocation.putIfAbsent(address,
-                            new SourceLocation(current.file(), lineNum));
+                if (activeMacro != null) {
+                    SourceLocation callSite = activeMacro.callSite();
+                    // Call-Site for standard view (e.g., main.asm:12)
+                    addressToLocation.putIfAbsent(address, callSite);
+                    // Expansion line for Step-Into view (e.g., table.inc:4/5)
+                    expansionToLocation.putIfAbsent(address, new SourceLocation(
+                            activeMacro.macroFile(), lineNum));
 
-                    if (macroStartAddr == -1)
-                        macroStartAddr = address;
-                    macroLastAddr = address;
+                    activeMacro = activeMacro.withAddress(address);
 
                     locationToAddresses
-                            .computeIfAbsent(activeMacroCallSite.file(),
+                            .computeIfAbsent(callSite.file(),
                                     f -> new TreeMap<>())
-                            .computeIfAbsent(activeMacroCallSite.lineNumber(),
+                            .computeIfAbsent(callSite.lineNumber(),
                                     l -> new ArrayList<>())
                             .add(address);
                 } else {
@@ -197,13 +218,18 @@ public class ListingSourceMap extends Parser {
                 }
             }
         }
-        
-        if (pendingMacro != null) {
-            macroCallRanges.add(new MacroCallRange(
-                    pendingMacro.startAddress(), pendingMacro.lastAddress(),
-                    pendingMacro.lastAddress(), pendingMacro.callSite()));
+
+        if (activeMacro != null && activeMacro.startAddress() != -1) {
+            pendingMacro = new PendingMacro(activeMacro.startAddress(),
+                    activeMacro.lastAddress(), activeMacro.callSite());
         }
-        
+
+        if (pendingMacro != null) {
+            macroCallRanges.add(new MacroCallRange(pendingMacro.startAddress(),
+                    pendingMacro.lastAddress(), pendingMacro.lastAddress(),
+                    pendingMacro.callSite()));
+        }
+
         if (VERBOSE) {
             System.out.println("addressToLocation");
             addressToLocation.keySet().stream().sorted().forEach(address -> {
@@ -212,12 +238,21 @@ public class ListingSourceMap extends Parser {
             });
             System.out.println();
             System.out.println("macroCallRanges");
-
             macroCallRanges.stream().forEach(m -> {
                 System.out.format(
                         "start=%04x, end=%04x, nextAfter=%04x, callSite=%s [%d]%n",
                         m.startAddress, m.endAddress, m.nextAddressAfterMacro,
                         m.callSite.file, m.callSite.lineNumber);
+            });
+            System.out.println();
+            System.out.println("expansionToLocation");
+            expansionToLocation.entrySet().stream()
+                .sorted((a, b) -> a.getKey().compareTo(b.getKey()))
+                .forEach(entry -> {
+                var address = entry.getKey();
+                var loc = entry.getValue();
+                System.out.format("address=%04X, line=%d, file=%s%n", address,
+                        loc.lineNumber, loc.file);
             });
         }
     }
@@ -339,7 +374,7 @@ public class ListingSourceMap extends Parser {
                 .ceilingEntry(lineNumber);
         return entry != null ? entry.getValue() : Collections.emptyList();
     }
-    
+
     public SourceLocation getExpansionLocationForAddress(int pc) {
         return expansionToLocation.get(pc);
     }
