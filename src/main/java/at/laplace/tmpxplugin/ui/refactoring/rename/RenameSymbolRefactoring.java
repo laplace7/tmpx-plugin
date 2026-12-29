@@ -139,7 +139,7 @@ public class RenameSymbolRefactoring extends Refactoring {
         project.accept(resource -> {
             if (resource instanceof IFile file && asmContentType != null
                     && asmContentType.isAssociatedWith(file.getName())
-                    && projectFilter.test(file.getProjectRelativePath())) {
+                    && projectFilter.test(file.getFullPath())) {
                 TextFileChange fileChange = createFileChange(file,
                         symbolPattern, null);
                 if (fileChange != null) {
