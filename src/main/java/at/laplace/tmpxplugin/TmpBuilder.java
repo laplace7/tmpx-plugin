@@ -37,10 +37,12 @@ import org.eclipse.core.resources.IncrementalProjectBuilder;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.IPath;
 import org.eclipse.core.runtime.IProgressMonitor;
+import org.eclipse.core.runtime.NullProgressMonitor;
 import org.eclipse.core.runtime.Status;
 import org.eclipse.jface.preference.IPreferenceStore;
 import org.eclipse.ui.statushandlers.StatusManager;
 
+import at.laplace.tmpxplugin.symbols.DebugSymbols;
 import at.laplace.tmpxplugin.ui.properties.ProjectPropertyHelper;
 
 /**
@@ -185,6 +187,25 @@ public class TmpBuilder extends IncrementalProjectBuilder {
         try {
             destFolder.refreshLocal(IResource.DEPTH_INFINITE, null);
         } catch (CoreException e) {
+        } finally {
+            updateDebugSymbols(project);
+        }
+    }
+    
+    private void updateDebugSymbols(IProject project) {
+        DebugSymbols.removeSymbols(project);
+        IPreferenceStore settings = ProjectPropertyHelper.getStore(project);
+        IPath listFile = ProjectPropertyHelper.getListPath(project, settings);
+        if (listFile == null) {
+            return;
+        }
+        IFile file = ASMUtils.findFile(listFile.toFile());
+        if (file == null) {
+            return;
+        }
+        var scope = new DebugSymbols().read(file, new NullProgressMonitor());
+        if (scope != null) {
+            DebugSymbols.replaceSymbols(project, scope);
         }
     }
 
