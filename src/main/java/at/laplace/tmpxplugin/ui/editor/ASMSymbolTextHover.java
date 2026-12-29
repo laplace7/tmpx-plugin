@@ -1,6 +1,9 @@
 package at.laplace.tmpxplugin.ui.editor;
 
 import org.eclipse.core.resources.IProject;
+import org.eclipse.core.runtime.IAdaptable;
+import org.eclipse.debug.core.model.IDebugElement;
+import org.eclipse.debug.ui.DebugUITools;
 import org.eclipse.jface.text.IRegion;
 import org.eclipse.jface.text.ITextHover;
 import org.eclipse.jface.text.ITextViewer;
@@ -15,6 +18,7 @@ import at.laplace.tmpxplugin.symbols.SymbolTree.ScopeTreeObject;
 import at.laplace.tmpxplugin.symbols.SymbolUtil;
 import at.laplace.tmpxplugin.symbols.TreeObject;
 import at.laplace.tmpxplugin.symbols.TreeObjectType;
+import at.laplace.tmpxplugin.ui.debug.ViceDebugTarget;
 
 public class ASMSymbolTextHover implements ITextHover {
 
@@ -42,7 +46,7 @@ public class ASMSymbolTextHover implements ITextHover {
         if (wordAndRegion == null) {
             return null;
         }
-        
+                        
         var project = ASMUtils.getProjectFromDocument(textViewer.getDocument());
         var word = wordAndRegion.word();
         int offset = wordAndRegion.region().getOffset();
@@ -52,6 +56,8 @@ public class ASMSymbolTextHover implements ITextHover {
             var debugInfo = getDebugInfo(project, qualifiedName);
             return "%s%s%s%n%nFile: This file."
                     .formatted(getName(symbol.getType()), qualifiedName, debugInfo);
+        } else if ("x".equals(word) || "y".equals(word)) {
+            return getRegisterInfo(word);
         }
 
         if (project == null) {
@@ -75,6 +81,12 @@ public class ASMSymbolTextHover implements ITextHover {
                 target.name(), target.data(), target.file());
     }
 
+    private static ViceDebugTarget getActiveDebugTarget() {
+        IAdaptable ctx = DebugUITools.getDebugContext();
+        IDebugElement element = (ctx != null) ? ctx.getAdapter(IDebugElement.class) : null;
+        return (element != null && element.getDebugTarget() instanceof ViceDebugTarget v) ? v : null;
+    }
+    
     private String qualifiedName(TreeObject symbol) {
         var name = symbol.getName();
         var parent = symbol.getParent();
@@ -85,14 +97,51 @@ public class ASMSymbolTextHover implements ITextHover {
         return name;
     }
     
-    private String getDebugInfo(IProject project, String name) {
+    private static String getDebugInfo(IProject project, String name) {
         var symbol = DebugSymbols.findSymbol(project, name);
         if (symbol == null || symbol.kind() != SymbolKind.LABEL) {
             return "";
         }
         // Note: Constant values are part of the regular symbol table/tree
         var address = symbol.value();
-        return "%nAddress: $%04x (%d)".formatted(address, address);
+        String memoryInfo = getMemoryInfo(name,  address);
+        return "%nAddress: $%04x (%d)%s".formatted(address, address, memoryInfo);
+    }
+
+    private static String getMemoryInfo(String name, int address) {
+        var debugTarget = getActiveDebugTarget();
+        if (debugTarget == null || !debugTarget.isSuspended()) {
+            return "";
+        }
+        try {
+            var bytes = debugTarget.getClient().getMemory(address, address + 1).get();
+            if (bytes != null && bytes.length > 0) {
+                int byteValue = bytes[0] & 0xff;
+                int wordValue = (bytes[0] & 0xff) | (bytes[1] & 0xff) << 8;
+                return "%nbyte: $%02x (%d)%nword: $%04x (%d)".formatted(byteValue, byteValue, wordValue, wordValue);
+            }
+        } catch (Exception e) {
+            // ignored
+        }
+        return "";
+    }
+    
+    private static String getRegisterInfo(String name) {
+        boolean xReg = "x".equals(name);
+        boolean yReg = "y".equals(name);
+        if (!(xReg || yReg)) {
+            return null;
+        }
+        var debugTarget = getActiveDebugTarget();
+        if (debugTarget == null || !debugTarget.isSuspended()) {            
+            return null;
+        }
+        var regs = debugTarget.getCachedRegisters();
+        if (regs == null) {
+            return null;
+        }
+        int value = xReg ? regs.x() : regs.y();
+        return "%s = $%02X (%d)".formatted(name, value, value);
     }
 
     private static String getName(TreeObjectType type) {
