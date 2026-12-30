@@ -61,7 +61,6 @@ import at.laplace.tmpxplugin.symbols.SymbolKind;
 import at.laplace.tmpxplugin.symbols.SymbolLocation;
 import at.laplace.tmpxplugin.symbols.SymbolTable;
 import at.laplace.tmpxplugin.symbols.SymbolTree;
-import at.laplace.tmpxplugin.symbols.TreeObjectType;
 import at.laplace.tmpxplugin.ui.editor.PrefixExtractor.Prefix;
 import at.laplace.tmpxplugin.ui.editor.PrefixExtractor.PrefixType;
 
@@ -182,21 +181,21 @@ public class ASMCompletionProcessor implements IContentAssistProcessor {
         
         if (prefix.hasType(PrefixType.LABEL) && localSymbols != null) {
             addToProposalList(region, proposalList, offset, smprefix,
-                    localSymbols.getSymbolsInScope(offset, TreeObjectType.CONST::equals), 
+                    localSymbols.getSymbolsInScope(offset, SymbolKind.CONST::equals), 
                     constImage);
             
             addToProposalList(region, proposalList, offset, smprefix,
-                    localSymbols.getSymbolsInScope(offset, TreeObjectType.LABEL::equals), 
+                    localSymbols.getSymbolsInScope(offset, SymbolKind.LABEL::equals), 
                     labelImage);
 
             addToProposalList(region, proposalList, offset, smprefix,
-                    localSymbols.getSymbolsInScope(offset, TreeObjectType.BLOCK::equals), 
+                    localSymbols.getSymbolsInScope(offset, SymbolKind.BLOCK::equals), 
                     blockImage);
         }
 
         if (prefix.hasType(PrefixType.MACRO_CALL) && localSymbols != null) {
             addToProposalList(region, proposalList, offset, smprefix,
-                    localSymbols.getSymbolsInScope(offset, TreeObjectType.MACRO::equals), 
+                    localSymbols.getSymbolsInScope(offset, SymbolKind.MACRO::equals), 
                     macroImage);
         }
 
