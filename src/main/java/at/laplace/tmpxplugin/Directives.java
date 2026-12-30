@@ -2,7 +2,7 @@ package at.laplace.tmpxplugin;
 
 public class Directives {
     
-    public static final String INLCUDE = ".include";
+    public static final String INCLUDE = ".include";
 
     public static final String VAR = ".var";
     public static final String ASSIGNMENT = "=";

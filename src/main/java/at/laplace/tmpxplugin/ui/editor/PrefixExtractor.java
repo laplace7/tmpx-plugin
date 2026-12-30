@@ -35,7 +35,7 @@ public class PrefixExtractor extends Parser {
         for (; t.type != TokenType.EOS; next(true)) {
             
             if (la.column == offset && !isSeparator(la.type)) {
-                includeDirective = t.type == TokenType.DIRECTIVE && Directives.INLCUDE.equals(t.text);
+                includeDirective = t.type == TokenType.DIRECTIVE && Directives.INCLUDE.equals(t.text);
                 continue;
             }
             
@@ -90,7 +90,7 @@ public class PrefixExtractor extends Parser {
                 break;
             }
             
-            includeDirective = t.type == TokenType.DIRECTIVE && Directives.INLCUDE.equals(t.text);
+            includeDirective = t.type == TokenType.DIRECTIVE && Directives.INCLUDE.equals(t.text);
         }
         if (t.logicalColumn == LogicalColumn.PARAMETERS) {
             return new Prefix(offset, "", PrefixType.LABEL);
