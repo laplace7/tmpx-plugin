@@ -27,7 +27,7 @@ public class SymbolTree {
     public static interface SymbolTreeListener<T> {
         T visit(TreeObject object);
     }
-    
+
     private TreeObject root;
 
     public SymbolTree() {
@@ -37,49 +37,51 @@ public class SymbolTree {
     public TreeObject getRoot() {
         return root;
     }
-    
+
     static class NearestResult {
         int distance;
         TreeObject found;
     }
-    
+
     private static class NearestClosure {
         ScopeTreeObject scopeObject;
     }
-    
-    public List<String> getSymbolsInScope(int offset, Predicate<TreeObjectType> predicate) {
+
+    public List<String> getSymbolsInScope(int offset,
+            Predicate<SymbolKind> predicate) {
         var symbols = new ArrayList<String>();
         var object = findNearest(offset);
         if (object == null) {
             return symbols;
         }
-        
+
         if (object != root && !object.contains(offset)) {
             object = object.getParent();
         }
-        
+
         while (object != null) {
             for (var child : object.getChildrenList()) {
-                if (predicate.test(child.getType())) {
+                if (predicate.test(child.getKind())) {
                     symbols.add(child.getName());
                 }
             }
             object = object.getParent();
-        };
-            
+        }
+        ;
+
         return symbols;
     }
-    
+
     private TreeObject findSymbolInScope(int offset, String name) {
         var object = findNearest(offset);
         if (object == null) {
             return null;
         }
-        
+
         if (object != root && !object.contains(offset)) {
             object = object.getParent();
         }
-        
+
         while (object != null) {
             for (var child : object.getChildrenList()) {
                 if (name.equals(child.getName())) {
@@ -87,18 +89,20 @@ public class SymbolTree {
                 }
             }
             object = object.getParent();
-        };
-            
+        }
+        ;
+
         return null;
     }
-    
+
     public TreeObject findNearest(int offset) {
         final NearestClosure closure = new NearestClosure();
         var exactMatch = accept(root, (item) -> {
-            if (item instanceof ScopeTreeObject scope && contains(scope, offset)) {
+            if (item instanceof ScopeTreeObject scope
+                    && contains(scope, offset)) {
                 closure.scopeObject = scope;
             }
-            
+
             if (contains(item, offset)) {
                 return item;
             }
@@ -106,21 +110,24 @@ public class SymbolTree {
         });
         if (exactMatch != null) {
             return exactMatch;
-        }        
+        }
         return closure.scopeObject == null ? root : closure.scopeObject;
     }
-    
+
     private static boolean contains(TreeObject object, int offset) {
         var position = object.getPosition();
-        return position != null && position.getOffset() <= offset && offset <= position.getOffset() + position.getLength();
+        return position != null && position.getOffset() <= offset
+                && offset <= position.getOffset() + position.getLength();
     }
-    
+
     private static boolean contains(ScopeTreeObject object, int offset) {
         var position = object.getPosition();
-        return position != null && position.getOffset() <= offset && offset <= object.endOffset;
+        return position != null && position.getOffset() <= offset
+                && offset <= object.endOffset;
     }
-    
-    private static <T> T accept(TreeObject object, SymbolTreeListener<T> listener) {
+
+    private static <T> T accept(TreeObject object,
+            SymbolTreeListener<T> listener) {
         var result = listener.visit(object);
         if (result != null) {
             return result;
@@ -133,7 +140,7 @@ public class SymbolTree {
         }
         return null;
     }
-    
+
     public TreeObject findSymbol(String name, int offset) {
         return findSymbolInScope(offset, name);
     }
@@ -145,10 +152,11 @@ public class SymbolTree {
         }
         return null;
     }
-    
+
     public IRegion getLocalSymbolRegion(String name, int offset) {
         var symbol = findSymbol(name, offset);
-        if (symbol == null || symbol.getParent() == null || symbol.getParent() == root) {
+        if (symbol == null || symbol.getParent() == null
+                || symbol.getParent() == root) {
             return null;
         }
         if (symbol.getParent() instanceof ScopeTreeObject scope) {
@@ -158,7 +166,7 @@ public class SymbolTree {
         return null;
     }
 
-    public TreeObject[] getGroups(TreeObjectType... types) {
+    public TreeObject[] getGroups(SymbolKind... types) {
         var groups = new ArrayList<TreeObject>(types.length);
         int order = 0;
         for (var type : types) {
@@ -175,30 +183,27 @@ public class SymbolTree {
         return groups.toArray(new TreeObject[0]);
     }
 
-    private static TreeObject createGroup(TreeObjectType type, int order) {
-        return switch (type) {
-        case LABEL -> new GroupTreeObject(Messages.TREEOBJECT_LABEL_NAME,
-                    TreeObjectType.ROOT_LABEL, order);
-        case CONST -> new GroupTreeObject(Messages.TREEOBJECT_CONST_NAME,
-                TreeObjectType.ROOT_CONST, order);
-        case BLOCK -> new GroupTreeObject(Messages.TREEOBJECT_PROCEDURE_NAME,
-                TreeObjectType.ROOT_BLOCK, order);
-        case MACRO -> new GroupTreeObject(Messages.TREEOBJECT_MACRO_NAME,
-                TreeObjectType.ROOT_MACRO, order);
+    private static TreeObject createGroup(SymbolKind type, int order) {
+        var name = switch (type) {
+        case LABEL -> Messages.TREEOBJECT_LABEL_NAME;
+        case CONST -> Messages.TREEOBJECT_CONST_NAME;
+        case BLOCK -> Messages.TREEOBJECT_PROCEDURE_NAME;
+        case MACRO -> Messages.TREEOBJECT_MACRO_NAME;
         default -> throw new IllegalArgumentException();
-        };        
+        };
+        return new GroupTreeObject(name, type, order);
     }
-    
-    private static void fillGroups(TreeObject root, ArrayList<TreeObject> groups,
-            TreeObjectType[] types) {
-        for (int i = 0; i < types.length; i ++) {
+
+    private static void fillGroups(TreeObject root,
+            ArrayList<TreeObject> groups, SymbolKind[] types) {
+        for (int i = 0; i < types.length; i++) {
             var type = types[i];
-            if (root.getType() == type) {
+            if (root.getKind() == type) {
                 groups.get(i).addChild(root);
                 return;
             }
         }
-        
+
         for (var child : root.getChildrenList()) {
             fillGroups(child, groups, types);
         }
@@ -210,7 +215,7 @@ public class SymbolTree {
     public void parse(IDocument document) {
         root.setChildren(null);
         LocalSymbolParser parser = new LocalSymbolParser(root);
-        
+
         if (document != null) {
             int lines = document.getNumberOfLines();
 
@@ -230,10 +235,11 @@ public class SymbolTree {
             parser.done();
         }
     }
-    
-    private static record Scope(TreeObject container, String expectedEndName, int startOffset, boolean blockAllowed, Scope parent) {
+
+    private static record Scope(TreeObject container, String expectedEndName,
+            int startOffset, boolean blockAllowed, Scope parent) {
     }
-    
+
     private static record Label(String name, int offset) {
     }
 
@@ -242,20 +248,20 @@ public class SymbolTree {
         private final List<Label> pendingLabels;
         private final StringBuilder builder;
         private Scope scope;
-        
+
         public LocalSymbolParser(TreeObject root) {
             pendingLabels = new ArrayList<SymbolTree.Label>();
             builder = new StringBuilder();
             scope = new Scope(root, null, 0, true, null);
         }
-        
+
         public void parseLine(String line, int lineOffset) {
             init(line);
 
             if (t.type == TokenType.EOS) {
                 return;
             }
-            
+
             Label label = null;
             // optional label starts at begin of line
             if (t.type == TokenType.LABEL) {
@@ -266,20 +272,24 @@ public class SymbolTree {
                 return;
             }
 
-            if (t.type == TokenType.OPERATOR && "=".equals(t.text) ||
-                    t.type == TokenType.DIRECTIVE && Directives.VAR.equals(t.text)) {
+            if (t.type == TokenType.OPERATOR && "=".equals(t.text)
+                    || t.type == TokenType.DIRECTIVE
+                            && Directives.VAR.equals(t.text)) {
                 appendPending();
                 appendConst(label, t.text);
                 return;
             }
-            
-            if (t.type == TokenType.DIRECTIVE && (Directives.MACRO.equals(t.text) || Directives.SEGMENT.equals(t.text))) {
+
+            if (t.type == TokenType.DIRECTIVE
+                    && (Directives.MACRO.equals(t.text)
+                            || Directives.SEGMENT.equals(t.text))) {
                 appendPending();
                 appendMacro(label, t, lineOffset);
                 return;
             }
 
-            if (scope.blockAllowed && t.type == TokenType.DIRECTIVE && Directives.BLOCK.equals(t.text)) {
+            if (scope.blockAllowed && t.type == TokenType.DIRECTIVE
+                    && Directives.BLOCK.equals(t.text)) {
                 if (label == null && !pendingLabels.isEmpty()) {
                     label = pendingLabels.remove(pendingLabels.size() - 1);
                 }
@@ -287,8 +297,9 @@ public class SymbolTree {
                 appendBlock(label, t, lineOffset);
                 return;
             }
-            
-            if (t.type == TokenType.DIRECTIVE && t.text.equals(scope.expectedEndName)) {
+
+            if (t.type == TokenType.DIRECTIVE
+                    && t.text.equals(scope.expectedEndName)) {
                 if (label != null) {
                     pendingLabels.add(label);
                 }
@@ -299,13 +310,13 @@ public class SymbolTree {
                 scope = scope.parent;
                 return;
             }
-                        
+
             appendPending();
             if (label != null) {
                 pendingLabels.add(label);
             }
         }
-        
+
         private void appendConst(Label label, String operator) {
             if (label == null) {
                 return;
@@ -318,50 +329,60 @@ public class SymbolTree {
             }
             var value = builder.toString().stripTrailing();
             var displayName = "%s %s %s".formatted(label.name, operator, value);
-            var object = new TreeObject2(label.name, displayName, TreeObjectType.CONST);
+            var object = new TreeObject2(label.name, displayName,
+                    SymbolKind.CONST);
             object.setParent(scope.container);
             object.setPosition(new Position(label.offset, label.name.length()));
             scope.container.addChild(object);
         }
-        
+
         private void appendMacro(Label label, Token token, int lineOffset) {
-            var macro = new ScopeTreeObject(label != null ? label.name : "<Unnamed>", TreeObjectType.MACRO);
+            var macro = new ScopeTreeObject(
+                    label != null ? label.name : "<Unnamed>", SymbolKind.MACRO);
             macro.setParent(scope.container);
             if (label == null) {
-                macro.setPosition(new Position(lineOffset + token.column, token.text.length()));
+                macro.setPosition(new Position(lineOffset + token.column,
+                        token.text.length()));
             } else {
-                macro.setPosition(new Position(label.offset, label.name.length()));
+                macro.setPosition(
+                        new Position(label.offset, label.name.length()));
             }
             var container = scope.container;
             if (Directives.MACRO.equals(t.text)) {
                 container = macro;
             }
             scope.container.addChild(macro);
-            scope = new Scope(container, Directives.ENDM, label != null ? label.offset : lineOffset, false, scope);
+            scope = new Scope(container, Directives.ENDM,
+                    label != null ? label.offset : lineOffset, false, scope);
         }
-        
+
         private void appendBlock(Label label, Token token, int lineOffset) {
-            var block = new ScopeTreeObject(label != null ? label.name : "<Unnamed>", TreeObjectType.BLOCK);
+            var block = new ScopeTreeObject(
+                    label != null ? label.name : "<Unnamed>", SymbolKind.BLOCK);
             block.setParent(scope.container);
             if (label == null) {
-                block.setPosition(new Position(lineOffset + token.column, token.text.length()));
+                block.setPosition(new Position(lineOffset + token.column,
+                        token.text.length()));
             } else {
-                block.setPosition(new Position(label.offset, label.name.length()));
+                block.setPosition(
+                        new Position(label.offset, label.name.length()));
             }
             scope.container.addChild(block);
-            scope = new Scope(block, Directives.BEND, label != null ? label.offset : lineOffset, true, scope);
+            scope = new Scope(block, Directives.BEND,
+                    label != null ? label.offset : lineOffset, true, scope);
         }
-        
+
         public void appendPending() {
             for (var label : pendingLabels) {
-                var object = new TreeObject(label.name, TreeObjectType.LABEL);
+                var object = new TreeObject(label.name, SymbolKind.LABEL);
                 object.setParent(scope.container);
-                object.setPosition(new Position(label.offset, label.name.length()));
+                object.setPosition(
+                        new Position(label.offset, label.name.length()));
                 scope.container.addChild(object);
             }
             pendingLabels.clear();
         }
-        
+
         public void done() {
             appendPending();
         }
@@ -371,8 +392,7 @@ public class SymbolTree {
 
         private final String displayName;
 
-        public TreeObject2(String name, String displayName,
-                TreeObjectType type) {
+        public TreeObject2(String name, String displayName, SymbolKind type) {
             super(name, type);
             this.displayName = displayName;
         }
@@ -382,36 +402,36 @@ public class SymbolTree {
             return displayName;
         }
     }
-    
+
     public static class ScopeTreeObject extends TreeObject {
-        
+
         public int endOffset;
 
-        public ScopeTreeObject(String name, TreeObjectType type) {
+        public ScopeTreeObject(String name, SymbolKind type) {
             super(name, type);
         }
-        
+
         @Override
         public boolean contains(int offset) {
             return getPosition().getOffset() <= offset && offset < endOffset;
         }
 
     }
-    
+
     public static class GroupTreeObject extends TreeObject {
-        
+
         int order;
-        
-        public GroupTreeObject(String name, TreeObjectType type, int order) {
+
+        public GroupTreeObject(String name, SymbolKind type, int order) {
             super(name, type);
             this.order = order;
         }
-        
+
         public int getOrder() {
             return order;
         }
     }
-    
+
     public static class ElementComparer implements IElementComparer {
 
         @Override
@@ -421,7 +441,7 @@ public class SymbolTree {
             }
             return a == b;
         }
-        
+
         private boolean elementEquals(TreeObject a, TreeObject b) {
             if (a == null) {
                 return b == null;
@@ -431,7 +451,7 @@ public class SymbolTree {
             if (!elementEquals(a.getParent(), b.getParent())) {
                 return false;
             }
-            if (a.getType() != b.getType()) {
+            if (a.getKind() != b.getKind()) {
                 return false;
             }
             // TreeObject2 are identified by name on purpose
@@ -445,13 +465,13 @@ public class SymbolTree {
             }
             return element.hashCode();
         }
-        
-        
+
         private static int elementHashCode(TreeObject t) {
             if (t == null) {
                 return 1;
             }
-            return elementHashCode(t.getParent()) * 31 + Objects.hash(t.getName(), t.getType());
+            return elementHashCode(t.getParent()) * 31
+                    + Objects.hash(t.getName(), t.getKind());
         }
     }
 }

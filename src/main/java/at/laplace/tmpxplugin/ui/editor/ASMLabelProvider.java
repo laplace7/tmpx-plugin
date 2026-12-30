@@ -28,8 +28,9 @@ import org.eclipse.ui.model.WorkbenchLabelProvider;
 
 import at.laplace.tmpxplugin.Activator;
 import at.laplace.tmpxplugin.Icons;
+import at.laplace.tmpxplugin.symbols.SymbolKind;
+import at.laplace.tmpxplugin.symbols.SymbolTree.GroupTreeObject;
 import at.laplace.tmpxplugin.symbols.TreeObject;
-import at.laplace.tmpxplugin.symbols.TreeObjectType;
 
 /**
  * LabelProvider for the tree objects in the outlinepage.
@@ -117,23 +118,29 @@ public class ASMLabelProvider extends LabelProvider {
      * {@inheritDoc}
      */
     public Image getImage(Object element) {
-        if (element instanceof TreeObject elem) {
-            switch (elem.getType()) {
-            case TreeObjectType.ROOT_BLOCK:
+        if (element instanceof GroupTreeObject group) {
+            switch (group.getKind()) {
+            case SymbolKind.BLOCK:
                 return BLOCK_ROOT_IMAGE;
-            case TreeObjectType.ROOT_CONST:
+            case SymbolKind.CONST:
                 return CONST_ROOT_IMAGE;
-            case TreeObjectType.ROOT_MACRO:
+            case SymbolKind.MACRO:
                 return MACRO_ROOT_IMAGE;
-            case TreeObjectType.ROOT_LABEL:
-                return LABEL_ROOT_IMAGE;
-            case TreeObjectType.BLOCK:
+            case SymbolKind.LABEL:
+                return LABEL_ROOT_IMAGE;     
+            default:
+                return null;
+            }            
+        }
+        if (element instanceof TreeObject elem) {
+            switch (elem.getKind()) {
+            case SymbolKind.BLOCK:
                 return BLOCK_IMAGE;
-            case TreeObjectType.CONST:
+            case SymbolKind.CONST:
                 return CONST_IMAGE;
-            case TreeObjectType.MACRO:
+            case SymbolKind.MACRO:
                 return MACRO_IMAGE;
-            case TreeObjectType.LABEL:
+            case SymbolKind.LABEL:
                 return LABEL_IMAGE;
             default:
                 return null;

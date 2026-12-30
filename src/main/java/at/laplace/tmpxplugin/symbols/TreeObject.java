@@ -47,7 +47,7 @@ public class TreeObject {
 
     private String name;
 
-    private TreeObjectType type = TreeObjectType.NULL;
+    private SymbolKind kind ;
 
     /**
      * Construct an TreeObject with a given name.
@@ -64,12 +64,12 @@ public class TreeObject {
      * 
      * @param name
      *            The name.
-     * @param type
+     * @param kind
      *            A type of a TreeObject.
      */
-    public TreeObject(String name, TreeObjectType type) {
+    public TreeObject(String name, SymbolKind kind) {
         this.name = name;
-        this.type = type;
+        this.kind = kind;
     }
 
     /**
@@ -201,22 +201,22 @@ public class TreeObject {
     }
 
     /**
-     * Gets the type of the TreeObject
+     * Gets the kind of the TreeObject
      * 
-     * @return The type
+     * @return The kind
      */
-    public TreeObjectType getType() {
-        return type;
+    public SymbolKind getKind() {
+        return kind;
     }
 
     /**
-     * Sets a new type.
+     * Sets a new kind.
      * 
-     * @param type
-     *            The new type.
+     * @param kind
+     *            The new kind.
      */
-    public void setType(TreeObjectType type) {
-        this.type = type;
+    public void setKind(SymbolKind kind) {
+        this.kind = kind;
     }
 
 }

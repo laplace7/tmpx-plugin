@@ -24,7 +24,6 @@ import at.laplace.tmpxplugin.symbols.SymbolTable;
 import at.laplace.tmpxplugin.symbols.SymbolTree.ScopeTreeObject;
 import at.laplace.tmpxplugin.symbols.SymbolUtil;
 import at.laplace.tmpxplugin.symbols.TreeObject;
-import at.laplace.tmpxplugin.symbols.TreeObjectType;
 import at.laplace.tmpxplugin.ui.debug.ViceDebugTarget;
 
 public class ASMSymbolTextHover
@@ -79,7 +78,7 @@ public class ASMSymbolTextHover
             var qualifiedName = qualifiedName(symbol);
             var debugInfo = getDebugInfo(project, qualifiedName);
             return "<i>%s</i><b>%s</b>%s<br><br><i>File:</i> This file.".formatted(
-                    getName(symbol.getType()), qualifiedName, debugInfo);
+                    getName(symbol.getKind()), qualifiedName, debugInfo);
         } else if ("x".equals(word) || "y".equals(word) || "a".equals(word)) {
             return getRegisterInfo(word);
         }
@@ -174,16 +173,6 @@ public class ASMSymbolTextHover
         }
         int value = accu ? regs.a() : xReg ? regs.x() : regs.y();
         return "<b>%s</b> = $%02X (%d)".formatted(name, value, value);
-    }
-
-    private static String getName(TreeObjectType type) {
-        return switch (type) {
-        case BLOCK -> "Block: ";
-        case CONST -> "Define: ";
-        case LABEL -> "Label: ";
-        case MACRO -> "Macro: ";
-        default -> "";
-        };
     }
 
     private static String getName(SymbolKind kind) {

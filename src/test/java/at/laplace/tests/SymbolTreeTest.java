@@ -22,8 +22,8 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import at.laplace.tmpxplugin.symbols.SymbolKind;
 import at.laplace.tmpxplugin.symbols.SymbolTree;
-import at.laplace.tmpxplugin.symbols.TreeObjectType;
 
 public class SymbolTreeTest {
     
@@ -89,7 +89,7 @@ public class SymbolTreeTest {
     
     @Test
     public void testCommentBetweenLabelAndBlock() {
-        var blocks = tree.getGroups(TreeObjectType.BLOCK);
+        var blocks = tree.getGroups(SymbolKind.BLOCK);
         var block = Arrays.asList(blocks[0].getChildren()).stream().filter(s -> "block1".equals(s.getName())).findFirst();
         assertTrue(block.isPresent());
     }
@@ -111,7 +111,7 @@ public class SymbolTreeTest {
     @Test
     public void testMacrosInsideMacro1() throws BadLocationException {
         int offset = document.getLineOffset(document.findLine("ml1"));
-        var symbols = tree.getSymbolsInScope(offset, TreeObjectType.MACRO::equals);
+        var symbols = tree.getSymbolsInScope(offset, SymbolKind.MACRO::equals);
         assertEquals(Set.of("macro1", "macro2"), new HashSet<>(symbols));
     }
     

@@ -54,11 +54,11 @@ import org.eclipse.ui.views.contentoutline.ContentOutlinePage;
 import at.laplace.tmpxplugin.Activator;
 import at.laplace.tmpxplugin.Constants;
 import at.laplace.tmpxplugin.Icons;
+import at.laplace.tmpxplugin.symbols.SymbolKind;
 import at.laplace.tmpxplugin.symbols.SymbolTree;
 import at.laplace.tmpxplugin.symbols.SymbolTree.ElementComparer;
 import at.laplace.tmpxplugin.symbols.SymbolTree.GroupTreeObject;
 import at.laplace.tmpxplugin.symbols.TreeObject;
-import at.laplace.tmpxplugin.symbols.TreeObjectType;
 
 /**
  * Outlinepage for the ASM-Editor.
@@ -387,9 +387,9 @@ public class ASMContentOutlinePage extends ContentOutlinePage
      */
     private static class ContentProvider implements ITreeContentProvider {
 
-        private static TreeObjectType[] GROUPS = new TreeObjectType[] {
-                TreeObjectType.CONST, TreeObjectType.LABEL,
-                TreeObjectType.MACRO, TreeObjectType.BLOCK };
+        private static SymbolKind[] GROUPS = new SymbolKind[] {
+                SymbolKind.CONST, SymbolKind.LABEL,
+                SymbolKind.MACRO, SymbolKind.BLOCK };
 
         private SymbolTree input;
 
