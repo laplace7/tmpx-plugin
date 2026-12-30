@@ -80,7 +80,7 @@ public class ASMSymbolTextHover
             var debugInfo = getDebugInfo(project, qualifiedName);
             return "<i>%s</i><b>%s</b>%s<br><br><i>File:</i> This file.".formatted(
                     getName(symbol.getType()), qualifiedName, debugInfo);
-        } else if ("x".equals(word) || "y".equals(word)) {
+        } else if ("x".equals(word) || "y".equals(word) || "a".equals(word)) {
             return getRegisterInfo(word);
         }
 
@@ -158,9 +158,10 @@ public class ASMSymbolTextHover
     }
 
     private static String getRegisterInfo(String name) {
+        boolean accu = "a".equals(name);
         boolean xReg = "x".equals(name);
         boolean yReg = "y".equals(name);
-        if (!(xReg || yReg)) {
+        if (!(accu || xReg || yReg)) {
             return null;
         }
         var debugTarget = getActiveDebugTarget();
@@ -171,7 +172,7 @@ public class ASMSymbolTextHover
         if (regs == null) {
             return null;
         }
-        int value = xReg ? regs.x() : regs.y();
+        int value = accu ? regs.a() : xReg ? regs.x() : regs.y();
         return "<b>%s</b> = $%02X (%d)".formatted(name, value, value);
     }
 
