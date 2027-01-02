@@ -185,10 +185,10 @@ public class ListingSourceMap extends Parser {
 
             for (int i = 0; i < 4 && token != null
                     && token.type == TokenType.VALUE; i++) {
-                token = nextToken.get();
                 if (!token.text.isEmpty()) {
                     size ++;
                 }
+                token = nextToken.get();
             }
         }
 
