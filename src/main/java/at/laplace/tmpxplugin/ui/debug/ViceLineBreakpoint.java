@@ -10,14 +10,13 @@ import at.laplace.tmpxplugin.Constants;
 
 public class ViceLineBreakpoint extends LineBreakpoint {
 
-    public static final String MARKER_ID = "at.laplace.tmpxplugin.debug.lineBreakpointMarker";
-
     public ViceLineBreakpoint() {
     }
 
+    @SuppressWarnings("unused")
     public ViceLineBreakpoint(IResource resource, int lineNumber) throws CoreException {
         run(getMarkerRule(resource), monitor -> {
-            IMarker marker = resource.createMarker(MARKER_ID);
+            IMarker marker = resource.createMarker(Constants.LINE_BREAKPOINT_MARKER_ID);
             setMarker(marker);
             marker.setAttribute(IBreakpoint.ENABLED, Boolean.TRUE);
             marker.setAttribute(IMarker.LINE_NUMBER, lineNumber);
