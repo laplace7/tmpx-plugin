@@ -41,14 +41,15 @@ public class Constants {
     public static final String EDITOR_ID = "at.laplace.tmpxplugin.AsmEditor";
     public static final String BUILDER_ID = "at.laplace.tmpxplugin.builder";
     public static final String NATURE_ID = "at.laplace.tmpxplugin.nature";
-    public static final String MARKER_ID = "at.laplace.tmpxplugin.marker";
+    public static final String PROBLEM_MARKER_ID = "at.laplace.tmpxplugin.marker";
     public static final String OCCURENCE_MARKER_ID = "at.laplace.tmpxplugin.occurrenceAnnotation";
     public static final String TEMPLATE_REGISTRY_ID = "at.laplace.tmpxplugin.templateRegistry";
     public static final String TEMPLATE_TYPE_ID = "at.laplace.tmpxplugin.templateType";
     public static final String CONTEXT_ID = "at.laplace.tmpxplugin.editorScope";
     public static final String NAVIGATOR_ID = "at.laplace.tmpxplugin.navigator";
     public static final String DEBUG_MODEL_ID = "at.laplace.tmpxplugin.debug.model";
-    
+    public static final String LINE_BREAKPOINT_MARKER_ID = "at.laplace.tmpxplugin.debug.lineBreakpointMarker";
+
     public static final String TRIGGER_BUILD_ACTION_ID = "trigger.build";
     public static final String TRIGGER_BUILD_ACTION_DEF_ID = "at.laplace.tmpxplugin.trigger.build";
     public static final String TOGGLE_COMMENT_ACTION_ID = "toggle.comment";

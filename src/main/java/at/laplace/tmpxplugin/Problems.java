@@ -17,13 +17,13 @@ import org.eclipse.jface.text.IDocument;
 public class Problems {
     
     public static void deleteMarkers(IResource resource) throws CoreException {
-        resource.deleteMarkers(Constants.MARKER_ID, true,
+        resource.deleteMarkers(Constants.PROBLEM_MARKER_ID, true,
                 IResource.DEPTH_INFINITE);
     }
 
     public static void createMarker(IResource resource, String message, int lineNumber,
             int column, int error, int severity) throws CoreException {
-        IMarker marker = resource.createMarker(Constants.MARKER_ID);
+        IMarker marker = resource.createMarker(Constants.PROBLEM_MARKER_ID);
         if (error >= 0) {
             message = "Error %d: %s".formatted(error, message);
         }
