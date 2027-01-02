@@ -188,7 +188,7 @@ public class SymbolParser {
             case Directives.VAR:
                 addAssignment(label);
                 break;
-            case Directives.INLCUDE:
+            case Directives.INCLUDE:
                 symbols.add(location(label, SymbolKind.LABEL));
                 break;
             default:

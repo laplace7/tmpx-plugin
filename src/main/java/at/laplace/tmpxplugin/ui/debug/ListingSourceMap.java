@@ -2,10 +2,8 @@ package at.laplace.tmpxplugin.ui.debug;
 
 import java.io.IOException;
 import java.nio.file.Files;
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -26,11 +24,57 @@ import at.laplace.tmpxplugin.scanner.TmpScanner;
 import at.laplace.tmpxplugin.scanner.Token;
 import at.laplace.tmpxplugin.scanner.TokenType;
 import at.laplace.tmpxplugin.symbols.SymbolLocation;
+import at.laplace.tmpxplugin.ui.properties.ProjectPropertyHelper;
 
 public class ListingSourceMap extends Parser {
 
     private static boolean VERBOSE = Boolean
             .getBoolean("at.laplace.tmpx.printSoureMap");
+
+    private static class FileContext {
+        final FileContext parent;
+        IFile file;
+        int lastLine;
+
+        public FileContext(IFile file, int lastLine) {
+            this(null, file, lastLine);
+        }
+        
+        public FileContext(FileContext parent, IFile file, int lastLine) {
+            this.parent = parent;
+            this.file = file;
+            this.lastLine = lastLine;
+        }
+
+    }
+    
+    private static class MacroExpansionContext extends FileContext {
+        boolean hasAddress;
+        // address of first instruction
+        int startAddress;
+        // address of last instruction
+        int endAddress;
+        // address of instruction after last instruction
+        int addressAfter;
+        // the call site line of the macro expansion
+        int callLine;
+        
+        public MacroExpansionContext(FileContext parent, IFile file, int lastLine) {
+            super(parent, file, lastLine);
+            if (parent != null) {
+                this.callLine = parent.lastLine;
+            }
+        }
+
+    }
+
+    private record LstLine(Integer lineNumber, Integer address, int size,
+            boolean isMacroCall, String macroName, String includePath) {
+    }
+
+    public record MacroCallRange(int startAddress, int endAddress,
+            int nextAddressAfterMacro, SourceLocation callSite) {
+    }
 
     public record SourceLocation(IFile file, int lineNumber) {
         @Override
@@ -38,7 +82,7 @@ public class ListingSourceMap extends Parser {
             return "%s [%d]".formatted(file.toString(), lineNumber);
         }
     }
-
+    
     // Forward lookup: 6502-Adresse -> File and Line Number
     private final Map<Integer, SourceLocation> addressToLocation = new HashMap<>();
 
@@ -49,26 +93,7 @@ public class ListingSourceMap extends Parser {
 
     private final Map<Integer, SourceLocation> expansionToLocation = new HashMap<>();
 
-    private record FileContext(IFile file, int lastLine) {
-    }
-
-    public record MacroCallRange(int startAddress, int endAddress,
-            int nextAddressAfterMacro, SourceLocation callSite) {
-    }
-
-    private record PendingMacro(int startAddress, int lastAddress,
-            SourceLocation callSite) {
-    }
-
-    private record ActiveMacroExpansion(SourceLocation callSite,
-            IFile macroFile, int expectedLineAfter, int expandedLines,
-            int startAddress, int lastAddress) {
-        ActiveMacroExpansion withAddress(int addr) {
-            int start = (startAddress == -1) ? addr : startAddress;
-            return new ActiveMacroExpansion(callSite, macroFile,
-                    expectedLineAfter, expandedLines + 1, start, addr);
-        }
-    }
+    private FileContext fileStack;
 
     public void parse(IFile lstFile, IFile rootAsmFile,
             Map<String, SymbolLocation> macrosByName) throws IOException {
@@ -78,12 +103,7 @@ public class ListingSourceMap extends Parser {
         expansionToLocation.clear();
 
         List<String> lines = Files.readAllLines(lstFile.getLocation().toPath());
-        Deque<FileContext> fileStack = new ArrayDeque<>();
-        fileStack.push(new FileContext(rootAsmFile, 0));
-
-        IFile pendingIncludeFile = null;
-        ActiveMacroExpansion activeMacro = null;
-        PendingMacro pendingMacro = null;
+        fileStack = new FileContext(rootAsmFile, 0);
 
         var scanner = new StringScanner();
         ITokenFactory<Token> tokenFactory = new ReuseTokenFactory();
@@ -96,7 +116,9 @@ public class ListingSourceMap extends Parser {
             return t;
         };
 
+        int listFileLineNumber = 0;
         for (String rawLine : lines) {
+            listFileLineNumber++;
             scanner.setLine(rawLine);
 
             LstLine parsed = parseLstLineWithScanner(nextToken);
@@ -106,171 +128,56 @@ public class ListingSourceMap extends Parser {
 
             int lineNum = parsed.lineNumber();
             Integer address = parsed.address();
-            var macroName = parsed.macroName();
+            int size = parsed.size();
 
-            FileContext current = fileStack.peek();
-
-            // 1. Check if macro expansion has finished (only after >= 1
-            // expanded line)
-            if (activeMacro != null) {
-                boolean returnedToCallerLine = activeMacro.expandedLines() > 0
-                        && current.file().equals(activeMacro.callSite().file())
-                        && lineNum == activeMacro.expectedLineAfter();
-                boolean nextMacroStarted = macroName != null
-                        && activeMacro.expandedLines() > 0;
-                if (returnedToCallerLine || nextMacroStarted) {
-                    if (activeMacro.startAddress() != -1) {
-                        pendingMacro = new PendingMacro(
-                                activeMacro.startAddress(),
-                                activeMacro.lastAddress(),
-                                activeMacro.callSite());
-                    }
-                    // Restore caller file context so subsequent lines keep
-                    // screen.asm
-                    while (fileStack.size() > 1 && !fileStack.peek().file()
-                            .equals(activeMacro.callSite().file())) {
-                        fileStack.pop();
-                    }
-                    if (fileStack.peek().file()
-                            .equals(activeMacro.callSite().file())) {
-                        fileStack.pop();
-                        fileStack.push(
-                                new FileContext(activeMacro.callSite().file(),
-                                        activeMacro.callSite().lineNumber()));
-                    }
-                    activeMacro = null;
-                }
+            if (VERBOSE) {
+                System.out.format("%d: lineNum %d, address %04X, size: %d, ", listFileLineNumber, lineNum, address, size);
             }
-
-            // 2. Macro ended and we reached the next address -> close range
-            if (pendingMacro != null && address != null) {
-                macroCallRanges.add(new MacroCallRange(
-                        pendingMacro.startAddress(), pendingMacro.lastAddress(),
-                        address, pendingMacro.callSite()));
-                pendingMacro = null;
+            
+            updateFileContext(lineNum, lstFile, listFileLineNumber);
+            var current = fileStack;
+            
+            if (VERBOSE) {
+                System.out.format("file='%s'%n", current.file);
             }
-
-            // 3. Include handling (only outside active macro expansion)
-            if (activeMacro == null) {
-                if (pendingIncludeFile != null) {
-                    fileStack.push(new FileContext(pendingIncludeFile, 0));
-                    pendingIncludeFile = null;
-                } else {
-                    while (fileStack.size() > 1
-                            && lineNum <= fileStack.peek().lastLine()) {
-                        fileStack.pop();
-                    }
-                }
-                current = fileStack.peek();
-                fileStack.pop();
-                fileStack.push(new FileContext(current.file(), lineNum));
-            }
-
-            // 4. Macro call (#macroName)
-            if (activeMacro == null && macroName != null) {
-                SymbolLocation macroDef = macrosByName.get(macroName);
-                SourceLocation callSite = new SourceLocation(current.file(),
-                        lineNum);
-                IFile macroFile = (macroDef != null) ? macroDef.file()
-                        : current.file();
-                activeMacro = new ActiveMacroExpansion(callSite, macroFile,
-                        lineNum + 1, 0, -1, -1);
-                continue;
-            }
-
-            // 5. Map addresses
             if (address != null) {
-                if (activeMacro != null) {
-                    SourceLocation callSite = activeMacro.callSite();
-                    // Call-Site for standard view (e.g., main.asm:12)
-                    addressToLocation.putIfAbsent(address, callSite);
-                    // Expansion line for Step-Into view (e.g., table.inc:4/5)
-                    expansionToLocation.putIfAbsent(address, new SourceLocation(
-                            activeMacro.macroFile(), lineNum));
+                updateAddress(address, size);
+                recordLocations(lineNum, address);
+            }
 
-                    activeMacro = activeMacro.withAddress(address);
-
-                    locationToAddresses
-                            .computeIfAbsent(callSite.file(),
-                                    f -> new TreeMap<>())
-                            .computeIfAbsent(callSite.lineNumber(),
-                                    l -> new ArrayList<>())
-                            .add(address);
-                } else {
-                    SourceLocation loc = new SourceLocation(current.file(),
-                            lineNum);
-                    addressToLocation.putIfAbsent(address, loc);
-
-                    locationToAddresses
-                            .computeIfAbsent(current.file(),
-                                    f -> new TreeMap<>())
-                            .computeIfAbsent(lineNum, l -> new ArrayList<>())
-                            .add(address);
-                }
+            var macroName = parsed.macroName();
+            if (macroName != null) {
+                trackMacroCall(macroName, lstFile, listFileLineNumber, macrosByName);
             }
 
             var includePath = parsed.includePath();
             if (includePath != null) {
-                IFile includedFile = resolveIncludeFile(current.file(),
-                        rootAsmFile, includePath);
-                if (includedFile != null) {
-                    pendingIncludeFile = includedFile;
-                }
+                trackIncludeFile(includePath, rootAsmFile, lstFile, listFileLineNumber);
+            }
+        }
+        
+        for (; fileStack != null; fileStack = fileStack.parent) {
+            if (fileStack instanceof MacroExpansionContext macroExp) {
+                closeMacroExpansion(macroExp);
             }
         }
 
-        if (activeMacro != null && activeMacro.startAddress() != -1) {
-            pendingMacro = new PendingMacro(activeMacro.startAddress(),
-                    activeMacro.lastAddress(), activeMacro.callSite());
-        }
-
-        if (pendingMacro != null) {
-            macroCallRanges.add(new MacroCallRange(pendingMacro.startAddress(),
-                    pendingMacro.lastAddress(), pendingMacro.lastAddress(),
-                    pendingMacro.callSite()));
-        }
-
         if (VERBOSE) {
-            System.out.println("addressToLocation");
-            addressToLocation.keySet().stream().sorted().forEach(address -> {
-                System.out.format("%04x %s%n", address,
-                        addressToLocation.get(address));
-            });
-            System.out.println();
-            System.out.println("macroCallRanges");
-            macroCallRanges.stream().forEach(m -> {
-                System.out.format(
-                        "start=%04x, end=%04x, nextAfter=%04x, callSite=%s [%d]%n",
-                        m.startAddress, m.endAddress, m.nextAddressAfterMacro,
-                        m.callSite.file, m.callSite.lineNumber);
-            });
-            System.out.println();
-            System.out.println("expansionToLocation");
-            expansionToLocation.entrySet().stream()
-                .sorted((a, b) -> a.getKey().compareTo(b.getKey()))
-                .forEach(entry -> {
-                var address = entry.getKey();
-                var loc = entry.getValue();
-                System.out.format("address=%04X, line=%d, file=%s%n", address,
-                        loc.lineNumber, loc.file);
-            });
+            printDebugInfo();
         }
-    }
-
-    private record LstLine(Integer lineNumber, Integer address,
-            boolean isMacroCall, String macroName, String includePath) {
     }
 
     private LstLine parseLstLineWithScanner(Supplier<Token> nextToken) {
         Token token = nextToken.get();
         if (token == null || token.type != TokenType.LINE_NUMBER) {
-            return new LstLine(null, null, false, null, null);
+            return new LstLine(null, null, 0, false, null, null);
         }
         var value = token.text.trim();
         Integer lineNumber = value.isEmpty() ? null : Integer.parseInt(value);
 
         token = nextToken.get();
         Integer address = null;
+        int size = 0;
         if (token != null && token.type == TokenType.ADDRESS) {
             value = token.text.trim();
             address = value.isEmpty() ? null : Integer.parseInt(value, 16);
@@ -279,6 +186,9 @@ public class ListingSourceMap extends Parser {
             for (int i = 0; i < 4 && token != null
                     && token.type == TokenType.VALUE; i++) {
                 token = nextToken.get();
+                if (!token.text.isEmpty()) {
+                    size ++;
+                }
             }
         }
 
@@ -289,28 +199,141 @@ public class ListingSourceMap extends Parser {
         if (token != null && token.type == TokenType.MACRO_CALL) {
             String rawName = token.text.trim();
             String macroName = rawName.substring(1);
-            return new LstLine(lineNumber, address, true, macroName, null);
+            return new LstLine(lineNumber, address, size, true, macroName, null);
         }
 
         if (token != null && token.type == TokenType.DIRECTIVE
-                && Directives.INLCUDE.equals(token.text)) {
+                && Directives.INCLUDE.equals(token.text)) {
             Token argToken = nextToken.get();
             if (argToken != null && argToken.type == TokenType.STRING) {
                 value = argToken.text;
                 String path = value.substring(1, value.length() - 1);
-                return new LstLine(lineNumber, address, false, null, path);
+                return new LstLine(lineNumber, address, size, false, null, path);
             }
         }
 
-        return new LstLine(lineNumber, address, false, null, null);
+        return new LstLine(lineNumber, address, size, false, null, null);
+    }
+
+    private void updateFileContext(int lineNum, IFile lstFile, int listFileLineNumber) {
+        var current = fileStack;
+        while(true) {
+            current.lastLine++;
+            if (current.lastLine + 1 == lineNum
+                    && fileStack.parent == null) {
+                // Workaround for missing line containing .end directive
+                current.lastLine ++;
+                break;
+            }
+            
+            // close nested file?
+            if (lineNum != current.lastLine) {
+                if (current instanceof MacroExpansionContext macroExp && macroExp.hasAddress) {
+                    closeMacroExpansion(macroExp);
+                }
+
+                fileStack = fileStack.parent;
+                if (fileStack == null) {
+                    throw new IllegalStateException(
+                            unhandled(lstFile, listFileLineNumber));
+                }
+                current = fileStack;
+            } else {
+                // still inside current file
+                break;
+            }
+        }
+    }
+    
+    private void closeMacroExpansion(MacroExpansionContext context) {
+            var start = context.startAddress;
+            var end = context.endAddress;
+            var nextAddressAfterMacro = context.addressAfter;
+            var caller = context.parent;
+            var callSite = new SourceLocation(caller.file,
+                    context.callLine);
+            var range = new MacroCallRange(start, end, nextAddressAfterMacro,
+                    callSite);
+            macroCallRanges.add(range);
+    }
+    
+    private void updateAddress(int address, int size) {
+        var current = fileStack;
+        do {
+            if (current instanceof MacroExpansionContext macroExp) {
+                if (!macroExp.hasAddress) {
+                    macroExp.hasAddress = true;
+                    macroExp.startAddress = address;
+                }
+                macroExp.endAddress = address;
+                macroExp.addressAfter = address + size;
+            }
+            current = current.parent;
+        } while (current != null);
+    }
+
+    private void recordLocations(int lineNum,
+            int address) {
+        var current = fileStack;
+        if (current instanceof MacroExpansionContext) {
+            var caller = current.parent;
+            var callSite = new SourceLocation(caller.file,
+                    caller.lastLine);
+            addressToLocation.putIfAbsent(address, callSite);
+
+            var expansionLoc = new SourceLocation(current.file,
+                    lineNum);
+            expansionToLocation.putIfAbsent(address, expansionLoc);
+
+            locationToAddresses
+                    .computeIfAbsent(callSite.file(),
+                            f -> new TreeMap<>())
+                    .computeIfAbsent(callSite.lineNumber(),
+                            l -> new ArrayList<>())
+                    .add(address);
+
+        } else {
+            var loc = new SourceLocation(current.file, lineNum);
+            addressToLocation.putIfAbsent(address, loc);
+
+            locationToAddresses
+                    .computeIfAbsent(current.file, f -> new TreeMap<>())
+                    .computeIfAbsent(lineNum, l -> new ArrayList<>())
+                    .add(address);
+        }
+    }
+    
+    private void trackMacroCall(String macroName, IFile lstFile, int listFileLineNumber, Map<String, SymbolLocation> macrosByName) {
+        SymbolLocation macroDef = macrosByName.get(macroName);
+        if (macroDef == null) {
+            throw new IllegalStateException(
+                    "%s [%d]: File containing macro '%s' not found in project!"
+                            .formatted(lstFile, listFileLineNumber, macroName));
+        }
+        fileStack = new MacroExpansionContext(fileStack, macroDef.file(),
+                macroDef.line() + 1);
+    }
+    
+    private void trackIncludeFile(String includePath, IFile rootAsmFile, IFile lstFile,
+            int listFileLineNumber) {
+        var current = fileStack;
+        IFile includedFile = resolveIncludeFile(current.file,
+                rootAsmFile, includePath);
+        if (includedFile == null) {
+            throw new IllegalStateException(
+                    "%s [%d]: Include file '%s' not found in project!"
+                            .formatted(lstFile, listFileLineNumber, includePath));
+        }
+        fileStack = new FileContext(fileStack, includedFile, 0);
     }
 
     private IFile resolveIncludeFile(IFile currentFile, IFile rootAsmFile,
-            String relativePath) {
+            String includeFile) {
         // 1. Relative to folder of current file (e.g.,
         // "includes/basicheader.inc")
+        var relativePath = new Path(includeFile);
         IPath relToCurrent = currentFile.getParent().getFullPath()
-                .append(new Path(relativePath));
+                .append(relativePath);
         IFile candidate = currentFile.getWorkspace().getRoot()
                 .getFile(relToCurrent);
         if (candidate.exists()) {
@@ -319,19 +342,57 @@ public class ListingSourceMap extends Parser {
 
         // 2. Relative to folder of main asm file
         IPath relToRootAsm = rootAsmFile.getParent().getFullPath()
-                .append(new Path(relativePath));
+                .append(relativePath);
         candidate = rootAsmFile.getWorkspace().getRoot().getFile(relToRootAsm);
         if (candidate.exists()) {
             return candidate;
         }
 
         // 3. Relative to project folder
-        candidate = rootAsmFile.getProject().getFile(new Path(relativePath));
+        var project = rootAsmFile.getProject();
+        candidate = project.getFile(relativePath);
         if (candidate.exists()) {
             return candidate;
         }
-
+        
+        // 4. Relative to source folder
+        var store = ProjectPropertyHelper.getStore(project);
+        var sourceFolder = ProjectPropertyHelper.getSourceFolder(project, store);
+        candidate = sourceFolder.getFile(relativePath);
+        if (candidate.exists()) {
+            return candidate;
+        }
         return null;
+    }
+
+    private void printDebugInfo() {
+        System.out.println("addressToLocation");
+        addressToLocation.keySet().stream().sorted().forEach(address -> {
+            System.out.format("%04x %s%n", address,
+                    addressToLocation.get(address));
+        });
+        System.out.println();
+        System.out.println("macroCallRanges");
+        macroCallRanges.stream().forEach(m -> {
+            System.out.format(
+                    "start=%04x, end=%04x, nextAfter=%04x, callSite=%s [%d]%n",
+                    m.startAddress, m.endAddress, m.nextAddressAfterMacro,
+                    m.callSite.file, m.callSite.lineNumber);
+        });
+        System.out.println();
+        System.out.println("expansionToLocation");
+        expansionToLocation.entrySet().stream()
+                .sorted((a, b) -> a.getKey().compareTo(b.getKey()))
+                .forEach(entry -> {
+                    var address = entry.getKey();
+                    var loc = entry.getValue();
+                    System.out.format("address=%04X, line=%d, file=%s%n",
+                            address, loc.lineNumber, loc.file);
+                });
+    }
+    
+    private static String unhandled(IFile lstFile, int line) {
+        return "%s [%d]: Cannot handle line in list file!".formatted(lstFile, line);
     }
 
     public OptionalInt getMacroStepOverTarget(int pc) {
