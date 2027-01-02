@@ -33,22 +33,22 @@ public class Constants {
 
     // Important IDs.
 
-    public static final String CONTENT_TYPE_ID = "at.laplace.tmpxplugin.asm.contenttype";
-    public static final String PLUGIN_ID = "at.laplace.tmpxplugin";
-    public static final String CONSOLE_ID = "at.laplace.tmpxplugin.console";
-    public static final String MESSAGES = "at.laplace.tmpxplugin.messages";
-    public static final String PERSPECTIVE_ID = "at.laplace.tmpxplugin.perspective";
-    public static final String EDITOR_ID = "at.laplace.tmpxplugin.AsmEditor";
     public static final String BUILDER_ID = "at.laplace.tmpxplugin.builder";
+    public static final String CONSOLE_ID = "at.laplace.tmpxplugin.console";
+    public static final String CONTENT_TYPE_ID = "at.laplace.tmpxplugin.asm.contenttype";
+    public static final String CONTEXT_ID = "at.laplace.tmpxplugin.editorScope";
+    public static final String DEBUG_MODEL_ID = "at.laplace.tmpxplugin.debug.model";
+    public static final String EDITOR_ID = "at.laplace.tmpxplugin.AsmEditor";
+    public static final String LINE_BREAKPOINT_MARKER_ID = "at.laplace.tmpxplugin.debug.lineBreakpointMarker";
+    public static final String MESSAGES = "at.laplace.tmpxplugin.messages";
     public static final String NATURE_ID = "at.laplace.tmpxplugin.nature";
-    public static final String PROBLEM_MARKER_ID = "at.laplace.tmpxplugin.marker";
+    public static final String NAVIGATOR_ID = "at.laplace.tmpxplugin.navigator";
     public static final String OCCURENCE_MARKER_ID = "at.laplace.tmpxplugin.occurrenceAnnotation";
+    public static final String PERSPECTIVE_ID = "at.laplace.tmpxplugin.perspective";
+    public static final String PLUGIN_ID = "at.laplace.tmpxplugin";
+    public static final String PROBLEM_MARKER_ID = "at.laplace.tmpxplugin.marker";
     public static final String TEMPLATE_REGISTRY_ID = "at.laplace.tmpxplugin.templateRegistry";
     public static final String TEMPLATE_TYPE_ID = "at.laplace.tmpxplugin.templateType";
-    public static final String CONTEXT_ID = "at.laplace.tmpxplugin.editorScope";
-    public static final String NAVIGATOR_ID = "at.laplace.tmpxplugin.navigator";
-    public static final String DEBUG_MODEL_ID = "at.laplace.tmpxplugin.debug.model";
-    public static final String LINE_BREAKPOINT_MARKER_ID = "at.laplace.tmpxplugin.debug.lineBreakpointMarker";
 
     public static final String TRIGGER_BUILD_ACTION_ID = "trigger.build";
     public static final String TRIGGER_BUILD_ACTION_DEF_ID = "at.laplace.tmpxplugin.trigger.build";
